@@ -36,7 +36,8 @@ Same: a roach runs until it is completely covered, then sits still until exposed
 24 headings with random turns; roaches turn at screen edges and when they meet;
 squished roaches stay dead, and their remains last until a window covers them.
 
-Different: the artwork is new, with moving legs; the default colour is dark brown
+Different: roaches only appear underneath application windows, and wait if there is
+none to hide them (the original drops them anywhere); the artwork is new, with moving legs; the default colour is dark brown
 instead of black; roaches stay off the taskbar; there is a tray menu; and only one
 copy runs at a time.
 

@@ -28,6 +28,7 @@ namespace WinRoach
 
         [DllImport("user32.dll")] public static extern bool EnumWindows(EnumWindowsProc cb, IntPtr lParam);
         [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+        [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
         [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
         [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int index);
         [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int index, int value);

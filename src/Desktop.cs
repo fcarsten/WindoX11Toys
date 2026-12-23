@@ -11,11 +11,17 @@ namespace WinRoach
     {
         public readonly List<Rectangle> Covers = new List<Rectangle>();
         public readonly List<string> CoverNames = new List<string>();
+        /// <summary>The covers that are application windows, so good places to spawn under.</summary>
+        public readonly List<Rectangle> Nests = new List<Rectangle>();
         public List<Rectangle> Floor = new List<Rectangle>();   // where roaches may walk
 
         /// <summary>Set when our windows are not directly above the desktop.</summary>
         public bool Misplaced;
 
+        /// <summary>False if the desktop was not found, so Place cannot work.</summary>
+        public bool Found { get { return desktop != IntPtr.Zero; } }
+
+        static readonly uint ownPid = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
         IntPtr desktop;
         HashSet<IntPtr> own;
         bool seenDesktop, coverSinceOwn, seenOwn;
@@ -28,6 +34,7 @@ namespace WinRoach
             own = ownWindows;
             Covers.Clear();
             CoverNames.Clear();
+            Nests.Clear();
             seenDesktop = coverSinceOwn = seenOwn = Misplaced = false;
             desktop = IntPtr.Zero;
             Native.EnumWindows(callback, IntPtr.Zero);
@@ -65,6 +72,7 @@ namespace WinRoach
             if (!IsOpaqueCover(h) || !TryGetBounds(h, out r)) return true;
             Covers.Add(r);
             CoverNames.Add(cls + " " + r);
+            if (IsAppWindow(h, cls)) Nests.Add(r);
             if (seenOwn) coverSinceOwn = true;
             return true;
         }
@@ -87,6 +95,17 @@ namespace WinRoach
                     (flags & Native.LWA_ALPHA) != 0 && alpha < 128) return false;
             }
             return true;
+        }
+
+        // Menus, tooltips, the taskbar and the Start menu come and go too quickly to nest under.
+        static bool IsAppWindow(IntPtr h, string cls)
+        {
+            if ((Native.GetWindowLong(h, Native.GWL_EXSTYLE) & (Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE)) != 0) return false;
+            if (cls == "#32768" || cls == "Shell_TrayWnd" || cls == "Shell_SecondaryTrayWnd" ||
+                cls == "Windows.UI.Core.CoreWindow") return false;
+            uint pid;
+            Native.GetWindowThreadProcessId(h, out pid);
+            return pid != ownPid;
         }
 
         static bool TryGetBounds(IntPtr h, out Rectangle bounds)

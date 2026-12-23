@@ -11,7 +11,8 @@ namespace WinRoach
 {
     /// <summary>
     /// The simulation. As in xroach, a roach runs until it is completely covered by
-    /// windows, then sits still until something exposes it.
+    /// windows, then sits still until something exposes it. Unlike in xroach, roaches
+    /// only appear underneath windows, and wait to appear until there is one.
     /// </summary>
     internal sealed class Colony : IDisposable
     {
@@ -30,12 +31,12 @@ namespace WinRoach
         readonly Stopwatch clock = Stopwatch.StartNew();
         double last, lastScan = -1e9, lastLog = -1e9, tickPart;
         bool paused;
+        int waiting;   // roaches to spawn once there is a window to spawn under
 
         public Colony(Options opt)
         {
             this.opt = opt;
             sprites = new SpriteCache(opt);
-            desk.Scan(handles);
             Add(opt.Roaches);
             timer.Tick += delegate { Frame(); };
             timer.Interval = FrameMs;
@@ -43,6 +44,8 @@ namespace WinRoach
         }
 
         public int Alive { get { return roaches.Count; } }
+
+        public int Waiting { get { return waiting; } }
 
         public bool Paused { get { return paused; } set { paused = value; } }
 
@@ -60,23 +63,59 @@ namespace WinRoach
 
         public void Add(int count)
         {
-            count = Math.Min(count, MaxRoaches - roaches.Count);
-            for (int i = 0; i < count; i++)
+            waiting += Math.Min(count, MaxRoaches - roaches.Count - waiting);
+            Rescan();
+        }
+
+        void Spawn()
+        {
+            if (waiting == 0 || !desk.Found) return;
+            var born = new List<Roach>();
+            Point p;
+            while (waiting > 0 && FindNest(out p))
             {
-                var r = new Roach(opt.Squish);
+                var r = new Roach(opt.Squish) { X = p.X, Y = p.Y, Hidden = true };
                 r.Clicked += OnClicked;
                 r.Heading = r.Target = rnd.Next(SpriteSet.Headings);
                 r.TurnLeft = rnd.Next(2) == 0;
                 r.Steps = rnd.Next(200);
                 r.Walked = rnd.Next(1000);
-                Drop(r);
+                UpdateSprites(r);
+                r.Draw();
                 roaches.Add(r);
                 handles.Add(r.Handle);
-                r.Draw();
+                born.Add(r);
+                waiting--;
             }
-            Rescan();
+            if (born.Count == 0) return;
             desk.Place(handles);     // before showing, so they never flash over a window
-            foreach (Roach r in roaches) r.Show();
+            foreach (Roach r in born) r.Show();
+        }
+
+        // Picks a random spot where windows hide a roach completely.
+        bool FindNest(out Point spot)
+        {
+            spot = Point.Empty;
+            var areas = new List<Rectangle>();
+            foreach (Rectangle n in desk.Nests)
+                foreach (Rectangle f in desk.Floor)
+                {
+                    Rectangle a = Rectangle.Intersect(n, f);
+                    int s = SizeFor(DpiAt(a.X + a.Width / 2, a.Y + a.Height / 2));
+                    // Where the centre may be for the whole roach to fit.
+                    a = new Rectangle(a.X + s / 2, a.Y + s / 2, a.Width - s + 1, a.Height - s + 1);
+                    if (a.Width > 0 && a.Height > 0) areas.Add(a);
+                }
+            if (areas.Count == 0) return false;
+            double pick = rnd.NextDouble() * areas.Sum(a => (double)a.Width * a.Height);
+            Rectangle area = areas[areas.Count - 1];
+            foreach (Rectangle a in areas)
+            {
+                pick -= (double)a.Width * a.Height;
+                if (pick < 0) { area = a; break; }
+            }
+            spot = new Point(area.X + rnd.Next(area.Width), area.Y + rnd.Next(area.Height));
+            return true;
         }
 
         public void CleanUp()
@@ -86,25 +125,6 @@ namespace WinRoach
         }
 
         void Remove(Roach r) { handles.Remove(r.Handle); r.DestroyHandle(); }
-
-        // Puts a roach at a random spot, choosing screens in proportion to their area.
-        void Drop(Roach r)
-        {
-            if (desk.Floor.Count == 0) { r.Sprites = sprites.Get(SizeFor(96)); return; }
-            double pick = rnd.NextDouble() * desk.Floor.Sum(f => (double)f.Width * f.Height);
-            Rectangle area = desk.Floor[desk.Floor.Count - 1];
-            foreach (Rectangle f in desk.Floor)
-            {
-                pick -= (double)f.Width * f.Height;
-                if (pick < 0) { area = f; break; }
-            }
-            r.X = area.X + area.Width / 2;
-            r.Y = area.Y + area.Height / 2;
-            UpdateSprites(r);
-            int s = r.Sprites.Size;
-            r.X = area.X + s / 2 + rnd.Next(Math.Max(1, area.Width - s));
-            r.Y = area.Y + s / 2 + rnd.Next(Math.Max(1, area.Height - s));
-        }
 
         // Moves a roach to the nearest spot where it fits, if that is less than its own size away.
         bool Nudge(Roach r)
@@ -126,13 +146,14 @@ namespace WinRoach
 
         int SizeFor(uint dpi) { return Math.Max(12, (int)Math.Round(48 * opt.Size * dpi / 96.0)); }
 
-        void UpdateSprites(Roach r)
+        static uint DpiAt(int x, int y)
         {
-            uint dx = 96, dy;
-            var p = new Native.POINT { X = (int)r.X, Y = (int)r.Y };
-            if (Native.GetDpiForMonitor(Native.MonitorFromPoint(p, 2), 0, out dx, out dy) != 0) dx = 96;
-            r.Sprites = sprites.Get(SizeFor(dx));
+            uint dx, dy;
+            var p = new Native.POINT { X = x, Y = y };
+            return Native.GetDpiForMonitor(Native.MonitorFromPoint(p, 2), 0, out dx, out dy) == 0 ? dx : 96;
         }
+
+        void UpdateSprites(Roach r) { r.Sprites = sprites.Get(SizeFor(DpiAt((int)r.X, (int)r.Y))); }
 
         void Frame()
         {
@@ -156,6 +177,13 @@ namespace WinRoach
                     Move(r, i, ticks, whole);
                     r.Draw();
                 }
+                // Stranded roaches come back under a window, like new ones.
+                foreach (Roach r in roaches.Where(r => r.Stranded).ToList())
+                {
+                    roaches.Remove(r);
+                    Remove(r);
+                    waiting++;
+                }
             }
             int want = running ? FrameMs : IdleMs;
             if (timer.Interval != want) timer.Interval = want;
@@ -176,7 +204,7 @@ namespace WinRoach
                 Turn(r);
                 // A roach that grew on a higher-DPI monitor may stick out over the edge.
                 // One that is far outside is stranded, e.g. its monitor was unplugged.
-                if (!Desktop.Contains(desk.Floor, r.Bounds) && !Nudge(r)) Drop(r);
+                if (!Desktop.Contains(desk.Floor, r.Bounds) && !Nudge(r)) r.Stranded = true;
             }
 
             for (int t = 0; t < wholeTicks; t++)
@@ -207,6 +235,7 @@ namespace WinRoach
             lastScan = clock.Elapsed.TotalMilliseconds;
             desk.Scan(handles);
             if (desk.Misplaced) desk.Place(handles);
+            Spawn();
             foreach (Roach r in roaches)
             {
                 UpdateSprites(r);
@@ -225,10 +254,10 @@ namespace WinRoach
         void Log()
         {
             var c = CultureInfo.InvariantCulture;
-            string s = string.Format(c, "{0:HH:mm:ss.fff} alive={1} running={2} remains={3} misplaced={4}\r\n  roaches: {5}\r\n  under: {6}\r\n",
+            string s = string.Format(c, "{0:HH:mm:ss.fff} alive={1} running={2} remains={3} misplaced={4} waiting={7}\r\n  roaches: {5}\r\n  under: {6}\r\n",
                 DateTime.Now, roaches.Count, roaches.Count(r => !r.Hidden), remains.Count, desk.Misplaced,
                 string.Join(" ", roaches.Select(r => string.Format(c, "{0:0},{1:0}{2}", r.X, r.Y, r.Hidden ? "h" : ""))),
-                string.Join("; ", desk.CoverNames));
+                string.Join("; ", desk.CoverNames), waiting);
             try { File.AppendAllText(opt.LogFile, s); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
 

@@ -15,7 +15,7 @@ namespace WinRoach
         public bool TurnLeft;
         public int Steps;               // ticks until the next random turn
         public double Walked;           // drives the leg animation
-        public bool Hidden, Squished;
+        public bool Hidden, Squished, Stranded;
         public SpriteSet Sprites;
         public int SplatIndex;
 

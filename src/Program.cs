@@ -69,7 +69,8 @@ namespace WinRoach
                 menu.Items.Add("E&xit", null, delegate { Application.ExitThread(); });
                 menu.Opening += delegate
                 {
-                    status.Text = colony.Alive + (colony.Alive == 1 ? " roach" : " roaches");
+                    status.Text = colony.Alive + (colony.Alive == 1 ? " roach" : " roaches") +
+                        (colony.Waiting > 0 ? ", " + colony.Waiting + " waiting for a window" : "");
                     pause.Checked = colony.Paused;
                     squish.Checked = colony.Squish;
                 };
