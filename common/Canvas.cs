@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 
-namespace WindoX11Toys.XSnow
+namespace WindoX11Toys
 {
     /// <summary>A small image with premultiplied alpha.</summary>
     internal sealed class Sprite
@@ -128,6 +128,9 @@ namespace WindoX11Toys.XSnow
                     }
                 }
         }
+
+        /// <summary>Replaces a pixel, without blending or clipping.</summary>
+        public void Put(int x, int y, uint color) { pixels[(long)y * Width + x] = color; }
 
         public void Set(int x, int y, uint color)
         {
