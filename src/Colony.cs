@@ -19,6 +19,7 @@ namespace WinRoach
         const double TicksPerSecond = 25;   // -speed is pixels per tick
         const int FrameMs = 15, IdleMs = 100, ScanMs = 80;
         public const int MaxRoaches = 500;
+        const int Founders = 3;             // roaches at the start with -gradual
 
         readonly Options opt;
         readonly Random rnd = new Random();
@@ -29,6 +30,7 @@ namespace WinRoach
         readonly HashSet<IntPtr> handles = new HashSet<IntPtr>();
         readonly Timer timer = new Timer();
         readonly Stopwatch clock = Stopwatch.StartNew();
+        double sinceBirth;   // milliseconds, for -gradual
         double last, lastScan = -1e9, lastLog = -1e9, tickPart;
         bool paused;
         int waiting;   // roaches to spawn once there is a window to spawn under
@@ -37,13 +39,18 @@ namespace WinRoach
         {
             this.opt = opt;
             sprites = new SpriteCache(opt);
-            Add(opt.Roaches);
+            Add(Gradual ? Math.Min(Founders, opt.Roaches) : opt.Roaches);
             timer.Tick += delegate { Frame(); };
             timer.Interval = FrameMs;
             timer.Start();
         }
 
         public int Alive { get { return roaches.Count; } }
+
+        bool Gradual { get { return opt.GradualMinutes > 0; } }
+
+        /// <summary>The number -gradual is still growing towards, or 0.</summary>
+        public int GrowingTo { get { return Gradual && roaches.Count + waiting < opt.Roaches ? opt.Roaches : 0; } }
 
         public int Waiting { get { return waiting; } }
 
@@ -65,6 +72,18 @@ namespace WinRoach
         {
             waiting += Math.Min(count, MaxRoaches - roaches.Count - waiting);
             Rescan();
+        }
+
+        // With -gradual, one roach is due every interval while there are too few. Squished
+        // roaches leave a gap that is filled the same way.
+        void Breed(double ms)
+        {
+            if (GrowingTo == 0) { sinceBirth = 0; return; }
+            double interval = opt.GradualMinutes * 60000 / Math.Max(1, opt.Roaches - Founders);
+            sinceBirth += ms;
+            if (sinceBirth < interval) return;
+            sinceBirth -= interval;
+            waiting++;           // Spawn takes it from here once there is a window
         }
 
         void Spawn()
@@ -160,6 +179,7 @@ namespace WinRoach
         {
             double now = clock.Elapsed.TotalMilliseconds;
             double dt = Math.Min(now - last, 100) / 1000;
+            if (!paused) Breed(Math.Min(now - last, 1000));   // time asleep does not count
             last = now;
             if (now - lastScan >= ScanMs) Rescan();
 

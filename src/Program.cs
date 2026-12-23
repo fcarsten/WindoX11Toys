@@ -72,7 +72,8 @@ namespace WinRoach
                 menu.Opening += delegate
                 {
                     status.Text = colony.Alive + (colony.Alive == 1 ? " roach" : " roaches") +
-                        (colony.Waiting > 0 ? ", " + colony.Waiting + " waiting for a window" : "");
+                        (colony.Waiting > 0 ? ", " + colony.Waiting + " waiting for a window" : "") +
+                        (colony.GrowingTo > 0 ? ", growing to " + colony.GrowingTo : "");
                     pause.Checked = colony.Paused;
                     squish.Checked = colony.Squish;
                     classic.Checked = colony.Classic;

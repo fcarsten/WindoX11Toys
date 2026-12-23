@@ -12,11 +12,13 @@ namespace WinRoach
         public Color RoachColor = Color.FromArgb(0x45, 0x20, 0x0C);
         public Color GutsColor = Color.FromArgb(0xC8, 0xD0, 0x40);
         public bool Squish, Classic, Exit, Help;
+        public double GradualMinutes;   // 0 means all roaches spawn at once
         public string LogFile;
 
         public const string Usage =
             "xroach [options]\n\n" +
             "-roaches n\tnumber of roaches (default 10, max 500)\n" +
+            "-gradual [min]\tstart with 3 roaches, grow to the full number over\n\t\t15 (or min) minutes, and replace squished ones\n" +
             "-speed x\t\tspeed of the roaches (default 20)\n" +
             "-rc color\t\troach color, name or #rrggbb (default dark brown)\n" +
             "-squish\t\tlet roaches be squished by clicking them\n" +
@@ -43,6 +45,12 @@ namespace WinRoach
                     case "-rgc": o.GutsColor = ParseColor(args, ref i); break;
                     case "-squish": o.Squish = true; break;
                     case "-classic": o.Classic = true; break;
+                    case "-gradual":
+                        // The minutes are optional, so only take the next argument if it is a number.
+                        double ignored;
+                        bool given = i + 1 < args.Length && double.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out ignored);
+                        o.GradualMinutes = given ? Number(args, ref i, 0.1, 1440, false) : 15;
+                        break;
                     case "-log": o.LogFile = Value(args, ref i); break;
                     case "-exit": o.Exit = true; break;
                     case "-h": case "-?": case "-help": o.Help = true; break;

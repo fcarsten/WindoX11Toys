@@ -13,6 +13,7 @@ Double-click `xroach.exe`, or start it with options:
 | Option | Meaning | Default |
 |---|---|---|
 | `-roaches n` | number of roaches | 10 |
+| `-gradual [min]` | start with 3 roaches and grow to the full number, see below | off, 15 minutes |
 | `-speed x` | speed | 20 |
 | `-rc color` | roach colour, name or `#rrggbb` (quote the `#` form in PowerShell) | dark brown |
 | `-squish` | clicking a roach squishes it | off |
@@ -35,6 +36,16 @@ is roughly the sprint of a real American cockroach.
 With `-classic` they move as in the original: constant speed, straight lines, and
 random turns in 15 degree steps, also at screen edges and when they meet.
 
+## Gradual spawning
+
+With `-gradual`, xroach starts with 3 roaches and adds the rest one at a time, evenly
+spread over 15 minutes, until there are as many as `-roaches` says. Give a number to
+change the time, for example `-gradual 5`.
+
+Squished roaches do not count, so they are replaced at the same pace. With the default
+10 roaches that is one about every 2 minutes. Roaches that are due while there is no
+window to hide them appear as soon as there is one. Pausing also pauses the growth.
+
 ## Build
 
     powershell -ExecutionPolicy Bypass -File build.ps1
@@ -44,7 +55,7 @@ This uses the C# compiler that ships with Windows, so no SDK is needed.
 ## How it compares with the original
 
 Same: a roach runs until it is completely covered, then sits still until exposed;
-squished roaches stay dead, and their remains last until a window covers them.
+squished roaches stay dead (unless you use `-gradual`), and their remains last until a window covers them.
 With `-classic`, the movement is the same too.
 
 Different: movement is more lifelike by default; roaches only appear underneath application windows, and wait if there is
