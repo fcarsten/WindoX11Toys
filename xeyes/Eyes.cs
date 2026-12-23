@@ -112,17 +112,17 @@ namespace WindoX11Toys.XEyes
         protected override int Update(Point pointer, double dt)
         {
             still = pointer == lastPointer ? still + dt : 0;
-            if (Paused && !redraw) return 200;
+            if (Still && !redraw) return 200;
             if (still == 0 || redraw)
             {
-                if (!Paused) lastPointer = pointer;
+                if (!Still) lastPointer = pointer;
                 redraw = false;
                 Rectangle a = window.Area;
                 Point p = lastPointer;
                 window.Draw(g => Draw(g, a.Width, a.Height, p.X - a.X, p.Y - a.Y, opt));
                 window.Present(new Rectangle(0, 0, a.Width, a.Height));
             }
-            return still > 1 ? 80 : 30;
+            return Still ? 200 : still > 1 ? 80 : 30;
         }
 
         /// <summary>Draws both eyes looking at a point, given relative to the window.</summary>

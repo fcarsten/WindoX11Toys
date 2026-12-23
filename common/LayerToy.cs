@@ -44,11 +44,13 @@ namespace WindoX11Toys
     /// </summary>
     internal abstract class LayerToy<T> : Toy where T : ScreenLayer
     {
-        const int IdleMs = 200, WaitMs = 1000, ScanMs = 100;
+        const int IdleMs = 200, WaitMs = 1000, AwayMs = 5000, ScanMs = 100;
 
         protected readonly Desktop Desk = new Desktop();
         protected readonly List<T> Screens = new List<T>();
         protected bool Paused { get; set; }
+        /// <summary>True while nothing should move.</summary>
+        protected bool Still { get { return Paused || Rest.Saving; } }
         /// <summary>Seconds until the toy starts.</summary>
         protected double DelayLeft { get; private set; }
 
@@ -68,7 +70,12 @@ namespace WindoX11Toys
             timer.Interval = frameMs;
             timer.Tick += delegate { Frame(); };
             timer.Start();
+            Rest.Changed += Wake;
         }
+
+        void Wake() { if (!Rest.Away) SetInterval(frameMs); }
+
+        public override string Problem { get { return Desk.Problem; } }
 
         /// <summary>Makes the layer for a screen, with something already drawn on it.</summary>
         protected abstract T CreateScreen(int index, Rectangle floor, uint dpi);
@@ -91,6 +98,7 @@ namespace WindoX11Toys
         {
             double now = clock.Elapsed.TotalMilliseconds, passed = (now - last) / 1000;
             last = now;
+            if (Rest.Away) { SetInterval(AwayMs); return; }
             if (DelayLeft > 0)
             {
                 DelayLeft -= Math.Min(passed, 3);     // time asleep does not count
@@ -98,7 +106,7 @@ namespace WindoX11Toys
             }
             if (rebuild || now - lastScan >= ScanMs) Scan(now); else NotScanned();
             Update(passed);
-            SetInterval(Screens.Any(s => !s.Covered) ? frameMs : IdleMs);
+            SetInterval(!Rest.Saving && Screens.Any(s => !s.Covered) ? frameMs : IdleMs);
         }
 
         void SetInterval(int ms) { if (timer.Interval != ms) timer.Interval = ms; }
@@ -145,6 +153,7 @@ namespace WindoX11Toys
 
         public override void Dispose()
         {
+            Rest.Changed -= Wake;
             timer.Dispose();
             DisposeScreens();
         }

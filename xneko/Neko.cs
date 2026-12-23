@@ -55,9 +55,11 @@ namespace WindoX11Toys.XNeko
             redraw = true;
         }
 
+        protected override bool Roams { get { return true; } }
+
         protected override int Update(Point pointer, double dt)
         {
-            if (!Paused)
+            if (!Still)
             {
                 if (running) Run(pointer, dt);
                 stepLeft -= dt * StepsPerSecond;
@@ -81,7 +83,7 @@ namespace WindoX11Toys.XNeko
                 redraw = false;
                 Window.Present(new Rectangle(0, 0, area.Width, area.Height));
             }
-            return running && !Paused ? 30 : 60;
+            return Still ? 200 : running ? 30 : 60;
         }
 
         // Which of the two frames. A sleeping cat breathes slowly.

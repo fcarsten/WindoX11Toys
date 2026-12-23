@@ -58,14 +58,14 @@ namespace WindoX11Toys.XAntFarm
             {
                 while (s.Ants.Count < opt.Ants) s.Ants.Add(new Ant(s.Farm, rnd));
                 while (s.Ants.Count > opt.Ants) { s.Ants[s.Ants.Count - 1].Leave(); s.Ants.RemoveAt(s.Ants.Count - 1); }
-                if (!Paused)
+                if (!Still)
                 {
                     s.Farm.Pass(seconds);
                     if (plan) s.Farm.PlanWork(Math.Max(1, Math.Min(6, opt.Ants / 5)));
                     if (!poke.IsEmpty) Scare(s, poke.Location);
                     foreach (Ant a in s.Ants) a.Step(seconds * opt.Cycles);
                 }
-                if (!s.Covered) s.Render(Paused ? 0 : seconds);
+                if (!s.Covered) s.Render(Still ? 0 : seconds);
             }
             sinceSave += seconds;
             if (sinceSave > SaveSeconds) Save();
@@ -171,7 +171,7 @@ namespace WindoX11Toys.XAntFarm
                 if (DelayLeft > 0) return "The ants arrive in " + Math.Ceiling(DelayLeft / 60) + " min";
                 if (saveFailed) return "Cannot save the farm";
                 if (Paused) return "Paused";
-                if (Screens.Count == 0) return "Waiting for the desktop";
+                if (Screens.Count == 0) return "Starting";
                 return "Dug " + Screens.Average(s => 100.0 * Math.Min(s.Farm.Dug, s.Farm.MostDug) / s.Farm.MostDug).ToString("0") + "% of the farm";
             }
         }

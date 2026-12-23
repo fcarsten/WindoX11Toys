@@ -15,7 +15,7 @@ namespace WindoX11Toys.XRoach
     internal sealed partial class Colony : Toy
     {
         const double TicksPerSecond = 25;   // -speed is pixels per tick
-        const int FrameMs = 15, IdleMs = 100, EmptyMs = 1000, ScanMs = 80;
+        const int FrameMs = 15, IdleMs = 100, EmptyMs = 1000, AwayMs = 5000, ScanMs = 80;
         public const int MaxRoaches = 500;
         const int MaxRemains = 200, MaxSpritePixels = 512;
         const int Founders = 3;             // roaches at the start with -gradual
@@ -44,7 +44,12 @@ namespace WindoX11Toys.XRoach
             timer.Tick += delegate { Frame(); };
             timer.Interval = FrameMs;
             timer.Start();
+            Rest.Changed += Wake;
         }
+
+        void Wake() { if (!Rest.Away) timer.Interval = FrameMs; }
+
+        public override string Problem { get { return desk.Problem; } }
 
         void Begin() { Add(Gradual ? Math.Min(Founders, opt.Roaches) : opt.Roaches); }
 
@@ -179,12 +184,19 @@ namespace WindoX11Toys.XRoach
         {
             double now = clock.Elapsed.TotalMilliseconds;
             double dt = Math.Min(now - last, 100) / 1000;
-            if (!paused) Breed(Math.Min(now - last, 3 * EmptyMs));   // time asleep does not count
+            if (Rest.Away)
+            {
+                last = now;
+                timer.Interval = AwayMs;
+                return;
+            }
+            bool still = paused || Rest.Saving;
+            if (!still) Breed(Math.Min(now - last, 3 * EmptyMs));   // time asleep does not count
             last = now;
             if (!Empty && now - lastScan >= ScanMs) Rescan();
 
             bool running = false;
-            if (!paused)
+            if (!still)
             {
                 double ticks = dt * TicksPerSecond;
                 tickPart += ticks;
@@ -318,6 +330,7 @@ namespace WindoX11Toys.XRoach
 
         public override void Dispose()
         {
+            Rest.Changed -= Wake;
             timer.Dispose();
             foreach (Roach r in roaches.Concat(remains)) r.DestroyHandle();
             sprites.Dispose();

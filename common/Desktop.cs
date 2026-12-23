@@ -27,8 +27,33 @@ namespace WindoX11Toys
         /// <summary>Set when our windows are not directly above the desktop.</summary>
         public bool Misplaced;
 
-        /// <summary>False if the desktop was not found, so Place cannot work.</summary>
-        public bool Found { get { return desktop != IntPtr.Zero; } }
+        const double LostMs = 10000;         // Explorer is back much sooner when it restarts
+        readonly System.Diagnostics.Stopwatch sinceFound = System.Diagnostics.Stopwatch.StartNew();
+        bool scanned;
+
+        /// <summary>False while the desktop is missing, so Place cannot work.</summary>
+        public bool Found { get { return desktop != IntPtr.Zero || AtBottom; } }
+
+        /// <summary>
+        /// True if the desktop has been missing for so long that it is not going to come, for
+        /// example with another shell. We then go below all windows, which needs no desktop.
+        /// </summary>
+        public bool AtBottom { get; private set; }
+
+        // Windows may keep something below even the lowest window, most likely the desktop that
+        // we failed to recognize. What is still there after we went to the bottom is accepted.
+        readonly HashSet<IntPtr> below = new HashSet<IntPtr>(), accepted = new HashSet<IntPtr>();
+        bool acceptBelow;
+
+        /// <summary>For the tray menu, or null.</summary>
+        public string Problem
+        {
+            get
+            {
+                return !scanned || desktop != IntPtr.Zero ? null :
+                    AtBottom ? "Desktop not recognized, trying without" : "Looking for the desktop";
+            }
+        }
 
         static readonly uint ownPid = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
         IntPtr desktop, shell;
@@ -46,6 +71,7 @@ namespace WindoX11Toys
             Covers.Clear();
             CoverNames.Clear();
             Apps.Clear();
+            below.Clear();
             seenDesktop = coverSinceOwn = seenOwn = Misplaced = false;
             desktop = IntPtr.Zero;
             shell = Native.GetShellWindow();
@@ -53,6 +79,15 @@ namespace WindoX11Toys
             if (shell != IntPtr.Zero) Native.GetWindowThreadProcessId(shell, out shellPid);
             primary = Screen.PrimaryScreen == null ? Rectangle.Empty : Screen.PrimaryScreen.Bounds;
             Native.EnumWindows(callback, IntPtr.Zero);
+            if (desktop != IntPtr.Zero || !scanned) sinceFound.Restart();
+            AtBottom = desktop == IntPtr.Zero && sinceFound.Elapsed.TotalMilliseconds > LostMs;
+            if (AtBottom)
+            {
+                if (acceptBelow) { accepted.Clear(); accepted.UnionWith(below); }
+                Misplaced = !below.IsSubsetOf(accepted);
+            }
+            acceptBelow = false;
+            scanned = true;
 
             Floor.Clear();
             foreach (Screen s in Screen.AllScreens) Floor.Add(s.WorkingArea);
@@ -69,7 +104,8 @@ namespace WindoX11Toys
             }
             if (!Native.IsWindowVisible(h)) return true;
             string cls = Native.ClassOf(h);
-            if (cls == "Progman" || cls == "WorkerW")
+            // These names are not documented, but the shell window is, whatever its name.
+            if (h == shell || cls == "Progman" || cls == "WorkerW")
             {
                 // "Show desktop" raises one of these above all windows, so the
                 // topmost one marks the level the user sees as the desktop.
@@ -85,6 +121,7 @@ namespace WindoX11Toys
 
             Rectangle r;
             if (!IsOpaqueCover(h) || !TryGetBounds(h, out r)) return true;
+            if (AtBottom && seenOwn) { below.Add(h); return true; }
             Covers.Add(r);
             CoverNames.Add(cls + " " + r);
             if (IsAppWindow(h, cls)) Apps.Add(new AppWindow { Handle = h, Bounds = r });
@@ -104,14 +141,14 @@ namespace WindoX11Toys
             return pid == shellPid && TryGetBounds(h, out r) && r.Contains(primary);
         }
 
-        static bool IsShown(IntPtr h)
+        public static bool IsShown(IntPtr h)
         {
             int cloaked;
             return Native.DwmGetWindowAttribute(h, Native.DWMWA_CLOAKED, out cloaked, 4) != 0 || cloaked == 0;
         }
 
         // Overlays do not count, including the windows of the other toys.
-        static bool IsOpaqueCover(IntPtr h)
+        public static bool IsOpaqueCover(IntPtr h)
         {
             int ex = Native.GetWindowLong(h, Native.GWL_EXSTYLE);
             if ((ex & Native.WS_EX_TRANSPARENT) != 0) return false;
@@ -127,7 +164,7 @@ namespace WindoX11Toys
         }
 
         // Menus, tooltips, the taskbar and the Start menu come and go quickly.
-        static bool IsAppWindow(IntPtr h, string cls)
+        public static bool IsAppWindow(IntPtr h, string cls)
         {
             if ((Native.GetWindowLong(h, Native.GWL_EXSTYLE) & (Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE)) != 0) return false;
             if (cls == "#32768" || cls == "Shell_TrayWnd" || cls == "Shell_SecondaryTrayWnd" ||
@@ -161,6 +198,7 @@ namespace WindoX11Toys
             if (placeStrikes > 30 && nowMs - lastPlace < 2000) return;
             lastPlace = nowMs;
             Place(own);
+            acceptBelow = AtBottom;
         }
 
         /// <summary>For -log: writes a line and the current covers, at most once a second.</summary>
@@ -172,8 +210,8 @@ namespace WindoX11Toys
             {
                 var info = new FileInfo(file);
                 if (info.Exists && info.Length > 10000000) return;
-                File.AppendAllText(file, string.Format(CultureInfo.InvariantCulture, "{0:HH:mm:ss.fff} {1} misplaced={2}\r\n  under: {3}\r\n",
-                    DateTime.Now, line(), Misplaced, string.Join("; ", CoverNames)));
+                File.AppendAllText(file, string.Format(CultureInfo.InvariantCulture, "{0:HH:mm:ss.fff} {1} misplaced={2} desktop={3}\r\n  under: {4}\r\n",
+                    DateTime.Now, line(), Misplaced, AtBottom ? "missing" : desktop == IntPtr.Zero ? "awaited" : "found", string.Join("; ", CoverNames)));
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
@@ -182,15 +220,16 @@ namespace WindoX11Toys
         /// <summary>Puts our windows directly above the desktop, below every application.</summary>
         public void Place(IEnumerable<IntPtr> windows)
         {
-            if (desktop == IntPtr.Zero) return;
+            if (!Found) return;
             IntPtr above = desktop;
             int limit = 10000;   // the order can change while we walk it
-            do above = Native.GetWindow(above, Native.GW_HWNDPREV);
-            while (above != IntPtr.Zero && own.Contains(above) && --limit > 0);
+            if (!AtBottom)
+                do above = Native.GetWindow(above, Native.GW_HWNDPREV);
+                while (above != IntPtr.Zero && own.Contains(above) && --limit > 0);
             // Zero means nothing is above the desktop, and also HWND_TOP, which is then right.
             // But it also means failure, if the desktop has just gone. When in doubt, go to
             // the bottom: being behind the desktop is harmless and the next scan corrects it.
-            if (limit == 0 || (above == IntPtr.Zero && !Native.IsWindow(desktop))) above = Native.HWND_BOTTOM;
+            if (AtBottom || limit == 0 || (above == IntPtr.Zero && !Native.IsWindow(desktop))) above = Native.HWND_BOTTOM;
             const uint flags = Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE | Native.SWP_NOOWNERZORDER;
             foreach (IntPtr h in windows)
                 if (!Native.SetWindowPos(h, above, 0, 0, 0, 0, flags))

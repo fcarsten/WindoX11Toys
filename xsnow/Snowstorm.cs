@@ -42,10 +42,10 @@ namespace WindoX11Toys.XSnow
             {
                 if (s.Covered) continue;
                 visible = true;
-                if (!Paused) s.Scene.Step(dt);
+                if (!Still) s.Scene.Step(dt);
                 s.Layer.Present(s.Scene.Render());
             }
-            if (visible && !Paused) ScheduleSanta(dt);
+            if (visible && !Still) ScheduleSanta(dt);
         }
 
         void ScheduleSanta(double dt)

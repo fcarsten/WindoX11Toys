@@ -6,7 +6,8 @@ dirt outside and pile it up as sand around the entrances. Poke them with the mou
 and they panic.
 
 A farm grows slowly. The first tunnel shows within a minute, and a large screen takes about
-two hours of digging. The ants go on working while your windows hide them.
+two hours of digging. The ants go on working while your windows hide them, but not while the PC
+is locked.
 
 ## Run
 

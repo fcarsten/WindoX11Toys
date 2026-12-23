@@ -9,6 +9,8 @@ namespace WindoX11Toys
     internal abstract class ToyOptions
     {
         public bool Exit, Help;
+        /// <summary>Keep going while energy saver is on.</summary>
+        public bool IgnoreSaver;
         public double DelayMinutes;
         public string LogFile;
 
@@ -28,6 +30,7 @@ namespace WindoX11Toys
         {
             return program + " [options]\n\n" + OwnUsage +
                 "-delay min\twait this many minutes before starting (default 0)\n" +
+                "-ignoresaver\tkeep going while energy saver is on\n" +
                 "-log file\t\tlog the windows it sees, for troubleshooting\n" +
                 "-exit\t\tstop the running " + program + "\n" +
                 "-help\t\tshow this text";
@@ -44,6 +47,7 @@ namespace WindoX11Toys
                 switch (name)
                 {
                     case "-delay": DelayMinutes = args.Number(0, 1440, false); break;
+                    case "-ignoresaver": IgnoreSaver = true; break;
                     case "-exit": Exit = true; break;
                     case "-h": case "-?": case "-help": Help = true; break;
                     case "-log":
@@ -61,7 +65,7 @@ namespace WindoX11Toys
         /// <summary>Leaves out -log, which is for troubleshooting only.</summary>
         public string ToArguments(double delayMinutes)
         {
-            return OwnArguments() + " -delay " + delayMinutes.ToString(CultureInfo.InvariantCulture);
+            return OwnArguments() + (IgnoreSaver ? " -ignoresaver" : "") + " -delay " + delayMinutes.ToString(CultureInfo.InvariantCulture);
         }
 
         protected static string Hex(Color c) { return string.Format("#{0:x2}{1:x2}{2:x2}", c.R, c.G, c.B); }

@@ -13,6 +13,8 @@ namespace WindoX11Toys
     {
         /// <summary>Shown at the top of the tray menu.</summary>
         public abstract string Status { get; }
+        /// <summary>Shown instead of the status if something is wrong, otherwise null.</summary>
+        public virtual string Problem { get { return null; } }
         public abstract void BuildMenu(ToyMenu menu);
         /// <summary>A 32 pixel image for the tray icon.</summary>
         public abstract Bitmap IconImage();
@@ -127,7 +129,9 @@ namespace WindoX11Toys
                 try { Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.BelowNormal; }
                 catch (System.ComponentModel.Win32Exception) { }
                 Application.EnableVisualStyles();
+                Rest.Start(opt);
                 using (Toy toy = create()) Run(toy, opt, exit);
+                Rest.Stop();
             }
             return 0;
         }
@@ -141,10 +145,11 @@ namespace WindoX11Toys
             using (tray = new NotifyIcon())
             using (var exitPoll = new System.Windows.Forms.Timer())
             {
-                menu.Label(() => toy.Status);
+                menu.Label(() => toy.Problem ?? Rest.Status ?? toy.Status);
                 menu.Separator();
                 toy.BuildMenu(menu);
                 menu.Separator();
+                menu.Toggle("&Rest while energy saver is on", () => !Rest.IgnoreSaver, on => Rest.IgnoreSaver = !on);
                 menu.Toggle("Start when I sign &in", AutostartEnabled, on => SetAutostart(on, opt));
                 menu.Command("E&xit", Application.ExitThread);
                 tray.Text = name;

@@ -23,7 +23,8 @@ program with `-help` to see its command line options. They can all run at the sa
   Clicks go through to the desktop, unless you switch on squishing in xroach.
 - xneko and xeyes are small and stay on top of other windows. Clicks go through the cat. The
   eyes can be dragged, so they do take clicks, unless you choose "Let clicks through". Both
-  hide while an application uses the full screen, such as a game, a video or a presentation.
+  hide while an application has the screen they are on to itself, such as a game, a video or
+  a presentation. The cat comes out if the pointer moves to another screen.
 
 ### Starting at sign-in
 
@@ -44,6 +45,11 @@ you move the program. Untick it before deleting the program.
   `xsnow-error.txt`.
 - To stop one: use Exit in the tray menu, start it a second time and answer Yes, run it with
   `-exit`, or end it in Task Manager. Nothing is left running.
+- They stop while the PC is locked, the display is off or another user is signed in. While
+  energy saver is on they stand still. To keep them going then, untick "Rest while energy saver
+  is on" in the tray menu, or use the option `-ignoresaver`.
+- xroach, xsnow and xantfarm need to know which window is the desktop. If that ever fails, they
+  go below all other windows instead, and the tray menu says so.
 - They show up in screen sharing and screenshots. Exit them first if that matters.
 
 ## Build
@@ -71,6 +77,8 @@ The main parts of `common`:
 - `LayerToy`: base for toys that draw on a layer per screen, just above the desktop
 - `Canvas`: draws pixels and small images on such a layer
 - `PointerToy`: base for toys that react to the mouse pointer
+- `Rest`: knows when the PC is locked, the display is off or energy saver is on
+- `FullScreen`: finds the screens that a full-screen application has to itself
 - `Autostart`: the sign-in entry
 
 To add a program, create a folder with a `Program.cs` that calls `ToyApp.Launch` with its own
