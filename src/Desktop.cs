@@ -22,7 +22,9 @@ namespace WinRoach
         public bool Found { get { return desktop != IntPtr.Zero; } }
 
         static readonly uint ownPid = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
-        IntPtr desktop;
+        IntPtr desktop, shell;
+        uint shellPid;
+        Rectangle primary;
         HashSet<IntPtr> own;
         bool seenDesktop, coverSinceOwn, seenOwn;
         readonly Native.EnumWindowsProc callback;
@@ -37,6 +39,10 @@ namespace WinRoach
             Nests.Clear();
             seenDesktop = coverSinceOwn = seenOwn = Misplaced = false;
             desktop = IntPtr.Zero;
+            shell = Native.GetShellWindow();
+            shellPid = 0;
+            if (shell != IntPtr.Zero) Native.GetWindowThreadProcessId(shell, out shellPid);
+            primary = Screen.PrimaryScreen == null ? Rectangle.Empty : Screen.PrimaryScreen.Bounds;
             Native.EnumWindows(callback, IntPtr.Zero);
 
             Floor.Clear();
@@ -58,7 +64,7 @@ namespace WinRoach
             {
                 // "Show desktop" raises one of these above all windows, so the
                 // topmost one marks the level the user sees as the desktop.
-                if (!seenDesktop && IsShown(h))
+                if (!seenDesktop && IsShown(h) && IsDesktop(h, cls))
                 {
                     seenDesktop = true;
                     desktop = h;
@@ -75,6 +81,18 @@ namespace WinRoach
             if (IsAppWindow(h, cls)) Nests.Add(r);
             if (seenOwn) coverSinceOwn = true;
             return true;
+        }
+
+        // Being strict matters: taking some other window for the desktop would put the
+        // roaches in front of the user's applications.
+        bool IsDesktop(IntPtr h, string cls)
+        {
+            if (h == shell) return true;
+            if (shell == IntPtr.Zero) return cls == "Progman";
+            uint pid;
+            Native.GetWindowThreadProcessId(h, out pid);
+            Rectangle r;
+            return pid == shellPid && TryGetBounds(h, out r) && r.Contains(primary);
         }
 
         static bool IsShown(IntPtr h)
@@ -123,12 +141,17 @@ namespace WinRoach
         {
             if (desktop == IntPtr.Zero) return;
             IntPtr above = desktop;
+            int limit = 10000;   // the order can change while we walk it
             do above = Native.GetWindow(above, Native.GW_HWNDPREV);
-            while (above != IntPtr.Zero && own.Contains(above));
-            // Zero is HWND_TOP, which is right when nothing is above the desktop.
+            while (above != IntPtr.Zero && own.Contains(above) && --limit > 0);
+            // Zero means nothing is above the desktop, and also HWND_TOP, which is then right.
+            // But it also means failure, if the desktop has just gone. When in doubt, go to
+            // the bottom: being behind the desktop is harmless and the next scan corrects it.
+            if (limit == 0 || (above == IntPtr.Zero && !Native.IsWindow(desktop))) above = Native.HWND_BOTTOM;
+            const uint flags = Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE | Native.SWP_NOOWNERZORDER;
             foreach (IntPtr h in windows)
-                Native.SetWindowPos(h, above, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE |
-                    Native.SWP_NOACTIVATE | Native.SWP_NOOWNERZORDER);
+                if (!Native.SetWindowPos(h, above, 0, 0, 0, 0, flags))
+                    Native.SetWindowPos(h, Native.HWND_BOTTOM, 0, 0, 0, 0, flags);
         }
 
         /// <summary>True when the union of <paramref name="tiles"/> contains all of <paramref name="r"/>.</summary>

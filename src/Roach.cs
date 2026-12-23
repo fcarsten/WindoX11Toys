@@ -67,6 +67,11 @@ namespace WinRoach
         {
             switch (m.Msg)
             {
+                case Native.WM_CLOSE:
+                    // Sent by taskkill, for example. Letting just this window go would leave
+                    // us with a handle that Windows may later give to another program.
+                    Application.ExitThread();
+                    return;
                 case Native.WM_MOUSEACTIVATE:
                     m.Result = (IntPtr)Native.MA_NOACTIVATE;
                     return;

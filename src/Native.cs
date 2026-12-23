@@ -9,11 +9,12 @@ namespace WinRoach
         public const int WS_POPUP = unchecked((int)0x80000000);
         public const int WS_EX_TRANSPARENT = 0x20, WS_EX_TOOLWINDOW = 0x80;
         public const int WS_EX_LAYERED = 0x80000, WS_EX_NOACTIVATE = 0x8000000;
+        public static readonly IntPtr HWND_BOTTOM = (IntPtr)1;
         public const int GWL_EXSTYLE = -20;
         public const uint GW_HWNDPREV = 3;
         public const uint SWP_NOSIZE = 1, SWP_NOMOVE = 2, SWP_NOACTIVATE = 0x10, SWP_NOOWNERZORDER = 0x200;
         public const int DWMWA_EXTENDED_FRAME_BOUNDS = 9, DWMWA_CLOAKED = 14;
-        public const int WM_MOUSEACTIVATE = 0x21, WM_LBUTTONDOWN = 0x201, WM_RBUTTONDOWN = 0x204, WM_MBUTTONDOWN = 0x207;
+        public const int WM_CLOSE = 0x10, WM_MOUSEACTIVATE = 0x21, WM_LBUTTONDOWN = 0x201, WM_RBUTTONDOWN = 0x204, WM_MBUTTONDOWN = 0x207;
         public const int MA_NOACTIVATE = 3;
         public const int SW_SHOWNOACTIVATE = 4;
         public const uint ULW_ALPHA = 2, LWA_ALPHA = 2;
@@ -29,6 +30,8 @@ namespace WinRoach
         [DllImport("user32.dll")] public static extern bool EnumWindows(EnumWindowsProc cb, IntPtr lParam);
         [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
         [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+        [DllImport("user32.dll")] public static extern IntPtr GetShellWindow();
+        [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
         [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
         [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int index);
         [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int index, int value);

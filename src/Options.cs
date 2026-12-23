@@ -13,12 +13,14 @@ namespace WinRoach
         public Color GutsColor = Color.FromArgb(0xC8, 0xD0, 0x40);
         public bool Squish, Classic, Exit, Help;
         public double GradualMinutes;   // 0 means all roaches spawn at once
+        public double DelayMinutes;     // before the first roaches spawn
         public string LogFile;
 
         public const string Usage =
             "xroach [options]\n\n" +
             "-roaches n\tnumber of roaches (default 10, max 500)\n" +
             "-gradual [min]\tstart with 3 roaches, grow to the full number over\n\t\t15 (or min) minutes, and replace squished ones\n" +
+            "-delay min\twait this many minutes before spawning (default 0)\n" +
             "-speed x\t\tspeed of the roaches (default 20)\n" +
             "-rc color\t\troach color, name or #rrggbb (default dark brown)\n" +
             "-squish\t\tlet roaches be squished by clicking them\n" +
@@ -51,7 +53,12 @@ namespace WinRoach
                         bool given = i + 1 < args.Length && double.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out ignored);
                         o.GradualMinutes = given ? Number(args, ref i, 0.1, 1440, false) : 15;
                         break;
-                    case "-log": o.LogFile = Value(args, ref i); break;
+                    case "-delay": o.DelayMinutes = Number(args, ref i, 0, 1440, false); break;
+                    case "-log":
+                        string file = Value(args, ref i);
+                        try { o.LogFile = System.IO.Path.GetFullPath(file); }
+                        catch (Exception) { throw new ArgumentException("-log: cannot use the file name '" + file + "'"); }
+                        break;
                     case "-exit": o.Exit = true; break;
                     case "-h": case "-?": case "-help": o.Help = true; break;
                     default: throw new ArgumentException("Unknown option: " + a);
@@ -59,6 +66,20 @@ namespace WinRoach
             }
             return o;
         }
+
+        /// <summary>The command line that recreates these options. Leaves out -log, which would grow forever.</summary>
+        public string ToArguments(double delayMinutes)
+        {
+            string s = string.Format(CultureInfo.InvariantCulture,
+                "-roaches {0} -speed {1} -size {2} -rc {3} -rgc {4} -delay {5}",
+                Roaches, Speed, Size, Hex(RoachColor), Hex(GutsColor), delayMinutes);
+            if (GradualMinutes > 0) s += " -gradual " + GradualMinutes.ToString(CultureInfo.InvariantCulture);
+            if (Squish) s += " -squish";
+            if (Classic) s += " -classic";
+            return s;
+        }
+
+        static string Hex(Color c) { return string.Format("#{0:x2}{1:x2}{2:x2}", c.R, c.G, c.B); }
 
         static string Value(string[] args, ref int i)
         {

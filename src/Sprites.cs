@@ -43,23 +43,32 @@ namespace WinRoach
             foreach (IntPtr b in splat) Native.DeleteObject(b);
         }
 
+        /// <summary>A roach as an ordinary bitmap, for the tray icon.</summary>
+        public static Bitmap RoachImage(int size, Color body, int heading)
+        {
+            return Paint(size, -360f * heading / Headings, false, g => DrawRoach(g, body, 0));
+        }
+
         IntPtr Render(float angle, bool clickable, Action<Graphics> draw)
         {
-            using (var bmp = new Bitmap(Size, Size, PixelFormat.Format32bppPArgb))
+            using (Bitmap bmp = Paint(Size, angle, clickable, draw)) return bmp.GetHbitmap(Color.FromArgb(0));
+        }
+
+        static Bitmap Paint(int size, float angle, bool clickable, Action<Graphics> draw)
+        {
+            var bmp = new Bitmap(size, size, PixelFormat.Format32bppPArgb);
+            using (Graphics g = Graphics.FromImage(bmp))
             {
-                using (Graphics g = Graphics.FromImage(bmp))
-                {
-                    // Alpha 1 is invisible but still receives clicks, so the whole
-                    // square can be hit and not just the thin body.
-                    g.Clear(clickable ? Color.FromArgb(1, 0, 0, 0) : Color.Transparent);
-                    g.SmoothingMode = SmoothingMode.AntiAlias;
-                    g.TranslateTransform(Size / 2f, Size / 2f);
-                    g.ScaleTransform(Size / Unit, Size / Unit);
-                    g.RotateTransform(angle);
-                    draw(g);
-                }
-                return bmp.GetHbitmap(Color.FromArgb(0));
+                // Alpha 1 is invisible but still receives clicks, so the whole
+                // square can be hit and not just the thin body.
+                g.Clear(clickable ? Color.FromArgb(1, 0, 0, 0) : Color.Transparent);
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.TranslateTransform(size / 2f, size / 2f);
+                g.ScaleTransform(size / Unit, size / Unit);
+                g.RotateTransform(angle);
+                draw(g);
             }
+            return bmp;
         }
 
         static Color Mix(Color a, Color b, double t)

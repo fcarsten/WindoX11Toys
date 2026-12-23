@@ -17,8 +17,9 @@ namespace WinRoach
     internal sealed partial class Colony : IDisposable
     {
         const double TicksPerSecond = 25;   // -speed is pixels per tick
-        const int FrameMs = 15, IdleMs = 100, ScanMs = 80;
+        const int FrameMs = 15, IdleMs = 100, EmptyMs = 1000, ScanMs = 80;
         public const int MaxRoaches = 500;
+        const int MaxRemains = 200, MaxSpritePixels = 512, MaxLogBytes = 10000000;
         const int Founders = 3;             // roaches at the start with -gradual
 
         readonly Options opt;
@@ -30,22 +31,31 @@ namespace WinRoach
         readonly HashSet<IntPtr> handles = new HashSet<IntPtr>();
         readonly Timer timer = new Timer();
         readonly Stopwatch clock = Stopwatch.StartNew();
+        double delayLeft;    // milliseconds, for -delay
         double sinceBirth;   // milliseconds, for -gradual
         double last, lastScan = -1e9, lastLog = -1e9, tickPart;
         bool paused;
+        int placeStrikes;     // rises while another program contests our place in the z-order
+        double lastPlace;
         int waiting;   // roaches to spawn once there is a window to spawn under
 
         public Colony(Options opt)
         {
             this.opt = opt;
             sprites = new SpriteCache(opt);
-            Add(Gradual ? Math.Min(Founders, opt.Roaches) : opt.Roaches);
+            delayLeft = opt.DelayMinutes * 60000;
+            if (delayLeft <= 0) Begin();
             timer.Tick += delegate { Frame(); };
             timer.Interval = FrameMs;
             timer.Start();
         }
 
         public int Alive { get { return roaches.Count; } }
+
+        void Begin() { Add(Gradual ? Math.Min(Founders, opt.Roaches) : opt.Roaches); }
+
+        /// <summary>Whole minutes, rounded up, until -delay is over.</summary>
+        public int DelayLeft { get { return (int)Math.Ceiling(Math.Max(0, delayLeft) / 60000); } }
 
         bool Gradual { get { return opt.GradualMinutes > 0; } }
 
@@ -78,6 +88,12 @@ namespace WinRoach
         // roaches leave a gap that is filled the same way.
         void Breed(double ms)
         {
+            if (delayLeft > 0)
+            {
+                delayLeft -= ms;
+                if (delayLeft <= 0) Begin();
+                return;
+            }
             if (GrowingTo == 0) { sinceBirth = 0; return; }
             double interval = opt.GradualMinutes * 60000 / Math.Max(1, opt.Roaches - Founders);
             sinceBirth += ms;
@@ -108,6 +124,7 @@ namespace WinRoach
                 waiting--;
             }
             if (born.Count == 0) return;
+            if (timer.Interval > IdleMs) timer.Interval = IdleMs;
             desk.Place(handles);     // before showing, so they never flash over a window
             foreach (Roach r in born) r.Show();
         }
@@ -164,7 +181,7 @@ namespace WinRoach
             return true;
         }
 
-        int SizeFor(uint dpi) { return Math.Max(12, (int)Math.Round(48 * opt.Size * dpi / 96.0)); }
+        int SizeFor(uint dpi) { return Math.Max(12, Math.Min(MaxSpritePixels, (int)Math.Round(48 * opt.Size * dpi / 96.0))); }
 
         static uint DpiAt(int x, int y)
         {
@@ -175,13 +192,16 @@ namespace WinRoach
 
         void UpdateSprites(Roach r) { r.Sprites = sprites.Get(SizeFor(DpiAt((int)r.X, (int)r.Y))); }
 
+        // Nothing to watch the other windows for, so use next to no CPU.
+        bool Empty { get { return roaches.Count + remains.Count + waiting == 0 && opt.LogFile == null; } }
+
         void Frame()
         {
             double now = clock.Elapsed.TotalMilliseconds;
             double dt = Math.Min(now - last, 100) / 1000;
-            if (!paused) Breed(Math.Min(now - last, 1000));   // time asleep does not count
+            if (!paused) Breed(Math.Min(now - last, 3 * EmptyMs));   // time asleep does not count
             last = now;
-            if (now - lastScan >= ScanMs) Rescan();
+            if (!Empty && now - lastScan >= ScanMs) Rescan();
 
             bool running = false;
             if (!paused)
@@ -207,7 +227,7 @@ namespace WinRoach
                     waiting++;
                 }
             }
-            int want = running ? FrameMs : IdleMs;
+            int want = running ? FrameMs : Empty ? EmptyMs : IdleMs;
             if (timer.Interval != want) timer.Interval = want;
         }
 
@@ -256,7 +276,7 @@ namespace WinRoach
         {
             lastScan = clock.Elapsed.TotalMilliseconds;
             desk.Scan(handles);
-            if (desk.Misplaced) desk.Place(handles);
+            KeepPlace();
             Spawn();
             foreach (Roach r in roaches)
             {
@@ -275,6 +295,17 @@ namespace WinRoach
             if (opt.LogFile != null && lastScan - lastLog >= 1000) { lastLog = lastScan; Log(); }
         }
 
+        // If another program also insists on being at the bottom, retry only now and then
+        // instead of swapping places, and flickering, many times a second.
+        void KeepPlace()
+        {
+            if (!desk.Misplaced) { placeStrikes = Math.Max(0, placeStrikes - 1); return; }
+            placeStrikes = Math.Min(60, placeStrikes + 3);
+            if (placeStrikes > 30 && lastScan - lastPlace < 2000) return;
+            lastPlace = lastScan;
+            desk.Place(handles);
+        }
+
         void Log()
         {
             var c = CultureInfo.InvariantCulture;
@@ -282,7 +313,13 @@ namespace WinRoach
                 DateTime.Now, roaches.Count, roaches.Count(r => !r.Hidden), remains.Count, desk.Misplaced,
                 string.Join(" ", roaches.Select(r => string.Format(c, "{0:0},{1:0}{2}", r.X, r.Y, r.Hidden ? "h" : ""))),
                 string.Join("; ", desk.CoverNames), waiting);
-            try { File.AppendAllText(opt.LogFile, s); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            try
+            {
+                var file = new FileInfo(opt.LogFile);
+                if (!file.Exists || file.Length < MaxLogBytes) File.AppendAllText(opt.LogFile, s);
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
 
         void OnClicked(Roach r)
@@ -292,6 +329,7 @@ namespace WinRoach
             r.SplatIndex = rnd.Next(SpriteSet.Splats);
             roaches.Remove(r);
             remains.Add(r);
+            if (remains.Count > MaxRemains) { Remove(remains[0]); remains.RemoveAt(0); }
             r.SetClickable(false);
             r.Draw();
         }
