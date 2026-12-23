@@ -45,6 +45,12 @@ namespace WindoX11Toys
 
         public delegate bool EnumWindowsProc(IntPtr hwnd, IntPtr lParam);
 
+        public delegate void WinEventProc(IntPtr hook, uint what, IntPtr hwnd, int part, int child, uint thread, uint time);
+
+        [DllImport("user32.dll")] public static extern IntPtr SetWinEventHook(uint first, uint last, IntPtr module, WinEventProc callback, uint process, uint thread, uint flags);
+        [DllImport("user32.dll")] public static extern bool UnhookWinEvent(IntPtr hook);
+        [DllImport("user32.dll")] public static extern IntPtr GetDesktopWindow();
+        [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr h, uint which);
         [DllImport("user32.dll")] public static extern bool EnumWindows(EnumWindowsProc cb, IntPtr lParam);
         [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
         [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);

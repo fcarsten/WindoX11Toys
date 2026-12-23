@@ -15,7 +15,7 @@ namespace WindoX11Toys.XRoach
     internal sealed partial class Colony : Toy
     {
         const double TicksPerSecond = 25;   // -speed is pixels per tick
-        const int FrameMs = 15, IdleMs = 100, EmptyMs = 1000, AwayMs = 5000, ScanMs = 80;
+        const int FrameMs = 15, IdleMs = 100, SlowMs = 2000, EmptyMs = 1000, AwayMs = 5000, ScanMs = 80;
         public const int MaxRoaches = 500;
         const int MaxRemains = 200, MaxSpritePixels = 512;
         const int Founders = 3;             // roaches at the start with -gradual
@@ -31,7 +31,7 @@ namespace WindoX11Toys.XRoach
         readonly Stopwatch clock = Stopwatch.StartNew();
         double delayLeft;    // milliseconds, for -delay
         double sinceBirth;   // milliseconds, for -gradual
-        double last, lastScan = -1e9, tickPart;
+        double last, tickPart;
         bool paused;
         int waiting;   // roaches to spawn once there is a window to spawn under
 
@@ -45,9 +45,12 @@ namespace WindoX11Toys.XRoach
             timer.Interval = FrameMs;
             timer.Start();
             Rest.Changed += Wake;
+            desk.Watch.Stirred += Wake;
         }
 
-        void Wake() { if (!Rest.Away) timer.Interval = FrameMs; }
+        // Must not start the timer again if it is running fast already, or many events in a row
+        // would keep it from ever firing.
+        void Wake() { if (!Rest.Away && !Empty && timer.Interval > FrameMs) timer.Interval = FrameMs; }
 
         public override string Problem { get { return desk.Problem; } }
 
@@ -191,9 +194,9 @@ namespace WindoX11Toys.XRoach
                 return;
             }
             bool still = paused || Rest.Saving;
-            if (!still) Breed(Math.Min(now - last, 3 * EmptyMs));   // time asleep does not count
+            if (!still) Breed(Math.Min(now - last, 1.5 * SlowMs));   // time asleep does not count
             last = now;
-            if (!Empty && now - lastScan >= ScanMs) Rescan();
+            if (!Empty && desk.IsDue(now, ScanMs)) Rescan();
 
             bool running = false;
             if (!still)
@@ -219,7 +222,7 @@ namespace WindoX11Toys.XRoach
                     waiting++;
                 }
             }
-            int want = running ? FrameMs : Empty ? EmptyMs : IdleMs;
+            int want = running ? FrameMs : Empty ? EmptyMs : desk.IdleMs(now, IdleMs);
             if (timer.Interval != want) timer.Interval = want;
         }
 
@@ -266,9 +269,9 @@ namespace WindoX11Toys.XRoach
 
         void Rescan()
         {
-            lastScan = clock.Elapsed.TotalMilliseconds;
-            desk.Scan(handles);
-            desk.KeepPlace(lastScan);
+            double now = clock.Elapsed.TotalMilliseconds;
+            desk.Scan(handles, now);
+            desk.KeepPlace(now);
             Spawn();
             foreach (Roach r in roaches)
             {
@@ -284,7 +287,7 @@ namespace WindoX11Toys.XRoach
                     Remove(remains[i]);
                     remains.RemoveAt(i);
                 }
-            desk.Log(opt.LogFile, lastScan, LogLine);
+            desk.Log(opt.LogFile, now, LogLine);
         }
 
         string LogLine()
@@ -331,6 +334,7 @@ namespace WindoX11Toys.XRoach
         public override void Dispose()
         {
             Rest.Changed -= Wake;
+            desk.Dispose();
             timer.Dispose();
             foreach (Roach r in roaches.Concat(remains)) r.DestroyHandle();
             sprites.Dispose();

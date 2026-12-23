@@ -46,6 +46,8 @@ namespace WindoX11Toys.XAntFarm
             return new FarmView(opt, floor, dpi, farm);
         }
 
+        protected override bool WorksHidden { get { return true; } }
+
         protected override void Update(double passed)
         {
             // The ants go on working behind the windows; that takes next to no time.

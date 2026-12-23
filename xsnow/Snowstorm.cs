@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Carsten Friedrich
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -59,7 +62,7 @@ namespace WindoX11Toys.XSnow
         protected override void Scanned() { foreach (ScreenSnow s in Screens) Tell(s); }
 
         // Between scans, look up only the known windows, so snow keeps up with one being dragged.
-        protected override void NotScanned()
+        protected override void WindowsMoved()
         {
             for (int i = 0; i < Desk.Apps.Count; i++)
             {

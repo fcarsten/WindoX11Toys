@@ -15,7 +15,7 @@ namespace WindoX11Toys
     }
 
     /// <summary>Tracks which screen areas are covered by windows, and where the desktop sits in the z-order.</summary>
-    internal sealed class Desktop
+    internal sealed class Desktop : IDisposable
     {
         public readonly List<Rectangle> Covers = new List<Rectangle>();
         public readonly List<string> CoverNames = new List<string>();
@@ -65,8 +65,52 @@ namespace WindoX11Toys
 
         public Desktop() { callback = OnWindow; }
 
-        public void Scan(HashSet<IntPtr> ownWindows)
+        // ---- When to look ---------------------------------------------------------------
+
+        const double SafetyMs = 2000;        // look this often even if nothing is reported
+        const double DistrustMs = 30000;
+
+        /// <summary>Tells when windows change.</summary>
+        public readonly WindowWatch Watch = new WindowWatch();
+        double lastLook = -1e9, distrustUntil = -1e9;
+        long picture, lastPicture;           // a checksum of all covers
+        int looks, missed;
+
+        // Some changes are not reported, for example of windows that run as administrator.
+        // After missing one we look all the time for a while.
+        bool Calm(double nowMs) { return Watch.Listening && nowMs >= distrustUntil && scanned && Found && !Misplaced; }
+
+        /// <summary>True if it is time for <see cref="Scan"/>, which should not run more often than given.</summary>
+        public bool IsDue(double nowMs, double leastMs)
         {
+            double since = nowMs - lastLook;
+            return since >= leastMs && (Watch.Changed || !Calm(nowMs) || since >= SafetyMs);
+        }
+
+        /// <summary>How long a toy with nothing else to do can sleep. <see cref="WindowWatch.Stirred"/> wakes it.</summary>
+        public int IdleMs(double nowMs, int leastMs) { return Watch.Changed || !Calm(nowMs) ? leastMs : (int)SafetyMs; }
+
+        void Judge(double nowMs)
+        {
+            if (scanned && picture != lastPicture && !Watch.Changed && nowMs >= distrustUntil)
+            {
+                missed++;
+                distrustUntil = nowMs + DistrustMs;
+            }
+            lastPicture = picture;
+            lastLook = nowMs;
+            looks++;
+            Watch.Changed = Watch.Moved = false;
+        }
+
+        public void Dispose() { Watch.Dispose(); }
+
+        // ---- Looking --------------------------------------------------------------------
+
+        public void Scan(HashSet<IntPtr> ownWindows, double nowMs)
+        {
+            Watch.Known.Clear();
+            picture = 0;
             own = ownWindows;
             Covers.Clear();
             CoverNames.Clear();
@@ -87,6 +131,7 @@ namespace WindoX11Toys
                 Misplaced = !below.IsSubsetOf(accepted);
             }
             acceptBelow = false;
+            Judge(nowMs);
             scanned = true;
 
             Floor.Clear();
@@ -120,7 +165,10 @@ namespace WindoX11Toys
             if (seenDesktop || Native.IsIconic(h) || !IsShown(h)) return true;
 
             Rectangle r;
-            if (!IsOpaqueCover(h) || !TryGetBounds(h, out r)) return true;
+            if (!IsOpaqueCover(h)) return true;
+            Watch.Known.Add(h);
+            if (!TryGetBounds(h, out r)) return true;
+            picture = unchecked((picture * 31 + h.ToInt64()) * 31 + r.GetHashCode());
             if (AtBottom && seenOwn) { below.Add(h); return true; }
             Covers.Add(r);
             CoverNames.Add(cls + " " + r);
@@ -210,8 +258,9 @@ namespace WindoX11Toys
             {
                 var info = new FileInfo(file);
                 if (info.Exists && info.Length > 10000000) return;
-                File.AppendAllText(file, string.Format(CultureInfo.InvariantCulture, "{0:HH:mm:ss.fff} {1} misplaced={2} desktop={3}\r\n  under: {4}\r\n",
-                    DateTime.Now, line(), Misplaced, AtBottom ? "missing" : desktop == IntPtr.Zero ? "awaited" : "found", string.Join("; ", CoverNames)));
+                File.AppendAllText(file, string.Format(CultureInfo.InvariantCulture, "{0:HH:mm:ss.fff} {1} misplaced={2} desktop={3} looks={4} missed={5}{6}\r\n  under: {7}\r\n",
+                    DateTime.Now, line(), Misplaced, AtBottom ? "missing" : desktop == IntPtr.Zero ? "awaited" : "found", looks, missed,
+                    Watch.Listening ? "" : " no events", string.Join("; ", CoverNames)));
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }

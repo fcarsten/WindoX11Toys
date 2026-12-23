@@ -11,7 +11,7 @@ Classic X11 desktop toys, rewritten for Windows 11.
 | [xantfarm](xantfarm/README.md) | Ants dig tunnels in the lower part of your desktop and pile up the sand. |
 
 These are new programs that recreate the behaviour of the originals. They contain no
-original code or artwork.
+original code or artwork. See [the originals](#the-originals) for credits.
 
 ## Run
 
@@ -77,9 +77,45 @@ The main parts of `common`:
 - `LayerToy`: base for toys that draw on a layer per screen, just above the desktop
 - `Canvas`: draws pixels and small images on such a layer
 - `PointerToy`: base for toys that react to the mouse pointer
+- `WindowWatch`: listens to the events that Windows sends when windows change. `Desktop` looks
+  by itself only every 2 seconds, or more often for a while if an event turns out to be missing
 - `Rest`: knows when the PC is locked, the display is off or energy saver is on
 - `FullScreen`: finds the screens that a full-screen application has to itself
 - `Autostart`: the sign-in entry
 
 To add a program, create a folder with a `Program.cs` that calls `ToyApp.Launch` with its own
 `ToyOptions` and `Toy`, and add its name to the list at the top of `build.ps1`.
+
+## The originals
+
+Thanks to the people who wrote these programs for X11:
+
+| Original | Author | Licence of the original |
+|---|---|---|
+| xroach | J.T. Anderson, 1991 | "This program may be freely distributed provided that all copyright notices are retained." ([source](https://github.com/weiss/original-bsd/blob/master/games/xroach/xroach.c)) |
+| xsnow | Rick Jansen, from 1984 | up to version 1: all rights reserved, may be passed on unchanged ([notice](https://metadata.ftp-master.debian.org/changelogs/non-free/x/xsnow/stable_copyright)) |
+| xsnow 2 and 3 | Willem Vermin, from 2019, based on the above | GPL, version 3 or later ([notice](https://metadata.ftp-master.debian.org/changelogs/main/x/xsnow/stable_copyright), [project](https://sourceforge.net/projects/xsnow/)) |
+| xneko | Masayuki Koba, 1990, after *neko* for the Macintosh by Kenji Gotoh | declared public domain by its author ([source](https://github.com/weiss/original-bsd/blob/master/games/xneko/xneko.c)) |
+| oneko | Tatsuya Kato, 1990, based on xneko | public domain ([notice](https://metadata.ftp-master.debian.org/changelogs/main/o/oneko/stable_copyright)) |
+| xeyes | X Consortium, 1991 | X11 licence, a form of the MIT licence ([notice](https://metadata.ftp-master.debian.org/changelogs/main/x/x11-apps/stable_copyright), [project](https://gitlab.freedesktop.org/xorg/app/xeyes)) |
+| xantfarm | Jef Poskanzer, 1991 | BSD licence with 2 clauses ([project](https://acme.com/software/xantfarm/)) |
+
+What we took from them is ideas: what the programs do, and the names and default values of
+their options. The code and all the pictures here were made from scratch. For xroach we also
+used a description of how its source code works, for the movement with `-classic`.
+
+## Licence
+
+Copyright (c) 2026 Carsten Friedrich
+
+- **Everything except xsnow:** [MIT License](LICENSE). Do what you like with it, as long as you
+  keep the copyright and licence notice.
+- **xsnow**, which is the folder `xsnow` and the program `bin/xsnow.exe`:
+  [GNU General Public License](xsnow/LICENSE), version 3 or later, like today's original. If
+  you pass on a changed version, it has to be under the same licence, with its source code.
+
+The shared code in `common` is under the MIT License, also when it is used in xsnow. There is
+no warranty for any of it.
+
+This covers only what is in this repository. If you add code or pictures from one of the
+originals, the licence of that original applies to them.

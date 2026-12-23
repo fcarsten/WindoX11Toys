@@ -52,3 +52,9 @@ birds, stars, the moon and aurora, are not included.
 - Trees and lying snow can cover desktop icons. The icons still work, and `-notrees` and
   `-ssnowdepth 0` leave them uncovered.
 - White snow is hard to see on a light wallpaper. `-sc` changes its colour.
+
+## Licence
+
+Copyright (c) 2026 Carsten Friedrich. Unlike the other toys, xsnow is under the
+[GNU General Public License](LICENSE), version 3 or later, like today's original. The shared
+code in `common` that it uses is under the MIT License.

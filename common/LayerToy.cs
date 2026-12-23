@@ -44,7 +44,7 @@ namespace WindoX11Toys
     /// </summary>
     internal abstract class LayerToy<T> : Toy where T : ScreenLayer
     {
-        const int IdleMs = 200, WaitMs = 1000, AwayMs = 5000, ScanMs = 100;
+        const int WorkMs = 200, StillMs = 500, WaitMs = 1000, AwayMs = 5000, ScanMs = 100;
 
         protected readonly Desktop Desk = new Desktop();
         protected readonly List<T> Screens = new List<T>();
@@ -59,7 +59,7 @@ namespace WindoX11Toys
         readonly Stopwatch clock = Stopwatch.StartNew();
         readonly ToyOptions opt;
         readonly int frameMs;
-        double last, lastScan = -1e9;
+        double last;
         bool rebuild;
 
         protected LayerToy(ToyOptions opt, int frameMs)
@@ -71,9 +71,15 @@ namespace WindoX11Toys
             timer.Tick += delegate { Frame(); };
             timer.Start();
             Rest.Changed += Wake;
+            Desk.Watch.Stirred += Wake;
         }
 
-        void Wake() { if (!Rest.Away) SetInterval(frameMs); }
+        // Must not start the timer again if it is running fast already, or many events in a row
+        // would keep it from ever firing.
+        void Wake() { if (!Rest.Away && DelayLeft <= 0 && timer.Interval > frameMs) SetInterval(frameMs); }
+
+        /// <summary>True if there is something to do even while windows hide it.</summary>
+        protected virtual bool WorksHidden { get { return false; } }
 
         public override string Problem { get { return Desk.Problem; } }
 
@@ -83,11 +89,11 @@ namespace WindoX11Toys
         /// <summary>Called for every frame, with the seconds since the last one.</summary>
         protected abstract void Update(double passed);
 
-        /// <summary>Called after a look at all windows, about ten times a second.</summary>
+        /// <summary>Called after a look at all windows, at most ten times a second.</summary>
         protected virtual void Scanned() { }
 
-        /// <summary>Called for the frames in between.</summary>
-        protected virtual void NotScanned() { }
+        /// <summary>Called for the frames in between if a window has moved.</summary>
+        protected virtual void WindowsMoved() { }
 
         protected virtual string LogLine { get { return ""; } }
 
@@ -104,17 +110,19 @@ namespace WindoX11Toys
                 DelayLeft -= Math.Min(passed, 3);     // time asleep does not count
                 if (DelayLeft > 0) { SetInterval(WaitMs); return; }
             }
-            if (rebuild || now - lastScan >= ScanMs) Scan(now); else NotScanned();
+            if (rebuild || Desk.IsDue(now, ScanMs)) Scan(now);
+            else if (Desk.Watch.Moved) { Desk.Watch.Moved = false; WindowsMoved(); }
             Update(passed);
-            SetInterval(!Rest.Saving && Screens.Any(s => !s.Covered) ? frameMs : IdleMs);
+            int idle = Desk.IdleMs(now, ScanMs);
+            SetInterval(Screens.All(s => s.Covered) ? (WorksHidden && !Still ? Math.Min(WorkMs, idle) : idle) :
+                Still ? Math.Min(StillMs, idle) : frameMs);
         }
 
         void SetInterval(int ms) { if (timer.Interval != ms) timer.Interval = ms; }
 
         void Scan(double now)
         {
-            lastScan = now;
-            Desk.Scan(handles);
+            Desk.Scan(handles, now);
             if (Desk.Found && (rebuild || ScreensChanged())) SetUpScreens();    // not while Explorer restarts
             Desk.KeepPlace(now);
             foreach (T s in Screens) s.Covered = Desktop.Contains(Desk.Covers, s.Layer.Area);
@@ -154,6 +162,7 @@ namespace WindoX11Toys
         public override void Dispose()
         {
             Rest.Changed -= Wake;
+            Desk.Dispose();
             timer.Dispose();
             DisposeScreens();
         }
