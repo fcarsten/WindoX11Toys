@@ -106,6 +106,24 @@ namespace WinRoach
             r.Y = area.Y + s / 2 + rnd.Next(Math.Max(1, area.Height - s));
         }
 
+        // Moves a roach to the nearest spot where it fits, if that is less than its own size away.
+        bool Nudge(Roach r)
+        {
+            int s = r.Sprites.Size;
+            double best = s, bestX = 0, bestY = 0;
+            foreach (Rectangle f in desk.Floor)
+            {
+                if (f.Width < s || f.Height < s) continue;
+                double x = Math.Max(f.Left + s / 2, Math.Min(f.Right - s + s / 2, r.X));
+                double y = Math.Max(f.Top + s / 2, Math.Min(f.Bottom - s + s / 2, r.Y));
+                double d = Math.Max(Math.Abs(x - r.X), Math.Abs(y - r.Y));
+                if (d < best) { best = d; bestX = x; bestY = y; }
+            }
+            if (best >= s) return false;
+            r.X = bestX; r.Y = bestY;
+            return true;
+        }
+
         int SizeFor(uint dpi) { return Math.Max(12, (int)Math.Round(48 * opt.Size * dpi / 96.0)); }
 
         void UpdateSprites(Roach r)
@@ -156,8 +174,9 @@ namespace WinRoach
             else
             {
                 Turn(r);
-                // Stranded, for example because its monitor was unplugged.
-                if (!Desktop.Contains(desk.Floor, r.Bounds)) Drop(r);
+                // A roach that grew on a higher-DPI monitor may stick out over the edge.
+                // One that is far outside is stranded, e.g. its monitor was unplugged.
+                if (!Desktop.Contains(desk.Floor, r.Bounds) && !Nudge(r)) Drop(r);
             }
 
             for (int t = 0; t < wholeTicks; t++)
