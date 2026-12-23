@@ -1,0 +1,82 @@
+using System;
+using System.Drawing;
+using System.Globalization;
+
+namespace WinRoach
+{
+    internal sealed class Options
+    {
+        public int Roaches = 10;
+        public double Speed = 20.0;
+        public double Size = 1.0;
+        public Color RoachColor = Color.FromArgb(0x45, 0x20, 0x0C);
+        public Color GutsColor = Color.FromArgb(0xC8, 0xD0, 0x40);
+        public bool Squish, Exit, Help;
+        public string LogFile;
+
+        public const string Usage =
+            "xroach [options]\n\n" +
+            "-roaches n\tnumber of roaches (default 10, max 500)\n" +
+            "-speed x\t\tspeed of the roaches (default 20)\n" +
+            "-rc color\t\troach color, name or #rrggbb (default dark brown)\n" +
+            "-squish\t\tlet roaches be squished by clicking them\n" +
+            "-rgc color\tcolor of squished guts (default yellow-green)\n" +
+            "-size x\t\tscale of the roaches (default 1.0)\n" +
+            "-log file\t\tlog what roaches can hide under, for troubleshooting\n" +
+            "-exit\t\tstop the running xroach\n" +
+            "-help\t\tshow this text";
+
+        public static Options Parse(string[] args)
+        {
+            var o = new Options();
+            for (int i = 0; i < args.Length; i++)
+            {
+                string a = args[i];
+                string name = a.StartsWith("--") ? a.Substring(1) : a.StartsWith("/") ? "-" + a.Substring(1) : a;
+                switch (name.ToLowerInvariant())
+                {
+                    case "-roaches": o.Roaches = (int)Number(args, ref i, 0, 500, true); break;
+                    case "-speed": o.Speed = Number(args, ref i, 0.1, 200, false); break;
+                    case "-size": o.Size = Number(args, ref i, 0.25, 8, false); break;
+                    case "-rc": o.RoachColor = ParseColor(args, ref i); break;
+                    case "-rgc": o.GutsColor = ParseColor(args, ref i); break;
+                    case "-squish": o.Squish = true; break;
+                    case "-log": o.LogFile = Value(args, ref i); break;
+                    case "-exit": o.Exit = true; break;
+                    case "-h": case "-?": case "-help": o.Help = true; break;
+                    default: throw new ArgumentException("Unknown option: " + a);
+                }
+            }
+            return o;
+        }
+
+        static string Value(string[] args, ref int i)
+        {
+            if (i + 1 >= args.Length) throw new ArgumentException(args[i] + " needs a value");
+            return args[++i];
+        }
+
+        static double Number(string[] args, ref int i, double min, double max, bool whole)
+        {
+            string name = args[i], s = Value(args, ref i);
+            double v;
+            if (!double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v) ||
+                !(v >= min && v <= max) || (whole && v != Math.Floor(v)))
+                throw new ArgumentException(string.Format(CultureInfo.InvariantCulture,
+                    "{0} needs a {1}number from {2} to {3}", name, whole ? "whole " : "", min, max));
+            return v;
+        }
+
+        static Color ParseColor(string[] args, ref int i)
+        {
+            string name = args[i], s = Value(args, ref i);
+            try
+            {
+                Color c = ColorTranslator.FromHtml(s);
+                if (!c.IsEmpty) return Color.FromArgb(255, c);
+            }
+            catch (Exception) { }
+            throw new ArgumentException(name + ": unknown color '" + s + "'");
+        }
+    }
+}
