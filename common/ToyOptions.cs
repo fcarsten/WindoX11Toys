@@ -12,6 +12,9 @@ namespace WindoX11Toys
         public double DelayMinutes;
         public string LogFile;
 
+        /// <summary>Minutes to wait when started at sign-in.</summary>
+        public virtual double AutostartDelay { get { return 5; } }
+
         /// <summary>One line per option, tab separated, without the shared ones.</summary>
         protected abstract string OwnUsage { get; }
 

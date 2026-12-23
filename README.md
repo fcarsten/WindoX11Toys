@@ -6,6 +6,8 @@ Classic X11 desktop toys, rewritten for Windows 11.
 |---|---|
 | [xroach](xroach/README.md) | Roaches live on your desktop, hide under your windows and scatter when exposed. |
 | [xsnow](xsnow/README.md) | It snows on your desktop. Snow settles on your windows, and Santa flies by. |
+| [xneko](xneko/README.md) | A cat chases the mouse pointer, and falls asleep when it has nothing to chase. |
+| [xeyes](xeyes/README.md) | A pair of eyes follows the mouse pointer. |
 
 These are new programs that recreate the behaviour of the originals. They contain no
 original code or artwork.
@@ -16,14 +18,18 @@ Double-click a program in `bin`. Nothing needs to be installed. Each one has an 
 the notification area, possibly behind the ^ arrow, with a menu for its settings. Start a
 program with `-help` to see its command line options. They can all run at the same time.
 
-They draw just above the desktop and below every application window. Clicks go through to
-the desktop, unless you switch on squishing in xroach.
+- xroach and xsnow draw just above the desktop and below every application window. Clicks go
+  through to the desktop, unless you switch on squishing in xroach.
+- xneko and xeyes are small and stay on top of other windows. Clicks go through the cat. The
+  eyes can be dragged, so they do take clicks, unless you choose "Let clicks through". Both
+  hide while an application uses the full screen, such as a game, a video or a presentation.
 
 ### Starting at sign-in
 
 Tick "Start when I sign in" in the tray menu. The program then starts with Windows for your
-user account, and gets going about 5 minutes later. No administrator rights are needed, and
-the entry also appears in Task Manager under Startup apps.
+user account. xsnow, xneko and xeyes appear right away; xroach gets going about 5 minutes
+later. No administrator rights are needed, and the entry also appears in Task Manager under
+Startup apps.
 
 The entry keeps the options that are active when you tick it, except `-log`. To change them,
 start the program the way you want it, then untick and tick the item again. Do the same if
@@ -52,7 +58,7 @@ building it.
 | Folder | Contents |
 |---|---|
 | `common` | shared code, compiled into each program |
-| `xroach`, `xsnow` | one folder per program |
+| `xroach`, `xsnow`, `xneko`, `xeyes` | one folder per program |
 
 The main parts of `common`:
 
@@ -61,6 +67,7 @@ The main parts of `common`:
 - `ToyWindow`: click-through windows, either small ones or a layer covering a screen
 - `Desktop`: finds the screens, the desktop and the application windows, and keeps our
   windows between the two
+- `PointerToy`: base for toys that react to the mouse pointer
 - `Autostart`: the sign-in entry
 
 To add a program, create a folder with a `Program.cs` that calls `ToyApp.Launch` with its own

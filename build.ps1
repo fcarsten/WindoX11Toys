@@ -1,7 +1,7 @@
 # Builds the programs into bin\ with the C# compiler that ships with Windows. No SDK needed.
 #   build.ps1            builds all of them
 #   build.ps1 xsnow      builds one
-param([string[]]$Programs = @('xroach', 'xsnow'))
+param([string[]]$Programs = @('xroach', 'xsnow', 'xneko', 'xeyes'))
 $ErrorActionPreference = 'Stop'
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if (-not (Test-Path $csc)) { $csc = "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\csc.exe" }

@@ -9,7 +9,6 @@ namespace WindoX11Toys
     {
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         const string ApprovedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
-        const double DelayMinutes = 5;
 
         static string Exe { get { return "\"" + Assembly.GetExecutingAssembly().Location + "\""; } }
 
@@ -31,7 +30,7 @@ namespace WindoX11Toys
 
         public static void Enable(string name, ToyOptions current)
         {
-            string command = Exe + " " + current.ToArguments(DelayMinutes);
+            string command = Exe + " " + current.ToArguments(current.AutostartDelay);
             // Windows ignores longer entries.
             if (command.Length > 260) throw new System.IO.IOException("The path of " + name + ".exe is too long. Move it to a shorter folder.");
             using (RegistryKey run = Registry.CurrentUser.CreateSubKey(RunKey))

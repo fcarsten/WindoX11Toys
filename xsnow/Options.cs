@@ -14,6 +14,8 @@ namespace WindoX11Toys.XSnow
         public int WindowDepth = 30, ScreenDepth = 50;
         public int Trees = 6;                // per screen
 
+        public override double AutostartDelay { get { return 0; } }
+
         protected override string OwnUsage
         {
             get

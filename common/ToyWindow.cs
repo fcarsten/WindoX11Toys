@@ -1,5 +1,7 @@
 using System;
 using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
@@ -30,6 +32,8 @@ namespace WindoX11Toys
 
         public void Show() { Native.ShowWindow(Handle, Native.SW_SHOWNOACTIVATE); }
 
+        public void Hide() { Native.ShowWindow(Handle, Native.SW_HIDE); }
+
         protected virtual void OnMouseDown() { }
 
         protected override void WndProc(ref Message m)
@@ -54,23 +58,65 @@ namespace WindoX11Toys
         }
     }
 
-    /// <summary>A click-through window the size of a screen, drawn by writing to its pixels.</summary>
-    internal sealed class Layer : ToyWindow, IDisposable
+    /// <summary>A click-through window of any size, drawn by writing to its pixels or with <see cref="Draw"/>.</summary>
+    internal class Layer : ToyWindow, IDisposable
     {
         public Rectangle Area { get; private set; }
         /// <summary>Top-down rows of premultiplied BGRA.</summary>
-        public readonly IntPtr Pixels;
-        readonly IntPtr dc, bitmap, oldBitmap;
+        public IntPtr Pixels { get; private set; }
+        readonly IntPtr dc;
+        IntPtr bitmap, oldBitmap;
         bool drawn;
 
         public Layer(string caption, Rectangle area) : base(caption, false)
         {
-            Area = area;
-            var info = new Native.BITMAPINFO { Size = 40, Width = area.Width, Height = -area.Height, Planes = 1, BitCount = 32 };
             dc = Native.CreateCompatibleDC(IntPtr.Zero);
-            bitmap = Native.CreateDIBSection(dc, ref info, 0, out Pixels, IntPtr.Zero, 0);
-            if (bitmap == IntPtr.Zero) throw new OutOfMemoryException("Cannot create a " + area.Size + " bitmap");
-            oldBitmap = Native.SelectObject(dc, bitmap);
+            SetArea(area);
+        }
+
+        /// <summary>Moves or resizes the layer from the next Present on. Resizing clears it.</summary>
+        public void SetArea(Rectangle area)
+        {
+            if (area == Area) return;
+            if (area.Size != Area.Size)
+            {
+                FreeBitmap();
+                var info = new Native.BITMAPINFO { Size = 40, Width = area.Width, Height = -area.Height, Planes = 1, BitCount = 32 };
+                IntPtr bits;
+                bitmap = Native.CreateDIBSection(dc, ref info, 0, out bits, IntPtr.Zero, 0);
+                if (bitmap == IntPtr.Zero) throw new OutOfMemoryException("Cannot create a " + area.Size + " bitmap");
+                oldBitmap = Native.SelectObject(dc, bitmap);
+                Pixels = bits;
+            }
+            Area = area;
+            drawn = false;
+        }
+
+        void FreeBitmap()
+        {
+            if (bitmap == IntPtr.Zero) return;
+            Native.SelectObject(dc, oldBitmap);
+            Native.DeleteObject(bitmap);
+            bitmap = IntPtr.Zero;
+        }
+
+        /// <summary>Clears the layer and draws it anew. For small layers.</summary>
+        public void Draw(Action<Graphics> paint)
+        {
+            using (var bmp = new Bitmap(Area.Width, Area.Height, Area.Width * 4, PixelFormat.Format32bppPArgb, Pixels))
+            using (Graphics g = Graphics.FromImage(bmp))
+            {
+                g.Clear(Color.Transparent);
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                paint(g);
+            }
+            drawn = false;
+        }
+
+        public void SetTopmost(bool on)
+        {
+            Native.SetWindowPos(Handle, on ? Native.HWND_TOPMOST : Native.HWND_NOTOPMOST, 0, 0, 0, 0,
+                Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE | Native.SWP_NOOWNERZORDER);
         }
 
         /// <summary>Puts the changed part of the pixels on the screen.</summary>
@@ -94,8 +140,7 @@ namespace WindoX11Toys
         public void Dispose()
         {
             DestroyHandle();
-            Native.SelectObject(dc, oldBitmap);
-            Native.DeleteObject(bitmap);
+            FreeBitmap();
             Native.DeleteDC(dc);
         }
     }
