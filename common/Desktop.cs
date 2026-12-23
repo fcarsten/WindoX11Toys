@@ -1,19 +1,28 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace WinRoach
+namespace WindoX11Toys
 {
+    internal struct AppWindow
+    {
+        public IntPtr Handle;
+        public Rectangle Bounds;
+    }
+
     /// <summary>Tracks which screen areas are covered by windows, and where the desktop sits in the z-order.</summary>
     internal sealed class Desktop
     {
         public readonly List<Rectangle> Covers = new List<Rectangle>();
         public readonly List<string> CoverNames = new List<string>();
-        /// <summary>The covers that are application windows, so good places to spawn under.</summary>
-        public readonly List<Rectangle> Nests = new List<Rectangle>();
-        public List<Rectangle> Floor = new List<Rectangle>();   // where roaches may walk
+        /// <summary>The covers that are ordinary application windows.</summary>
+        public readonly List<AppWindow> Apps = new List<AppWindow>();
+        /// <summary>The usable area of each screen, without the taskbar.</summary>
+        public readonly List<Rectangle> Floor = new List<Rectangle>();
 
         /// <summary>Set when our windows are not directly above the desktop.</summary>
         public bool Misplaced;
@@ -36,7 +45,7 @@ namespace WinRoach
             own = ownWindows;
             Covers.Clear();
             CoverNames.Clear();
-            Nests.Clear();
+            Apps.Clear();
             seenDesktop = coverSinceOwn = seenOwn = Misplaced = false;
             desktop = IntPtr.Zero;
             shell = Native.GetShellWindow();
@@ -78,7 +87,7 @@ namespace WinRoach
             if (!IsOpaqueCover(h) || !TryGetBounds(h, out r)) return true;
             Covers.Add(r);
             CoverNames.Add(cls + " " + r);
-            if (IsAppWindow(h, cls)) Nests.Add(r);
+            if (IsAppWindow(h, cls)) Apps.Add(new AppWindow { Handle = h, Bounds = r });
             if (seenOwn) coverSinceOwn = true;
             return true;
         }
@@ -101,11 +110,13 @@ namespace WinRoach
             return Native.DwmGetWindowAttribute(h, Native.DWMWA_CLOAKED, out cloaked, 4) != 0 || cloaked == 0;
         }
 
-        // Click-through and mostly transparent overlays are not places to hide.
+        // Overlays do not count, including the windows of the other toys.
         static bool IsOpaqueCover(IntPtr h)
         {
             int ex = Native.GetWindowLong(h, Native.GWL_EXSTYLE);
             if ((ex & Native.WS_EX_TRANSPARENT) != 0) return false;
+            const int overlay = Native.WS_EX_LAYERED | Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE;
+            if ((ex & overlay) == overlay) return false;
             if ((ex & Native.WS_EX_LAYERED) != 0)
             {
                 uint key, flags; byte alpha;
@@ -115,7 +126,7 @@ namespace WinRoach
             return true;
         }
 
-        // Menus, tooltips, the taskbar and the Start menu come and go too quickly to nest under.
+        // Menus, tooltips, the taskbar and the Start menu come and go quickly.
         static bool IsAppWindow(IntPtr h, string cls)
         {
             if ((Native.GetWindowLong(h, Native.GWL_EXSTYLE) & (Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE)) != 0) return false;
@@ -126,7 +137,7 @@ namespace WinRoach
             return pid != ownPid;
         }
 
-        static bool TryGetBounds(IntPtr h, out Rectangle bounds)
+        public static bool TryGetBounds(IntPtr h, out Rectangle bounds)
         {
             Native.RECT r;
             // The extended frame excludes the invisible resize border.
@@ -134,6 +145,38 @@ namespace WinRoach
                 !Native.GetWindowRect(h, out r)) { bounds = Rectangle.Empty; return false; }
             bounds = Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom);
             return bounds.Width > 1 && bounds.Height > 1;
+        }
+
+        int placeStrikes;     // rises while another program contests our place in the z-order
+        double lastPlace = -1e9, lastLog = -1e9;
+
+        /// <summary>
+        /// Moves our windows back if they are misplaced. If another program also insists on
+        /// being at the bottom, retries only now and then instead of flickering.
+        /// </summary>
+        public void KeepPlace(double nowMs)
+        {
+            if (!Misplaced) { placeStrikes = Math.Max(0, placeStrikes - 1); return; }
+            placeStrikes = Math.Min(60, placeStrikes + 3);
+            if (placeStrikes > 30 && nowMs - lastPlace < 2000) return;
+            lastPlace = nowMs;
+            Place(own);
+        }
+
+        /// <summary>For -log: writes a line and the current covers, at most once a second.</summary>
+        public void Log(string file, double nowMs, Func<string> line)
+        {
+            if (file == null || nowMs - lastLog < 1000) return;
+            lastLog = nowMs;
+            try
+            {
+                var info = new FileInfo(file);
+                if (info.Exists && info.Length > 10000000) return;
+                File.AppendAllText(file, string.Format(CultureInfo.InvariantCulture, "{0:HH:mm:ss.fff} {1} misplaced={2}\r\n  under: {3}\r\n",
+                    DateTime.Now, line(), Misplaced, string.Join("; ", CoverNames)));
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
 
         /// <summary>Puts our windows directly above the desktop, below every application.</summary>

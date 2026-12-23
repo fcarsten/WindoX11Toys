@@ -1,11 +1,10 @@
 using System;
 using System.Drawing;
-using System.Windows.Forms;
 
-namespace WinRoach
+namespace WindoX11Toys.XRoach
 {
     /// <summary>A roach (or its remains): a small click-through window on the desktop.</summary>
-    internal sealed class Roach : NativeWindow
+    internal sealed class Roach : ToyWindow
     {
         static readonly IntPtr memDc = Native.CreateCompatibleDC(IntPtr.Zero);
 
@@ -22,15 +21,7 @@ namespace WinRoach
 
         public event Action<Roach> Clicked;
 
-        public Roach(bool clickable)
-        {
-            CreateHandle(new CreateParams {
-                Caption = "xroach",
-                Style = Native.WS_POPUP,
-                ExStyle = Native.WS_EX_LAYERED | Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE |
-                          (clickable ? 0 : Native.WS_EX_TRANSPARENT),
-                Width = 1, Height = 1 });
-        }
+        public Roach(bool clickable) : base("xroach", clickable) { }
 
         public Rectangle BoundsAt(double x, double y)
         {
@@ -39,15 +30,6 @@ namespace WinRoach
         }
 
         public Rectangle Bounds { get { return BoundsAt(X, Y); } }
-
-        public void SetClickable(bool on)
-        {
-            int ex = Native.GetWindowLong(Handle, Native.GWL_EXSTYLE);
-            Native.SetWindowLong(Handle, Native.GWL_EXSTYLE,
-                on ? ex & ~Native.WS_EX_TRANSPARENT : ex | Native.WS_EX_TRANSPARENT);
-        }
-
-        public void Show() { Native.ShowWindow(Handle, Native.SW_SHOWNOACTIVATE); }
 
         public void Draw()
         {
@@ -63,25 +45,6 @@ namespace WinRoach
             Native.SelectObject(memDc, old);
         }
 
-        protected override void WndProc(ref Message m)
-        {
-            switch (m.Msg)
-            {
-                case Native.WM_CLOSE:
-                    // Sent by taskkill, for example. Letting just this window go would leave
-                    // us with a handle that Windows may later give to another program.
-                    Application.ExitThread();
-                    return;
-                case Native.WM_MOUSEACTIVATE:
-                    m.Result = (IntPtr)Native.MA_NOACTIVATE;
-                    return;
-                case Native.WM_LBUTTONDOWN:
-                case Native.WM_RBUTTONDOWN:
-                case Native.WM_MBUTTONDOWN:
-                    if (Clicked != null) Clicked(this);
-                    return;
-            }
-            base.WndProc(ref m);
-        }
+        protected override void OnMouseDown() { if (Clicked != null) Clicked(this); }
     }
 }

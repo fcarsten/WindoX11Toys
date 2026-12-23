@@ -1,4 +1,4 @@
-# xroach for Windows 11
+# xroach
 
 A reimplementation of the 1991 X11 toy *xroach* by J.T. Anderson. Roaches live on
 your desktop and hide under your windows. Move, minimise or close a window and the
@@ -6,7 +6,7 @@ ones underneath scatter until they find cover again.
 
 ## Run
 
-Double-click `xroach.exe`, or start it with options:
+Double-click `bin\xroach.exe`, or start it with options:
 
     xroach -roaches 25 -speed 15 -squish
 
@@ -48,22 +48,6 @@ Squished roaches do not count, so they are replaced at the same pace. With the d
 10 roaches that is one about every 2 minutes. Roaches that are due while there is no
 window to hide them appear as soon as there is one. Pausing also pauses the growth.
 
-## Starting at sign-in
-
-Tick "Start when I sign in" in the tray menu. xroach then starts with Windows for your
-user account, and the first roaches spawn about 5 minutes later. No administrator
-rights are needed, and the entry also appears in Task Manager under Startup apps.
-
-The entry keeps the options that are active when you tick it, except `-log`. To change
-them, start xroach the way you want it, then untick and tick the item again. Do the same
-if you move `xroach.exe`. Untick it before deleting xroach.
-
-## Build
-
-    powershell -ExecutionPolicy Bypass -File build.ps1
-
-This uses the C# compiler that ships with Windows, so no SDK is needed.
-
 ## How it compares with the original
 
 Same: a roach runs until it is completely covered, then sits still until exposed;
@@ -75,14 +59,8 @@ none to hide them (the original drops them anywhere); the artwork is new,
 with moving legs; the default colour is dark brown instead of black; roaches stay
 off the taskbar; there is a tray menu; and only one copy runs at a time.
 
-## Staying out of the way
-
-- xroach runs as an ordinary program after sign-in, at below-normal priority and without
-  administrator rights. Sign-in does not wait for it, and works without it.
-- If it hits an unexpected error it closes, and leaves the details in
-  `%TEMP%\xroach-error.txt`.
-- To stop it: use Exit in the tray menu, start `xroach.exe` a second time and answer Yes,
-  run `xroach -exit`, or end it in Task Manager. Nothing is left running.
+Starting at sign-in, stopping and building work the same for all the toys and are
+described in the [main README](../README.md).
 
 ## Known limits
 

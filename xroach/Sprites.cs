@@ -4,7 +4,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 
-namespace WinRoach
+namespace WindoX11Toys.XRoach
 {
     /// <summary>Pre-rendered roach and splat bitmaps for one pixel size.</summary>
     internal sealed class SpriteSet : IDisposable

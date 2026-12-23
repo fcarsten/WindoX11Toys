@@ -2,24 +2,22 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
-using System.Globalization;
-using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace WinRoach
+namespace WindoX11Toys.XRoach
 {
     /// <summary>
     /// The simulation. As in xroach, a roach runs until it is completely covered by
     /// windows, then sits still until something exposes it. Unlike in xroach, roaches
     /// only appear underneath windows, and wait to appear until there is one.
     /// </summary>
-    internal sealed partial class Colony : IDisposable
+    internal sealed partial class Colony : Toy
     {
         const double TicksPerSecond = 25;   // -speed is pixels per tick
         const int FrameMs = 15, IdleMs = 100, EmptyMs = 1000, ScanMs = 80;
         public const int MaxRoaches = 500;
-        const int MaxRemains = 200, MaxSpritePixels = 512, MaxLogBytes = 10000000;
+        const int MaxRemains = 200, MaxSpritePixels = 512;
         const int Founders = 3;             // roaches at the start with -gradual
 
         readonly Options opt;
@@ -33,10 +31,8 @@ namespace WinRoach
         readonly Stopwatch clock = Stopwatch.StartNew();
         double delayLeft;    // milliseconds, for -delay
         double sinceBirth;   // milliseconds, for -gradual
-        double last, lastScan = -1e9, lastLog = -1e9, tickPart;
+        double last, lastScan = -1e9, tickPart;
         bool paused;
-        int placeStrikes;     // rises while another program contests our place in the z-order
-        double lastPlace;
         int waiting;   // roaches to spawn once there is a window to spawn under
 
         public Colony(Options opt)
@@ -50,23 +46,14 @@ namespace WinRoach
             timer.Start();
         }
 
-        public int Alive { get { return roaches.Count; } }
-
         void Begin() { Add(Gradual ? Math.Min(Founders, opt.Roaches) : opt.Roaches); }
-
-        /// <summary>Whole minutes, rounded up, until -delay is over.</summary>
-        public int DelayLeft { get { return (int)Math.Ceiling(Math.Max(0, delayLeft) / 60000); } }
 
         bool Gradual { get { return opt.GradualMinutes > 0; } }
 
         /// <summary>The number -gradual is still growing towards, or 0.</summary>
-        public int GrowingTo { get { return Gradual && roaches.Count + waiting < opt.Roaches ? opt.Roaches : 0; } }
+        int GrowingTo { get { return Gradual && roaches.Count + waiting < opt.Roaches ? opt.Roaches : 0; } }
 
-        public int Waiting { get { return waiting; } }
-
-        public bool Paused { get { return paused; } set { paused = value; } }
-
-        public bool Squish
+        bool Squish
         {
             get { return opt.Squish; }
             set
@@ -78,7 +65,7 @@ namespace WinRoach
             }
         }
 
-        public void Add(int count)
+        void Add(int count)
         {
             waiting += Math.Min(count, MaxRoaches - roaches.Count - waiting);
             Rescan();
@@ -134,11 +121,11 @@ namespace WinRoach
         {
             spot = Point.Empty;
             var areas = new List<Rectangle>();
-            foreach (Rectangle n in desk.Nests)
+            foreach (AppWindow n in desk.Apps)
                 foreach (Rectangle f in desk.Floor)
                 {
-                    Rectangle a = Rectangle.Intersect(n, f);
-                    int s = SizeFor(DpiAt(a.X + a.Width / 2, a.Y + a.Height / 2));
+                    Rectangle a = Rectangle.Intersect(n.Bounds, f);
+                    int s = SizeFor(Native.DpiAt(a.X + a.Width / 2, a.Y + a.Height / 2));
                     // Where the centre may be for the whole roach to fit.
                     a = new Rectangle(a.X + s / 2, a.Y + s / 2, a.Width - s + 1, a.Height - s + 1);
                     if (a.Width > 0 && a.Height > 0) areas.Add(a);
@@ -155,7 +142,7 @@ namespace WinRoach
             return true;
         }
 
-        public void CleanUp()
+        void CleanUp()
         {
             foreach (Roach r in remains) Remove(r);
             remains.Clear();
@@ -183,14 +170,7 @@ namespace WinRoach
 
         int SizeFor(uint dpi) { return Math.Max(12, Math.Min(MaxSpritePixels, (int)Math.Round(48 * opt.Size * dpi / 96.0))); }
 
-        static uint DpiAt(int x, int y)
-        {
-            uint dx, dy;
-            var p = new Native.POINT { X = x, Y = y };
-            return Native.GetDpiForMonitor(Native.MonitorFromPoint(p, 2), 0, out dx, out dy) == 0 ? dx : 96;
-        }
-
-        void UpdateSprites(Roach r) { r.Sprites = sprites.Get(SizeFor(DpiAt((int)r.X, (int)r.Y))); }
+        void UpdateSprites(Roach r) { r.Sprites = sprites.Get(SizeFor(Native.DpiAt((int)r.X, (int)r.Y))); }
 
         // Nothing to watch the other windows for, so use next to no CPU.
         bool Empty { get { return roaches.Count + remains.Count + waiting == 0 && opt.LogFile == null; } }
@@ -276,7 +256,7 @@ namespace WinRoach
         {
             lastScan = clock.Elapsed.TotalMilliseconds;
             desk.Scan(handles);
-            KeepPlace();
+            desk.KeepPlace(lastScan);
             Spawn();
             foreach (Roach r in roaches)
             {
@@ -292,34 +272,14 @@ namespace WinRoach
                     Remove(remains[i]);
                     remains.RemoveAt(i);
                 }
-            if (opt.LogFile != null && lastScan - lastLog >= 1000) { lastLog = lastScan; Log(); }
+            desk.Log(opt.LogFile, lastScan, LogLine);
         }
 
-        // If another program also insists on being at the bottom, retry only now and then
-        // instead of swapping places, and flickering, many times a second.
-        void KeepPlace()
+        string LogLine()
         {
-            if (!desk.Misplaced) { placeStrikes = Math.Max(0, placeStrikes - 1); return; }
-            placeStrikes = Math.Min(60, placeStrikes + 3);
-            if (placeStrikes > 30 && lastScan - lastPlace < 2000) return;
-            lastPlace = lastScan;
-            desk.Place(handles);
-        }
-
-        void Log()
-        {
-            var c = CultureInfo.InvariantCulture;
-            string s = string.Format(c, "{0:HH:mm:ss.fff} alive={1} running={2} remains={3} misplaced={4} waiting={7}\r\n  roaches: {5}\r\n  under: {6}\r\n",
-                DateTime.Now, roaches.Count, roaches.Count(r => !r.Hidden), remains.Count, desk.Misplaced,
-                string.Join(" ", roaches.Select(r => string.Format(c, "{0:0},{1:0}{2}", r.X, r.Y, r.Hidden ? "h" : ""))),
-                string.Join("; ", desk.CoverNames), waiting);
-            try
-            {
-                var file = new FileInfo(opt.LogFile);
-                if (!file.Exists || file.Length < MaxLogBytes) File.AppendAllText(opt.LogFile, s);
-            }
-            catch (IOException) { }
-            catch (UnauthorizedAccessException) { }
+            return string.Format("alive={0} running={1} remains={2} waiting={3} roaches: {4}", roaches.Count,
+                roaches.Count(r => !r.Hidden), remains.Count, waiting,
+                string.Join(" ", roaches.Select(r => (int)r.X + "," + (int)r.Y + (r.Hidden ? "h" : ""))));
         }
 
         void OnClicked(Roach r)
@@ -334,7 +294,29 @@ namespace WinRoach
             r.Draw();
         }
 
-        public void Dispose()
+        public override string Status
+        {
+            get
+            {
+                return roaches.Count + (roaches.Count == 1 ? " roach" : " roaches") +
+                    (waiting > 0 ? ", " + waiting + " waiting for a window" : "") +
+                    (GrowingTo > 0 ? ", growing to " + GrowingTo : "") +
+                    (delayLeft > 0 ? ", starting in " + Math.Ceiling(delayLeft / 60000) + " min" : "");
+            }
+        }
+
+        public override void BuildMenu(ToyMenu menu)
+        {
+            menu.Toggle("&Pause", () => paused, on => paused = on);
+            menu.Toggle("&Squish on click", () => Squish, on => Squish = on);
+            menu.Toggle("Classic &movement", () => Classic, on => Classic = on);
+            menu.Command("&Release 5 more", () => Add(5));
+            menu.Command("&Clean up remains", CleanUp);
+        }
+
+        public override Bitmap IconImage() { return SpriteSet.RoachImage(32, opt.RoachColor, 3); }
+
+        public override void Dispose()
         {
             timer.Dispose();
             foreach (Roach r in roaches.Concat(remains)) r.DestroyHandle();

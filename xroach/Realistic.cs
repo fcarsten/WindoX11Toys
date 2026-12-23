@@ -1,7 +1,7 @@
 using System;
 using System.Drawing;
 
-namespace WinRoach
+namespace WindoX11Toys.XRoach
 {
     /// <summary>State for the default, realistic movement (see Colony.Move for -classic). Angles are radians, counterclockwise from right.</summary>
     internal sealed class Gait
@@ -24,7 +24,7 @@ namespace WinRoach
         const double ShelterPull = 0.9;                  // rad/s at most; weak, so they stay in view a while
         const double ShelterRange = 15;                  // in roach sizes
 
-        public bool Classic
+        bool Classic
         {
             get { return opt.Classic; }
             set
@@ -109,8 +109,9 @@ namespace WinRoach
         {
             int s = r.Sprites.Size;
             double best = ShelterRange * s, dx = 0, dy = 0;
-            foreach (Rectangle n in desk.Nests)
+            foreach (AppWindow app in desk.Apps)
             {
+                Rectangle n = app.Bounds;
                 if (n.Width < s || n.Height < s) continue;
                 double x = Math.Max(n.Left + s / 2.0, Math.Min(n.Right - s / 2.0, r.X)) - r.X;
                 double y = Math.Max(n.Top + s / 2.0, Math.Min(n.Bottom - s / 2.0, r.Y)) - r.Y;
