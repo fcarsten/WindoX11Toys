@@ -11,7 +11,7 @@ namespace WinRoach
         public double Size = 1.0;
         public Color RoachColor = Color.FromArgb(0x45, 0x20, 0x0C);
         public Color GutsColor = Color.FromArgb(0xC8, 0xD0, 0x40);
-        public bool Squish, Exit, Help;
+        public bool Squish, Classic, Exit, Help;
         public string LogFile;
 
         public const string Usage =
@@ -21,6 +21,7 @@ namespace WinRoach
             "-rc color\t\troach color, name or #rrggbb (default dark brown)\n" +
             "-squish\t\tlet roaches be squished by clicking them\n" +
             "-rgc color\tcolor of squished guts (default yellow-green)\n" +
+            "-classic\t\tmove as in the original xroach\n" +
             "-size x\t\tscale of the roaches (default 1.0)\n" +
             "-log file\t\tlog what roaches can hide under, for troubleshooting\n" +
             "-exit\t\tstop the running xroach\n" +
@@ -41,6 +42,7 @@ namespace WinRoach
                     case "-rc": o.RoachColor = ParseColor(args, ref i); break;
                     case "-rgc": o.GutsColor = ParseColor(args, ref i); break;
                     case "-squish": o.Squish = true; break;
+                    case "-classic": o.Classic = true; break;
                     case "-log": o.LogFile = Value(args, ref i); break;
                     case "-exit": o.Exit = true; break;
                     case "-h": case "-?": case "-help": o.Help = true; break;

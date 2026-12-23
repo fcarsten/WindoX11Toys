@@ -17,12 +17,23 @@ Double-click `xroach.exe`, or start it with options:
 | `-rc color` | roach colour, name or `#rrggbb` (quote the `#` form in PowerShell) | dark brown |
 | `-squish` | clicking a roach squishes it | off |
 | `-rgc color` | colour of the guts | yellow-green |
+| `-classic` | move as in the original xroach, see below | off |
 | `-size x` | scale factor | 1.0 |
 | `-log file` | log once a second which windows count as cover | off |
 | `-exit` | stop the running xroach | |
 
 The roach icon in the notification area has a menu to pause, turn squishing on or
-off, release more roaches, clean up remains and exit.
+off, switch classic movement on or off, release more roaches, clean up remains and exit.
+
+## Movement
+
+By default, roaches move somewhat like real ones: they bolt when exposed, run in
+bursts with short pauses, vary their speed, wander in curves, follow screen edges
+for a while and drift towards nearby windows. `-speed` sets the typical speed; 64
+is roughly the sprint of a real American cockroach.
+
+With `-classic` they move as in the original: constant speed, straight lines, and
+random turns in 15 degree steps, also at screen edges and when they meet.
 
 ## Build
 
@@ -33,13 +44,13 @@ This uses the C# compiler that ships with Windows, so no SDK is needed.
 ## How it compares with the original
 
 Same: a roach runs until it is completely covered, then sits still until exposed;
-24 headings with random turns; roaches turn at screen edges and when they meet;
 squished roaches stay dead, and their remains last until a window covers them.
+With `-classic`, the movement is the same too.
 
-Different: roaches only appear underneath application windows, and wait if there is
-none to hide them (the original drops them anywhere); the artwork is new, with moving legs; the default colour is dark brown
-instead of black; roaches stay off the taskbar; there is a tray menu; and only one
-copy runs at a time.
+Different: movement is more lifelike by default; roaches only appear underneath application windows, and wait if there is
+none to hide them (the original drops them anywhere); the artwork is new,
+with moving legs; the default colour is dark brown instead of black; roaches stay
+off the taskbar; there is a tray menu; and only one copy runs at a time.
 
 ## Known limits
 

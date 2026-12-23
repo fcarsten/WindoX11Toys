@@ -14,7 +14,7 @@ namespace WinRoach
     /// windows, then sits still until something exposes it. Unlike in xroach, roaches
     /// only appear underneath windows, and wait to appear until there is one.
     /// </summary>
-    internal sealed class Colony : IDisposable
+    internal sealed partial class Colony : IDisposable
     {
         const double TicksPerSecond = 25;   // -speed is pixels per tick
         const int FrameMs = 15, IdleMs = 100, ScanMs = 80;
@@ -80,6 +80,7 @@ namespace WinRoach
                 r.TurnLeft = rnd.Next(2) == 0;
                 r.Steps = rnd.Next(200);
                 r.Walked = rnd.Next(1000);
+                InitGait(r);
                 UpdateSprites(r);
                 r.Draw();
                 roaches.Add(r);
@@ -174,7 +175,8 @@ namespace WinRoach
                     Roach r = roaches[i];
                     if (r.Hidden) continue;
                     running = true;
-                    Move(r, i, ticks, whole);
+                    if (opt.Classic) Move(r, i, ticks, whole);
+                    else Scurry(r, dt, whole > 0);
                     r.Draw();
                 }
                 // Stranded roaches come back under a window, like new ones.
@@ -239,7 +241,9 @@ namespace WinRoach
             foreach (Roach r in roaches)
             {
                 UpdateSprites(r);
+                bool wasHidden = r.Hidden;
                 r.Hidden = Desktop.Contains(desk.Covers, r.Bounds);
+                if (wasHidden && !r.Hidden) Startle(r);
             }
             // In X a splat lasts until a window covers it and the root is repainted.
             for (int i = remains.Count - 1; i >= 0; i--)

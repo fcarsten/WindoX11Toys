@@ -59,10 +59,12 @@ namespace WinRoach
                 var status = new ToolStripMenuItem { Enabled = false };
                 var pause = new ToolStripMenuItem("&Pause", null, delegate { colony.Paused = !colony.Paused; });
                 var squish = new ToolStripMenuItem("&Squish on click", null, delegate { colony.Squish = !colony.Squish; });
+                var classic = new ToolStripMenuItem("Classic &movement", null, delegate { colony.Classic = !colony.Classic; });
                 menu.Items.Add(status);
                 menu.Items.Add(new ToolStripSeparator());
                 menu.Items.Add(pause);
                 menu.Items.Add(squish);
+                menu.Items.Add(classic);
                 menu.Items.Add("&Release 5 more", null, delegate { colony.Add(5); });
                 menu.Items.Add("&Clean up remains", null, delegate { colony.CleanUp(); });
                 menu.Items.Add(new ToolStripSeparator());
@@ -73,6 +75,7 @@ namespace WinRoach
                         (colony.Waiting > 0 ? ", " + colony.Waiting + " waiting for a window" : "");
                     pause.Checked = colony.Paused;
                     squish.Checked = colony.Squish;
+                    classic.Checked = colony.Classic;
                 };
                 tray.Text = "xroach";
                 tray.Icon = icon;

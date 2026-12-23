@@ -16,6 +16,7 @@ namespace WinRoach
         public int Steps;               // ticks until the next random turn
         public double Walked;           // drives the leg animation
         public bool Hidden, Squished, Stranded;
+        public readonly Gait Gait = new Gait();   // not used by -classic
         public SpriteSet Sprites;
         public int SplatIndex;
 
