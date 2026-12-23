@@ -12,14 +12,14 @@ namespace WindoX11Toys.XSnow
     {
         public readonly Scene Scene;
 
-        public ScreenSnow(Rectangle floor, uint dpi, Options opt, Random rnd) : base("xsnow", floor, floor, dpi)
+        public ScreenSnow(Rectangle floor, uint dpi, Options opt, Random rnd, SurfaceMaker make) : base("xsnow", floor, floor, dpi, make)
         {
             Scene = new Scene(opt, Front, Back, opt.Size * dpi / 96, rnd);
             Layer.Present(floor);
         }
     }
 
-    /// <summary>Runs one <see cref="Scene"/> per screen, each in a layer just above the desktop.</summary>
+    /// <summary>Runs one <see cref="Scene"/> per screen, each in a layer just above the desktop or behind its icons.</summary>
     internal sealed class Snowstorm : LayerToy<ScreenSnow>
     {
         readonly Options opt;
@@ -32,9 +32,9 @@ namespace WindoX11Toys.XSnow
             santaIn = 8 + rnd.NextDouble() * 15;
         }
 
-        protected override ScreenSnow CreateScreen(int index, Rectangle floor, uint dpi)
+        protected override ScreenSnow CreateScreen(int index, Rectangle floor, uint dpi, SurfaceMaker make)
         {
-            return new ScreenSnow(floor, dpi, opt, rnd);
+            return new ScreenSnow(floor, dpi, opt, rnd, make);
         }
 
         protected override void Update(double passed)
@@ -119,6 +119,7 @@ namespace WindoX11Toys.XSnow
                 if (!on) EachScene(s => s.DismissSanta());
             });
             menu.Command("&Clear the snow", () => EachScene(s => { s.ClearSnow(); s.PlantTrees(); }));
+            AddBehindIcons(menu);
         }
 
         Tuple<string, Func<bool>, Action> Amount(string text, int flakes)

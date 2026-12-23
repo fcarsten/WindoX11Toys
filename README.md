@@ -19,12 +19,25 @@ Double-click a program in `bin`. Nothing needs to be installed. Each one has an 
 the notification area, possibly behind the ^ arrow, with a menu for its settings. Start a
 program with `-help` to see its command line options. They can all run at the same time.
 
-- xroach, xsnow and xantfarm draw just above the desktop and below every application window.
+- xroach, xsnow and xantfarm draw on the desktop and below every application window.
   Clicks go through to the desktop, unless you switch on squishing in xroach.
 - xneko and xeyes are small and stay on top of other windows. Clicks go through the cat. The
   eyes can be dragged, so they do take clicks, unless you choose "Let clicks through". Both
   hide while an application has the screen they are on to itself, such as a game, a video or
   a presentation. The cat comes out if the pointer moves to another screen.
+
+### Behind the desktop icons
+
+xsnow and xantfarm draw behind the desktop icons if Windows allows it. To have them in front of
+the icons, untick "Behind the desktop icons" in the tray menu, or use the option `-infront`.
+
+- It needs Windows 11 24H2 or later, and parts of Windows that are not documented, so an update
+  can put an end to it. The toy keeps checking that it works. If it does not, the toy draws in
+  front of the icons and the tray menu says why. To try again, untick and tick the item.
+- Changing between the two starts the snow afresh. The ant farm stays.
+- It does not work together with a live wallpaper program that uses the same place.
+- If the part of the toy that is tied to the desktop stops responding for some seconds, the toy
+  ends itself, so that it cannot hold up the desktop. It says so in `%TEMP%`, as below.
 
 ### Starting at sign-in
 
@@ -66,6 +79,7 @@ building it.
 |---|---|
 | `common` | shared code, compiled into each program |
 | `xroach`, `xsnow`, `xneko`, `xeyes`, `xantfarm` | one folder per program |
+| `prototypes/behindicons` | tests drawing behind the desktop icons |
 
 The main parts of `common`:
 
@@ -74,7 +88,11 @@ The main parts of `common`:
 - `ToyWindow`: click-through windows, either small ones or a layer covering a screen
 - `Desktop`: finds the screens, the desktop and the application windows, and keeps our
   windows between the two
-- `LayerToy`: base for toys that draw on a layer per screen, just above the desktop
+- `LayerToy`: base for toys that draw on a layer per screen, just above the desktop or
+  behind its icons
+- `BehindIcons`: decides whether to draw behind the desktop icons and checks that it works, with
+  `DesktopHost` (looks at the desktop), `DesktopChild` (the window there) and `Compositor` (draws
+  in it)
 - `Canvas`: draws pixels and small images on such a layer
 - `PointerToy`: base for toys that react to the mouse pointer
 - `WindowWatch`: listens to the events that Windows sends when windows change. `Desktop` looks

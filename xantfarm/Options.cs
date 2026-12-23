@@ -26,6 +26,8 @@ namespace WindoX11Toys.XAntFarm
             }
         }
 
+        protected override bool CanGoBehindIcons { get { return true; } }
+
         protected override string OwnUsage
         {
             get

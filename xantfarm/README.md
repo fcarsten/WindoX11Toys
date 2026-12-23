@@ -26,6 +26,7 @@ Double-click `bin\xantfarm.exe`, or start it with options:
 | `-sand color` | colour of the sand | `#dcb46e` |
 | `-ant color` | colour of the ants | `#3a140c` |
 | `-checkpoint file` | keep the farm in this file, and go on with it next time | |
+| `-infront` | draw in front of the desktop icons, not [behind them](../README.md#behind-the-desktop-icons) | |
 | `-delay min` | minutes to wait before the ants arrive | 0 |
 | `-log file` | log once a second which windows it sees | off |
 | `-exit` | stop the running xantfarm | |
@@ -63,8 +64,8 @@ screen; the artwork is new; and checkpoint files of the original cannot be read.
 
 ## Known limits
 
-- The soil covers desktop icons in the lower part of the screen. The icons still work, and
-  `-soil` changes how far up it goes.
+- Before Windows 11 24H2 or with `-infront`, the soil covers desktop icons in the lower part of
+  the screen. The icons still work, and `-soil` changes how far up it goes.
 - It also covers part of what xroach and xsnow draw there, or they cover part of the farm,
   depending on which was started last.
 - When about a fifth of the soil has been dug out, the ants stop digging and only wander about

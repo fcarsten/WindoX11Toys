@@ -8,10 +8,12 @@ using System.Windows.Forms;
 
 namespace WindoX11Toys
 {
+    internal delegate ISurface SurfaceMaker(string caption, Rectangle area);
+
     /// <summary>What a <see cref="LayerToy{T}"/> shows on one screen.</summary>
     internal class ScreenLayer : IDisposable
     {
-        public readonly Layer Layer;
+        public readonly ISurface Layer;
         /// <summary>Front is what the user sees. Back is a second buffer of the same size.</summary>
         public readonly Canvas Front, Back;
         /// <summary>The usable part of the screen, which the layer covers all or part of.</summary>
@@ -21,11 +23,11 @@ namespace WindoX11Toys
         public bool Covered;
         readonly IntPtr buffer;
 
-        public ScreenLayer(string caption, Rectangle floor, Rectangle area, uint dpi)
+        public ScreenLayer(string caption, Rectangle floor, Rectangle area, uint dpi, SurfaceMaker make)
         {
             Floor = floor;
             Dpi = dpi;
-            Layer = new Layer(caption, area);
+            Layer = make(caption, area);
             buffer = Marshal.AllocHGlobal((IntPtr)((long)area.Width * area.Height * 4));
             Front = new Canvas(Layer.Pixels, area.Width, area.Height);
             Back = new Canvas(buffer, area.Width, area.Height);
@@ -40,7 +42,8 @@ namespace WindoX11Toys
 
     /// <summary>
     /// Base for toys that draw on a layer per screen, just above the desktop and below every
-    /// application. Takes care of the clock, -delay, the z-order and changes of the screens.
+    /// application, or behind the desktop icons. Takes care of the clock, -delay, the z-order
+    /// and changes of the screens.
     /// </summary>
     internal abstract class LayerToy<T> : Toy where T : ScreenLayer
     {
@@ -58,6 +61,7 @@ namespace WindoX11Toys
         readonly Timer timer = new Timer();
         readonly Stopwatch clock = Stopwatch.StartNew();
         readonly ToyOptions opt;
+        readonly BehindIcons behind;
         readonly int frameMs;
         double last;
         bool rebuild;
@@ -65,6 +69,7 @@ namespace WindoX11Toys
         protected LayerToy(ToyOptions opt, int frameMs)
         {
             this.opt = opt;
+            behind = new BehindIcons(opt.BehindIcons);
             this.frameMs = frameMs;
             DelayLeft = opt.DelayMinutes * 60;
             timer.Interval = frameMs;
@@ -83,8 +88,21 @@ namespace WindoX11Toys
 
         public override string Problem { get { return Desk.Problem; } }
 
+        /// <summary>Adds the item for drawing behind the icons to the tray menu.</summary>
+        protected void AddBehindIcons(ToyMenu menu)
+        {
+            menu.Toggle("&Behind the desktop icons", () => behind.On, on =>
+            {
+                opt.BehindIcons = behind.On = on;
+                RebuildScreens();
+                Wake();
+            });
+            menu.Note(() => behind.Note);
+        }
+
         /// <summary>Makes the layer for a screen, with something already drawn on it.</summary>
-        protected abstract T CreateScreen(int index, Rectangle floor, uint dpi);
+        /// <param name="make">Makes the surface to draw on, or throws an exception to be passed on.</param>
+        protected abstract T CreateScreen(int index, Rectangle floor, uint dpi, SurfaceMaker make);
 
         /// <summary>Called for every frame, with the seconds since the last one.</summary>
         protected abstract void Update(double passed);
@@ -110,12 +128,15 @@ namespace WindoX11Toys
                 DelayLeft -= Math.Min(passed, 3);     // time asleep does not count
                 if (DelayLeft > 0) { SetInterval(WaitMs); return; }
             }
-            if (rebuild || Desk.IsDue(now, ScanMs)) Scan(now);
+            if (behind.Active && !behind.Check(now)) DisposeScreens();       // the scans bring them back
+            bool searching = WantBehind && !behind.Active && DelayLeft <= 0;
+            if (rebuild || Desk.IsDue(now, ScanMs) || (searching && behind.IsTime(now))) Scan(now);
             else if (Desk.Watch.Moved) { Desk.Watch.Moved = false; WindowsMoved(); }
             Update(passed);
             int idle = Desk.IdleMs(now, ScanMs);
             SetInterval(Screens.All(s => s.Covered) ? (WorksHidden && !Still ? Math.Min(WorkMs, idle) : idle) :
                 Still ? Math.Min(StillMs, idle) : frameMs);
+            if (searching && Screens.Count == 0) SetInterval(Math.Min(StillMs, idle));
         }
 
         void SetInterval(int ms) { if (timer.Interval != ms) timer.Interval = ms; }
@@ -123,40 +144,69 @@ namespace WindoX11Toys
         void Scan(double now)
         {
             Desk.Scan(handles, now);
-            if (Desk.Found && (rebuild || ScreensChanged())) SetUpScreens();    // not while Explorer restarts
+            if (Desk.Found && (rebuild || ScreensChanged())) SetUpScreens(now);    // not while Explorer restarts
             Desk.KeepPlace(now);
             foreach (T s in Screens) s.Covered = Desktop.Contains(Desk.Covers, s.Layer.Area);
             Scanned();
-            Desk.Log(opt.LogFile, now, () => LogLine);
+            Desk.Log(opt.LogFile, now, () => LogLine + " " + behind.State);
         }
 
         static uint DpiOf(Rectangle area) { return Native.DpiAt(area.X + area.Width / 2, area.Y + area.Height / 2); }
 
+        // Without a desktop to go behind, the lowest place among the windows has to do.
+        bool WantBehind { get { return behind.Wanted && !Desk.AtBottom; } }
+
         bool ScreensChanged()
         {
-            return Screens.Count != Desk.Floor.Count ||
+            return Screens.Count != Desk.Floor.Count || WantBehind != behind.Active ||
                 Screens.Where((s, i) => s.Floor != Desk.Floor[i] || s.Dpi != DpiOf(Desk.Floor[i])).Any();
         }
 
-        void SetUpScreens()
+        void SetUpScreens(double now)
         {
             rebuild = false;
+            if (WantBehind && !behind.IsTime(now)) return;
             DisposeScreens();
-            handles.Clear();
-            for (int i = 0; i < Desk.Floor.Count; i++)
+            if (WantBehind && !SetUpBehind(now) && WantBehind) return;       // tries again soon
+            if (!behind.Active)
             {
-                T s = CreateScreen(i, Desk.Floor[i], DpiOf(Desk.Floor[i]));
-                Screens.Add(s);
-                handles.Add(s.Layer.Handle);
+                CreateScreens((caption, area) =>
+                {
+                    var layer = new Layer(caption, area);
+                    handles.Add(layer.Handle);
+                    return layer;
+                });
+                Desk.Place(handles);       // before showing, so they never flash over a window
             }
-            Desk.Place(handles);       // before showing, so they never flash over a window
             foreach (T s in Screens) s.Layer.Show();
+        }
+
+        void CreateScreens(SurfaceMaker make)
+        {
+            for (int i = 0; i < Desk.Floor.Count; i++) Screens.Add(CreateScreen(i, Desk.Floor[i], DpiOf(Desk.Floor[i]), make));
+        }
+
+        // All screens or none.
+        bool SetUpBehind(double now)
+        {
+            if (!behind.Prepare(now)) return false;
+            try { CreateScreens(behind.Make); }
+            catch (BehindIconsException e)
+            {
+                DisposeScreens();
+                behind.Failed(e.Message, now);
+                return false;
+            }
+            behind.Started(now);
+            return true;
         }
 
         void DisposeScreens()
         {
             foreach (T s in Screens) s.Dispose();
             Screens.Clear();
+            handles.Clear();
+            behind.Ended();
         }
 
         public override void Dispose()

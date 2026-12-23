@@ -34,8 +34,8 @@ namespace WindoX11Toys.XAntFarm
             return new Rectangle(floor.X, floor.Bottom - h, floor.Width, h);
         }
 
-        public FarmView(Options opt, Rectangle floor, uint dpi, Farm farm)
-            : base("xantfarm", floor, AreaOf(floor, farm, CellOf(opt, dpi)), dpi)
+        public FarmView(Options opt, Rectangle floor, uint dpi, Farm farm, SurfaceMaker make)
+            : base("xantfarm", floor, AreaOf(floor, farm, CellOf(opt, dpi)), dpi, make)
         {
             this.opt = opt;
             Farm = farm;

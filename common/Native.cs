@@ -6,12 +6,13 @@ namespace WindoX11Toys
 {
     internal static class Native
     {
-        public const int WS_POPUP = unchecked((int)0x80000000);
+        public const int WS_POPUP = unchecked((int)0x80000000), WS_CHILD = 0x40000000;
         public const int WS_EX_TRANSPARENT = 0x20, WS_EX_TOOLWINDOW = 0x80;
         public const int WS_EX_LAYERED = 0x80000, WS_EX_NOACTIVATE = 0x8000000;
+        public const int WS_EX_NOPARENTNOTIFY = 4, WS_EX_NOREDIRECTIONBITMAP = 0x200000;
         public static readonly IntPtr HWND_BOTTOM = (IntPtr)1, HWND_TOPMOST = (IntPtr)(-1), HWND_NOTOPMOST = (IntPtr)(-2);
         public const int GWL_EXSTYLE = -20;
-        public const uint GW_HWNDPREV = 3;
+        public const uint GW_HWNDNEXT = 2, GW_HWNDPREV = 3, GW_CHILD = 5, GA_PARENT = 1, GA_ROOT = 2;
         public const uint SWP_NOSIZE = 1, SWP_NOMOVE = 2, SWP_NOACTIVATE = 0x10, SWP_NOOWNERZORDER = 0x200;
         public const int DWMWA_EXTENDED_FRAME_BOUNDS = 9, DWMWA_CLOAKED = 14;
         public const int WM_CLOSE = 0x10, WM_MOUSEACTIVATE = 0x21, WM_LBUTTONDOWN = 0x201, WM_RBUTTONDOWN = 0x204, WM_MBUTTONDOWN = 0x207;
@@ -93,6 +94,8 @@ namespace WindoX11Toys
             var p = new POINT { X = x, Y = y };
             return GetDpiForMonitor(MonitorFromPoint(p, 2), 0, out dx, out dy) == 0 ? dx : 96;
         }
+
+        public static uint ProcessOf(IntPtr h) { uint pid; return GetWindowThreadProcessId(h, out pid) == 0 ? 0 : pid; }
 
         public static string ClassOf(IntPtr h)
         {

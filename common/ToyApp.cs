@@ -36,6 +36,14 @@ namespace WindoX11Toys
             refresh.Add(delegate { item.Text = text(); });
         }
 
+        /// <summary>Like a label, but only there while it has a text.</summary>
+        public void Note(Func<string> text)
+        {
+            var item = new ToolStripMenuItem { Enabled = false, Visible = false };
+            Strip.Items.Add(item);
+            refresh.Add(delegate { item.Text = text() ?? ""; item.Visible = item.Text != ""; });
+        }
+
         public void Command(string text, Action run) { Strip.Items.Add(text, null, delegate { run(); }); }
 
         public void Toggle(string text, Func<bool> get, Action<bool> set) { Toggle(Strip.Items, text, get, set); }
@@ -92,13 +100,16 @@ namespace WindoX11Toys
 
         static void Fail(Exception error)
         {
-            try
-            {
-                File.WriteAllText(Path.Combine(Path.GetTempPath(), name + "-error.txt"), DateTime.Now + "\r\n" + error);
-            }
-            catch (Exception) { }
+            LeaveNote(error.ToString());
             if (tray != null) tray.Visible = false;
             Environment.Exit(1);
+        }
+
+        /// <summary>Writes down why the program ends.</summary>
+        public static void LeaveNote(string text)
+        {
+            try { File.WriteAllText(Path.Combine(Path.GetTempPath(), (name ?? "toy") + "-error.txt"), DateTime.Now + "\r\n" + text); }
+            catch (Exception) { }
         }
 
         static int Start(ToyOptions opt, Func<Toy> create)

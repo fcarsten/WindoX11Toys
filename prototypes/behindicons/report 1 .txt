@@ -1,0 +1,9 @@
+   0.01  Windows 10.0.26300.0, 64 bit
+   0.01  screen {X=0,Y=0,Width=2560,Height=1440} work area {X=0,Y=0,Width=2560,Height=1440} dpi 96
+   0.02  Progman visible=True style=96000000 ex=00200080 process=6660 {X=0,Y=0,Width=2560,Height=1440}
+   0.02    SHELLDLL_DefView visible=True style=56010000 ex=00080000 process=6660 {X=0,Y=0,Width=2560,Height=1440}
+   0.02      SysListView32 visible=True style=56003a40 ex=00000000 process=6660 {X=0,Y=0,Width=2560,Height=1440}
+   0.02    WorkerW visible=True style=58000000 ex=00000000 process=6660 {X=0,Y=0,Width=2560,Height=1440}
+   0.02  the desktop is as expected
+   0.18  attached 1 window(s) behind the icons, drawing with the graphics card
+   1.04  the picture is really on the screen

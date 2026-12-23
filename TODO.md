@@ -23,13 +23,26 @@ PC. So far each was only simulated inside a test program, or not tested at all.
 | Move a window that runs as administrator, with roaches under it and snow on it | The toys react within about 2 seconds, and faster after that |
 | Windows on ARM, and a PC that never had these programs | They start and behave the same |
 
+xsnow and xantfarm behind the desktop icons, which is the default. Most cases were tested only
+with a stand-in for the desktop, and a real one was tried on just one PC with one screen:
+
+| Test | What should happen |
+|---|---|
+| Select, drag and open icons, draw a selection frame, right-click the desktop | Works as usual, with the toys behind the icons |
+| Change the wallpaper, a wallpaper slide show, a plain colour, icons off and on | The toys stay |
+| End `explorer.exe` and start it again | The toys come back by themselves |
+| Lock, display off, sleep, hibernate, a prompt for administrator rights | The toys go on, and stay behind the icons |
+| Two screens, also with different scaling; unplug one | Toys on each screen |
+| HDR, Remote Desktop, no or an old graphics card | Behind the icons, or in front with a reason in the tray menu |
+| Windows 11 before 24H2, Windows 10 | In front of the icons, with the reason in the tray menu |
+| A live wallpaper program, started before and after | In front of the icons after a while, with the reason |
+| End a toy in Task Manager; sign out while they run | The picture goes, the desktop works, nothing holds up signing out |
+
 Also to be clicked through by hand: every tray menu item of every toy.
 
 ## Ideas
 
-- Draw xsnow and xantfarm behind the desktop icons, as an option. It needs undocumented
-  features, so it must check that it works and otherwise go back to the present method. The
-  prototype attaches a window to Explorer, so try it on a PC that is not essential.
+None at the moment.
 
 ## Before publishing
 

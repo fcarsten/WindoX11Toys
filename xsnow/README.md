@@ -26,6 +26,7 @@ Double-click `bin\xsnow.exe`, or start it with options:
 | `-notrees` | no trees | |
 | `-nosanta` | no Santa | |
 | `-norudolph` | Santa without Rudolph | |
+| `-infront` | draw in front of the desktop icons, not [behind them](../README.md#behind-the-desktop-icons) | |
 | `-delay min` | minutes to wait before it starts to snow | 0 |
 | `-log file` | log once a second which windows it sees | off |
 | `-exit` | stop the running xsnow | |
@@ -49,8 +50,8 @@ birds, stars, the moon and aurora, are not included.
 
 - With a maximized window on every screen there is nothing to see. xsnow then stops drawing.
 - Snow on a window shows only where there is desktop behind it, not in front of another window.
-- Trees and lying snow can cover desktop icons. The icons still work, and `-notrees` and
-  `-ssnowdepth 0` leave them uncovered.
+- Before Windows 11 24H2 or with `-infront`, trees and lying snow can cover desktop icons. The
+  icons still work, and `-notrees` and `-ssnowdepth 0` leave them uncovered.
 - White snow is hard to see on a light wallpaper. `-sc` changes its colour.
 
 ## Licence

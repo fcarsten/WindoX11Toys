@@ -58,8 +58,20 @@ namespace WindoX11Toys
         }
     }
 
+    /// <summary>A picture on the screen.</summary>
+    internal interface ISurface : IDisposable
+    {
+        /// <summary>On the screen.</summary>
+        Rectangle Area { get; }
+        /// <summary>Top-down rows of premultiplied BGRA.</summary>
+        IntPtr Pixels { get; }
+        /// <summary>Puts the changed part of the pixels on the screen.</summary>
+        void Present(Rectangle changed);
+        void Show();
+    }
+
     /// <summary>A click-through window of any size, drawn by writing to its pixels or with <see cref="Draw"/>.</summary>
-    internal class Layer : ToyWindow, IDisposable
+    internal class Layer : ToyWindow, ISurface
     {
         public Rectangle Area { get; private set; }
         /// <summary>Top-down rows of premultiplied BGRA.</summary>

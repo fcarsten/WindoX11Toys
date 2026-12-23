@@ -34,7 +34,7 @@ namespace WindoX11Toys.XAntFarm
             if (opt.Checkpoint != null) Load();
         }
 
-        protected override FarmView CreateScreen(int index, Rectangle floor, uint dpi)
+        protected override FarmView CreateScreen(int index, Rectangle floor, uint dpi, SurfaceMaker make)
         {
             foreach (string unused in farms.Where(f => f.Value.Dug == 0 && !Screens.Any(s => s.Farm == f.Value)).Select(f => f.Key).ToList())
                 farms.Remove(unused);
@@ -43,7 +43,7 @@ namespace WindoX11Toys.XAntFarm
             Farm farm;
             if (!farms.TryGetValue(key, out farm)) farms[key] = farm = new Farm(grid.Width, grid.Height, rnd);
             farm.Fronts.ForEach(f => f.Diggers = 0);
-            return new FarmView(opt, floor, dpi, farm);
+            return new FarmView(opt, floor, dpi, farm, make);
         }
 
         protected override bool WorksHidden { get { return true; } }
@@ -187,6 +187,7 @@ namespace WindoX11Toys.XAntFarm
             menu.Submenu("S&oil", Soil("&Shallow", 20), Soil("&Medium", 35), Soil("&Deep", 60));
             menu.Toggle("&Keep the farm for next time", () => opt.Checkpoint != null, Keep);
             menu.Command("Start a &new farm...", StartAgain);
+            AddBehindIcons(menu);
         }
 
         static Tuple<string, Func<bool>, Action> Choice(string text, Func<bool> get, Action set) { return Tuple.Create(text, get, set); }

@@ -19,6 +19,8 @@ namespace WindoX11Toys.XSnow
 
         public override double AutostartDelay { get { return 0; } }
 
+        protected override bool CanGoBehindIcons { get { return true; } }
+
         protected override string OwnUsage
         {
             get
