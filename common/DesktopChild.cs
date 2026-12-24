@@ -180,7 +180,7 @@ namespace WindoX11Toys
             if (problem != null) return problem;
             List<IntPtr> order = host.Children();
             int ours = order.IndexOf(h);
-            if (ours < order.IndexOf(host.Icons) || ours > order.IndexOf(host.Wallpaper))
+            if (ours < order.IndexOf(host.Icons) || (host.Wallpaper != IntPtr.Zero && ours > order.IndexOf(host.Wallpaper)))
             {
                 // Happens when Windows makes a new window for the wallpaper.
                 Native.SetWindowPos(h, host.Icons, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);

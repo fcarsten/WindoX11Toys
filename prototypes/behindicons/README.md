@@ -13,8 +13,10 @@ Both write what they find to `report.txt` next to the program.
 ## How it works
 
 1. It looks at the desktop window. Since Windows 11 24H2 this holds a window with the icons
-   and, behind that, one with the wallpaper. If anything is different, it stays away.
-2. It adds a window of its own between the two, which lets clicks through.
+   and, behind that, one with the wallpaper. On one PC with 25H2 the one for the wallpaper was
+   missing. It accepts that 20 seconds after Explorer has started. If anything else is different, it
+   stays away.
+2. It adds a window of its own directly behind the icons, which lets clicks through.
 3. It draws with DirectComposition, which is documented. The method that the toys use
    (`UpdateLayeredWindow`) reports success there, but nothing appears.
 4. It checks four times a second that its window is still there, in the right place and order.
@@ -31,7 +33,7 @@ respond for about 5 seconds, the program ends itself, which removes the window.
 
 - With `standin`, a small window that is built like the desktop, using xsnow and xantfarm: both
   at once, transparency, icon in front, clean removal, wrong order, wallpaper window replaced,
-  unknown window, desktop frozen for 3 seconds, desktop gone and back, old layout, a picture that
+  wallpaper window missing or turning up late, unknown window, desktop frozen for 3 seconds, desktop gone and back, old layout, a picture that
   does not appear, program frozen for 8 seconds, and our own thread stuck.
 - On a real desktop, on one PC with one screen: an earlier version of this program, and the toys.
 

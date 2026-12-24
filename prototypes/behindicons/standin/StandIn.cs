@@ -6,7 +6,8 @@ using System.Windows.Forms;
 
 /// <summary>
 /// A small window built like the Windows 11 desktop, to test behindicons without touching the
-/// real one. Prints its handle and takes commands: front, rebuild, extra, hang, exit.
+/// real one. Prints its handle and takes commands: front, rebuild, over, extra, hang, exit.
+/// With the argument bare there is no window for the wallpaper until the command rebuild.
 /// With the argument legacy it has the layout from before Windows 11 24H2.
 /// </summary>
 static class StandIn
@@ -48,9 +49,7 @@ static class StandIn
         icons = Child("SHELLDLL_DefView", 0x80000, 360, 240);
         SetLayeredWindowAttributes(icons, 0xFF00FF, 255, 1);          // only the "icon" is opaque
         CreateWindowEx(0, "Icon", "", 0x50000000, 150, 60, 60, 60, icons, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
-        wallpaper = Child("WorkerW", 0x80000, 360, 240);
-        SetLayeredWindowAttributes(wallpaper, 0, 255, 2);
-        SetWindowPos(wallpaper, (IntPtr)1, 0, 0, 0, 0, 0x13);
+        if (args.Length == 0 || args[0] != "bare") MakeWallpaper();
         Console.WriteLine(host.ToInt64());
         var ui = new WindowsFormsSynchronizationContext();
         var reader = new Thread(() =>
@@ -62,6 +61,13 @@ static class StandIn
         Application.Run();
     }
 
+    static void MakeWallpaper()
+    {
+        wallpaper = Child("WorkerW", 0x80000, 360, 240);
+        SetLayeredWindowAttributes(wallpaper, 0, 255, 2);
+        SetWindowPos(wallpaper, (IntPtr)1, 0, 0, 0, 0, 0x13);
+    }
+
     static void Do(string command)
     {
         switch (command)
@@ -69,11 +75,10 @@ static class StandIn
             case "front":                  // brings the window that is behind the icons to the front
                 SetWindowPos(GetWindow(icons, 2), IntPtr.Zero, 0, 0, 0, 0, 0x13); break;
             case "rebuild":
-                DestroyWindow(wallpaper);
-                wallpaper = Child("WorkerW", 0x80000, 360, 240);
-                SetLayeredWindowAttributes(wallpaper, 0, 255, 2);
-                SetWindowPos(wallpaper, (IntPtr)1, 0, 0, 0, 0, 0x13); break;
+                if (wallpaper != IntPtr.Zero) DestroyWindow(wallpaper);
+                MakeWallpaper(); break;
             case "extra": Child("Icon", 0, 5, 5); break;
+            case "over": SetWindowPos(wallpaper, icons, 0, 0, 0, 0, 0x13); break;       // directly behind the icons
             case "hang": Thread.Sleep(3000); break;
             case "exit": Environment.Exit(0); break;
         }

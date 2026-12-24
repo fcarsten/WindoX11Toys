@@ -6,9 +6,10 @@ Work through [TESTING.md](TESTING.md) on a PC that is not essential. Most of it 
 simulated inside a test program or with a stand-in for the desktop, or not tested at all. Drawing
 behind the desktop icons was tried on just one real PC, with one screen.
 
-On a second PC, xsnow and xantfarm took 33 and 35 seconds to appear, most likely because the desktop there
-was not as expected. They now give up sooner. Still to find out: what is different there, see the note
-in the tray menu and the report of `prototypes/behindicons`.
+On a second PC, with Windows 11 25H2, the desktop has no separate window for the wallpaper, so xsnow and
+xantfarm drew in front of the icons. They now go directly behind the icons there. That has only been
+tried with the stand-in for the desktop. On that PC, run `behindicons -attach -seconds 20` first, see
+[its README](prototypes/behindicons/README.md), and then the toys.
 
 ## Ideas
 
