@@ -12,6 +12,8 @@ namespace WindoX11Toys
     {
         public IntPtr Handle;
         public Rectangle Bounds;
+        /// <summary>Its index in <see cref="Desktop.Covers"/>. Those before it are in front of it.</summary>
+        public int Level;
     }
 
     /// <summary>Tracks which screen areas are covered by windows, and where the desktop sits in the z-order.</summary>
@@ -172,7 +174,7 @@ namespace WindoX11Toys
             if (AtBottom && seenOwn) { below.Add(h); return true; }
             Covers.Add(r);
             CoverNames.Add(cls + " " + r);
-            if (IsAppWindow(h, cls)) Apps.Add(new AppWindow { Handle = h, Bounds = r });
+            if (IsAppWindow(h, cls)) Apps.Add(new AppWindow { Handle = h, Bounds = r, Level = Covers.Count - 1 });
             if (seenOwn) coverSinceOwn = true;
             return true;
         }

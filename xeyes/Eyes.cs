@@ -5,7 +5,10 @@ using System.Windows.Forms;
 
 namespace WindoX11Toys.XEyes
 {
-    /// <summary>The window. Drag it to move it, turn the mouse wheel over it to resize it.</summary>
+    /// <summary>
+    /// The window. Drag it to move it, turn the mouse wheel over it to resize it. That works
+    /// only while Ctrl and Shift are held down. Otherwise clicks go through.
+    /// </summary>
     internal sealed class EyesWindow : Layer
     {
         const int WM_MOUSEMOVE = 0x200, WM_LBUTTONUP = 0x202, WM_MOUSEWHEEL = 0x20A, WM_CAPTURECHANGED = 0x215, WM_SETCURSOR = 0x20;
@@ -71,7 +74,6 @@ namespace WindoX11Toys.XEyes
             // On another screen the scaling can be different.
             size = SizeAt(ScaleAt(new Point(at.X + size.Width / 2, at.Y + size.Height / 2)));
             Window = window = new EyesWindow(KeepOnScreen(new Rectangle(at, size)));
-            window.SetClickable(!opt.ClickThrough);
             window.SetTopmost(opt.OnTop);
             window.Moved += p => Place(new Rectangle(p, window.Area.Size));
             window.Wheel += delta => Resize(Math.Pow(1.1, delta / 120.0));
@@ -109,8 +111,26 @@ namespace WindoX11Toys.XEyes
             Place(new Rectangle(a.X + (a.Width - size.Width) / 2, a.Y + (a.Height - size.Height) / 2, size.Width, size.Height));
         }
 
+        const int VK_LBUTTON = 1, VK_RBUTTON = 2, VK_SHIFT = 0x10, VK_CONTROL = 0x11, VK_MENU = 0x12;
+        bool clickable;
+
+        static bool IsDown(int key) { return Native.GetAsyncKeyState(key) < 0; }
+
+        // A button that is down already belongs to a drag in another window. The right Alt key
+        // counts as Ctrl on many keyboards.
+        void TakeClicksIfAsked(Point pointer)
+        {
+            if (window.Dragging) return;
+            bool want = window.Area.Contains(pointer) && IsDown(VK_CONTROL) && IsDown(VK_SHIFT) && !IsDown(VK_MENU) &&
+                (clickable || (!IsDown(VK_LBUTTON) && !IsDown(VK_RBUTTON)));
+            if (want == clickable) return;
+            clickable = want;
+            window.SetClickable(want);
+        }
+
         protected override int Update(Point pointer, double dt)
         {
+            TakeClicksIfAsked(pointer);
             still = pointer == lastPointer ? still + dt : 0;
             if (Still && !redraw) return 200;
             if (still == 0 || redraw)
@@ -176,9 +196,9 @@ namespace WindoX11Toys.XEyes
         {
             menu.Toggle("&Pause", () => Paused, on => Paused = on);
             menu.Toggle("&Always on top", () => opt.OnTop, on => { opt.OnTop = on; if (window != null) window.SetTopmost(on); });
-            menu.Toggle("&Let clicks through", () => opt.ClickThrough, on => { opt.ClickThrough = on; if (window != null) window.SetClickable(!on); });
             menu.Command("&Bigger", () => Resize(1.3));
             menu.Command("&Smaller", () => Resize(1 / 1.3));
+            menu.Note(() => "Hold Ctrl+Shift to drag them, or to resize them with the wheel");
         }
 
         public override Bitmap IconImage()

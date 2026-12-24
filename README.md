@@ -6,7 +6,7 @@ Classic X11 desktop toys, rewritten for Windows 11.
 |---|---|
 | [xroach](xroach/README.md) | Roaches live on your desktop, hide under your windows and scatter when exposed. |
 | [xsnow](xsnow/README.md) | It snows on your desktop. Snow settles on your windows, and Santa flies by. |
-| [xneko](xneko/README.md) | A cat chases the mouse pointer, and falls asleep when it has nothing to chase. |
+| [xneko](xneko/README.md) | A cat follows the mouse pointer over your windows, and falls asleep when it has nothing to chase. |
 | [xeyes](xeyes/README.md) | A pair of eyes follows the mouse pointer. |
 | [xantfarm](xantfarm/README.md) | Ants dig tunnels in the lower part of your desktop and pile up the sand. |
 
@@ -15,16 +15,42 @@ original code or artwork. See [the originals](#the-originals) for credits.
 
 ## Run
 
-Double-click a program in `bin`. Nothing needs to be installed. Each one has an icon in
+Double-click a program in `bin`. Nothing needs to be installed, but Windows will probably
+[warn you](#if-windows-warns-you-or-blocks-a-program) the first time. Each one has an icon in
 the notification area, possibly behind the ^ arrow, with a menu for its settings. Start a
 program with `-help` to see its command line options. They can all run at the same time.
 
 - xroach, xsnow and xantfarm draw on the desktop and below every application window.
   Clicks go through to the desktop, unless you switch on squishing in xroach.
-- xneko and xeyes are small and stay on top of other windows. Clicks go through the cat. The
-  eyes can be dragged, so they do take clicks, unless you choose "Let clicks through". Both
-  hide while an application has the screen they are on to itself, such as a game, a video or
+- xneko and xeyes are small and stay on top of other windows. Clicks go through
+  both. To move or resize the eyes, hold Ctrl+Shift. Both hide while an application has the screen they are on to itself, such as a game, a video or
   a presentation. The cat comes out if the pointer moves to another screen.
+
+### If Windows warns you or blocks a program
+
+The programs are **not digitally signed**, so Windows cannot tell who made them. It warns about
+such downloads whether or not anything is wrong with them. Go on only if you got the programs
+from this project's own page and trust it. If in doubt, read the source code and
+[build them yourself](#build).
+
+**"Windows protected your PC"** comes from Microsoft Defender SmartScreen:
+
+1. Click "More info".
+2. Check that the name of the app is the one you started. The publisher is unknown.
+3. Click "Run anyway".
+
+If you downloaded a ZIP file, you can do this once for all the programs: before extracting it,
+right-click it, choose Properties, tick "Unblock" and click OK.
+
+**Smart App Control**, which is on in many installations of Windows 11, can block a program
+without offering "Run anyway". Windows has no exceptions for single programs, and building them
+yourself does not help either. The only way is to turn Smart App Control off for the whole PC,
+under Windows Security > App & browser control. That also removes its protection against harmful
+programs, so we do not recommend it just for a desktop toy.
+
+If there is no "Run anyway" on a PC from work or school, its administrator has probably switched
+that off. If your antivirus program reports one of the files as harmful, do not run it, and
+please report it to this project.
 
 ### Behind the desktop icons
 

@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -7,6 +9,7 @@ namespace WindoX11Toys.XNeko
     /// <summary>
     /// A cat that runs after the mouse pointer. When it has caught it, it goes through the
     /// original's routine: sit, wash or claw at the screen edge, scratch, yawn and sleep.
+    /// Unless -classic is given, a <see cref="GroundCat"/> decides where it goes.
     /// </summary>
     internal sealed class Neko : PointerToy
     {
@@ -59,7 +62,12 @@ namespace WindoX11Toys.XNeko
 
         protected override int Update(Point pointer, double dt)
         {
-            if (!Still)
+            if (opt.Ground != (ground != null)) SwitchMode(pointer);
+            if (ground != null)
+            {
+                if (!Still) UpdateGround(pointer, dt);
+            }
+            else if (!Still)
             {
                 if (running) Run(pointer, dt);
                 stepLeft -= dt * StepsPerSecond;
@@ -79,12 +87,79 @@ namespace WindoX11Toys.XNeko
             {
                 if (area.Size != Window.Area.Size) redraw = true;
                 Window.SetArea(area);
-                if (redraw) Window.Draw(g => Cat.Draw(g, area.Width, pose, Second(), opt));
+                if (redraw) Window.Draw(g => Cat.Draw(g, area.Width, pose, Second(), opt, ground == null ? Cat.UsualPaw : ground.Paw));
                 redraw = false;
                 Window.Present(new Rectangle(0, 0, area.Width, area.Height));
             }
-            return Still ? 200 : running ? 30 : 60;
+            return Still ? 200 : ground != null && ground.InAir ? 15 : running ? 30 : 60;
         }
+
+        // ---- On the ground ------------------------------------------------------------------
+
+        const int ScanMs = 100;
+        readonly Stopwatch clock = Stopwatch.StartNew();
+        readonly Random rnd = new Random();
+        static readonly HashSet<IntPtr> none = new HashSet<IntPtr>();
+        GroundCat ground;
+        Desktop desk;                   // only while on the ground
+        DesktopIcons icons;
+        List<Rectangle> knownIcons;
+
+        void SwitchMode(Point pointer)
+        {
+            running = false;
+            if (opt.Ground)
+            {
+                desk = new Desktop();
+                icons = new DesktopIcons();
+                ground = new GroundCat(x, y + CatSize / 2.0, CatSize, pointer, rnd);
+                return;
+            }
+            ground = null;
+            desk.Dispose();
+            desk = null;
+            seen = pointer;
+            Become(Pose.Awake, 4);
+        }
+
+        void UpdateGround(Point pointer, double dt)
+        {
+            double now = clock.Elapsed.TotalMilliseconds;
+            icons.Refresh(now);
+            if (desk.IsDue(now, ScanMs) || lastSize != CatSize || knownIcons != icons.Found)
+            {
+                lastSize = CatSize;
+                knownIcons = icons.Found;
+                desk.Scan(none, now);
+                ground.SetLedges(Ledge.Find(desk, knownIcons, CatSize), CatSize);
+            }
+            else if (desk.Watch.Moved)
+            {
+                // Between the looks, keep up with the window under its feet.
+                desk.Watch.Moved = false;
+                Rectangle b;
+                if (!ground.InAir && !ground.Ground.IsFloor && !ground.Ground.IsIcon && Desktop.TryGetBounds(ground.Ground.Window, out b)) ground.Ride(b.Location);
+            }
+            ground.Speed = opt.Speed * StepsPerSecond * scale;
+            ground.Idle = opt.Idle * scale;
+            ground.Update(pointer, dt);
+            running = ground.Walking || ground.InAir;
+            if (pose != ground.Pose || steps != ground.Steps) redraw = true;
+            pose = ground.Pose;
+            steps = ground.Steps;
+            x = ground.X;
+            y = ground.Feet - CatSize / 2.0 + CatSize * Cat.RoomBelow(pose);
+        }
+
+        int lastSize;
+
+        public override void Dispose()
+        {
+            if (desk != null) desk.Dispose();
+            base.Dispose();
+        }
+
+        // ---- Anywhere -----------------------------------------------------------------------
 
         // Which of the two frames. A sleeping cat breathes slowly.
         bool Second() { return (pose == Pose.Sleep ? steps / 6 : pose == Pose.Sit ? 0 : pose == Pose.Yawn ? steps / 2 : steps) % 2 == 1; }
@@ -160,6 +235,7 @@ namespace WindoX11Toys.XNeko
 
         protected override void CheckScreens()
         {
+            if (ground != null) return;       // it falls and lands somewhere
             // A cat left on a screen that has gone would never be seen again if it slept there.
             if (running || OnAnyScreen(new Point((int)x, (int)y))) return;
             Rectangle s = Screen.FromPoint(new Point((int)x, (int)y)).Bounds;
@@ -173,13 +249,14 @@ namespace WindoX11Toys.XNeko
             {
                 if (DelayStatus != null) return DelayStatus;
                 if (Paused) return "Paused";
-                return running ? "Chasing the pointer" : pose == Pose.Sleep ? "Sleeping" : "Awake";
+                return ground != null && ground.InAir ? "Jumping" : running ? "Chasing the pointer" : pose == Pose.Sleep ? "Sleeping" : "Awake";
             }
         }
 
         public override void BuildMenu(ToyMenu menu)
         {
             menu.Toggle("&Pause", () => Paused, on => Paused = on);
+            menu.Toggle("Stay on the &ground", () => opt.Ground, on => opt.Ground = on);
             menu.Toggle("&Tabby cat", () => opt.Tora, on => { opt.Tora = on; redraw = true; });
             menu.Submenu("&Size", Size("&Original", 1), Size("&Normal", 1.5), Size("&Large", 2.5), Size("&Huge", 4));
             menu.Submenu("Sp&eed", Speed("&Original", 13), Speed("&Normal", 32), Speed("&Fast", 64));

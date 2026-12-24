@@ -9,7 +9,8 @@ namespace WindoX11Toys.XNeko
         Sit, Wash, Scratch, Yawn, Sleep, Awake,
         // Running, clockwise from right.
         Right, DownRight, Down, DownLeft, Left, UpLeft, Up, UpRight,
-        ClawRight, ClawDown, ClawLeft, ClawUp
+        ClawRight, ClawDown, ClawLeft, ClawUp,
+        CrouchRight, CrouchLeft, LeapRight, LeapLeft, FallRight, FallLeft, PawDown
     }
 
     /// <summary>Draws the cat on a grid of 32 by 32 units. Every pose has two frames.</summary>
@@ -22,6 +23,17 @@ namespace WindoX11Toys.XNeko
         readonly Brush fur, pink = new SolidBrush(Color.FromArgb(0xF0, 0x8C, 0x96));
         readonly Color stripe;
         readonly bool tabby, b;
+        float paw;
+        public const float UsualPaw = 15;
+
+        /// <summary>The part below the ground it is on, as a share of the size.</summary>
+        public static double RoomBelow(Pose pose) 
+        {
+            return pose == Pose.Right || pose == Pose.Left ? 0.1 : pose == Pose.PawDown ? 1 - EdgeAt / 32 : 0;
+        }
+
+        /// <summary>Where the edge is that it lies on when it paws down.</summary>
+        public const float EdgeAt = 20;
 
         Cat(Graphics g, Options opt, bool second)
         {
@@ -34,10 +46,11 @@ namespace WindoX11Toys.XNeko
             stripe = Color.FromArgb(opt.FurColor.R * 6 / 10, opt.FurColor.G * 5 / 10, opt.FurColor.B * 4 / 10);
         }
 
-        public static void Draw(Graphics g, float size, Pose pose, bool second, Options opt)
+        /// <param name="paw">How far down the paws are when it claws to the side or down, from 0 to 32.</param>
+        public static void Draw(Graphics g, float size, Pose pose, bool second, Options opt, float paw = UsualPaw)
         {
             g.ScaleTransform(size / 32, size / 32);
-            var cat = new Cat(g, opt, second);
+            var cat = new Cat(g, opt, second) { paw = paw };
             cat.Draw(pose);
             cat.line.Dispose();
             cat.thin.Dispose();
@@ -67,6 +80,13 @@ namespace WindoX11Toys.XNeko
                 case Pose.ClawLeft: Claw(true); break;
                 case Pose.ClawUp: Back(true); break;
                 case Pose.ClawDown: Front(true); break;
+                case Pose.CrouchRight: Crouch(false); break;
+                case Pose.CrouchLeft: Crouch(true); break;
+                case Pose.LeapRight: Leap(false, -34); break;
+                case Pose.LeapLeft: Leap(true, -34); break;
+                case Pose.PawDown: PawDown(); break;
+                case Pose.FallRight: Leap(false, 20); break;
+                case Pose.FallLeft: Leap(true, 20); break;
             }
         }
 
@@ -248,6 +268,54 @@ namespace WindoX11Toys.XNeko
             Head(0, 0, Eyes.Open, false);
         }
 
+        // Low on bent legs, about to jump.
+        void Crouch(bool left)
+        {
+            Flip(left);
+            Limb(2.2f, P(5, 24), P(1.8f, 21), P(b ? 3.4f : 1.4f, 16.6f));
+            Limb(2.4f, P(7, 25), P(3.6f, 27.4f), P(8, 29.6f));
+            Oval(12, 23.8f, 8.8f, 5.2f);
+            Limb(2.4f, P(9, 26), P(6, 28), P(11, 29.6f));
+            Limb(2.4f, P(18, 26.4f), P(20, 29.6f));
+            Stripes(P(8, 19.6f), P(8.6f, 23), P(11.6f, 19), P(12, 22.6f));
+            g.TranslateTransform(22, 20);
+            g.ScaleTransform(0.84f, 0.84f);
+            Head(0, 0, Eyes.Wide, false);
+        }
+
+        // Lying on an edge, looking over it, with a paw reaching down in turns.
+        void PawDown()
+        {
+            Limb(2.2f, P(24, 16), P(28.6f, 14), P(28, 8), P(b ? 30 : 26.4f, 4.4f));
+            Oval(17.4f, 13.2f, 10, 5.6f);
+            Stripes(P(21, 8.4f), P(20.6f, 11.6f), P(24.2f, 9.6f), P(23.4f, 12.4f));
+            float up = EdgeAt + 1.6f;
+            Limb(2.8f, P(11, 16.6f), P(10.4f, 20), P(10.6f, b ? up : paw));
+            Limb(2.8f, P(21, 16.6f), P(21.6f, 20), P(21.4f, b ? paw : up));
+            Head(16, 13.6f, Eyes.Open, false);
+        }
+
+        // In the air with stretched legs, tilted up or down.
+        void Leap(bool left, float tilt)
+        {
+            Flip(left);
+            g.TranslateTransform(16, 17);
+            g.RotateTransform(tilt);
+            g.ScaleTransform(0.74f, 0.74f);
+            g.TranslateTransform(-16, -17);
+            float d = b ? 0.8f : -0.8f;
+            Limb(2.2f, P(4, 17), P(0.4f, 15), P(-1.6f, 11 + d));
+            Limb(2.4f, P(7, 19.6f), P(2, 22), P(-1.6f, 24.6f + d));
+            Limb(2.4f, P(19, 20), P(25, 22.4f), P(29.6f, 21.4f - d));
+            Oval(12, 17.4f, 9.6f, 4.8f);
+            Limb(2.4f, P(8, 20.6f), P(4, 24), P(1.4f, 27.4f - d));
+            Limb(2.4f, P(17, 21), P(22, 25), P(27.4f, 25.4f + d));
+            Stripes(P(8, 13.8f), P(8.6f, 17), P(11.6f, 13.2f), P(12, 16.6f));
+            g.TranslateTransform(22.8f, 13.2f);
+            g.ScaleTransform(0.84f, 0.84f);
+            Head(0, 0, Eyes.Wide, false);
+        }
+
         void Flip(bool left)
         {
             if (!left) return;
@@ -305,14 +373,14 @@ namespace WindoX11Toys.XNeko
             Flip(left);
             float d = b ? 2.4f : -2.4f;
             Limb(2.2f, P(8, 27), P(3, 26), P(2, 20));
-            Limb(2.8f, P(18, 20), P(28.8f, 13 + d));
+            Limb(2.8f, P(18, 20), P(28.8f, paw - 2 + d));
             GraphicsState st = g.Save();
             g.TranslateTransform(12.6f, 22);
             g.RotateTransform(18);
             Oval(0, 0, 5.8f, 8);
             Stripes(P(-5, -2), P(-2, -2), P(-5.4f, 1), P(-2.2f, 1));
             g.Restore(st);
-            Limb(2.8f, P(17, 22), P(28.6f, 17 - d));
+            Limb(2.8f, P(17, 22), P(28.6f, paw + 2 - d));
             Oval(10, 29.4f, 3, 1.7f);
             Oval(16, 29.4f, 3, 1.7f);
             g.TranslateTransform(16.4f, 11.4f);

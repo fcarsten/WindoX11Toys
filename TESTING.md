@@ -1,0 +1,113 @@
+# Test checklist
+
+For trying the toys on another PC before they are published. Use a PC that is not essential, and
+save your work first: some steps restart the desktop or the PC. Parts 1 to 4 matter most. Skip
+what your PC cannot do.
+
+## Prepare
+
+- [ ] Copy the `bin` folder and `prototypes\behindicons\behindicons.exe` to the PC, and open a
+      terminal (PowerShell) in `bin`.
+- [ ] Note the Windows version: press Win+R and run `winver`. Also note the number of screens and
+      their scaling.
+- [ ] Have a few icons on the desktop.
+- [ ] If Windows warns about the programs, see
+      [the README](README.md#if-windows-warns-you-or-blocks-a-program). Note which message came.
+- [ ] Start all five. The first three write a log for troubleshooting, with the kind, position and
+      size of windows, but no titles or contents:
+
+```
+.\xsnow -log xsnow.log
+.\xantfarm -log xantfarm.log
+.\xroach -log xroach.log
+.\xneko
+.\xeyes
+```
+
+**If something goes wrong:** end the toy with Exit in its tray menu, with for example
+`.\xsnow -exit`, or in Task Manager (Ctrl+Shift+Esc). If the desktop does not respond, end xsnow and
+xantfarm in Task Manager. If that is not enough, select "Windows Explorer" there and choose Restart.
+
+"Fine" below means: everything still moves, no toy is in front of an application, no error
+message, and the tray icons are there.
+
+## 1. First look
+
+- [ ] Windows 11 24H2 or later: snow and ant farm are **behind** the desktop icons.
+- [ ] Older Windows: they are **in front** of the icons, and the tray menus of xsnow and xantfarm
+      say "In front of the icons: this needs Windows 11 24H2 or later".
+- [ ] Desktop icons can be selected, dragged and opened. Drawing a selection frame and
+      right-clicking the desktop work.
+- [ ] Untick "Behind the desktop icons" in xsnow and xantfarm: they go in front of the icons. Tick
+      it: they go back.
+- [ ] Clicks go through the eyes. With Ctrl+Shift held, they can be dragged, and resized with the
+      mouse wheel.
+- [ ] The cat walks along the bottom of the screen and gets onto
+      windows and desktop icons near the pointer. It rides along when you drag its window. When you
+      close that, it falls or jumps to something close by. Untick "Stay on the ground" in its tray
+      menu: it runs anywhere.
+- [ ] Move, minimize and maximize some windows: snow settles on them, and roaches hide under them.
+
+## 2. Desktop changes
+
+- [ ] Change the wallpaper to another picture, to a plain colour, and to a slide show: fine.
+- [ ] Right-click the desktop, View, "Show desktop icons" off and on: fine.
+- [ ] Win+D twice, Win+Tab, and a second virtual desktop: fine.
+- [ ] In Task Manager, select "Windows Explorer" and choose Restart: all toys are back within about
+      half a minute, with snow and farm behind the icons.
+- [ ] In Task Manager under Details, end `explorer.exe`. Wait 20 seconds, then use "Run new task"
+      to start `explorer.exe`: the same.
+- [ ] End xsnow in Task Manager: the snow is gone and the desktop still works. Start it again.
+
+## 3. Lock, sleep and restart
+
+After each step, check that all is fine and that snow and farm are still behind the icons.
+
+- [ ] Lock with Win+L for a minute, then unlock.
+- [ ] Let the display turn off, then wake it.
+- [ ] Sleep for a few minutes. Hibernate as well, if the PC offers it.
+- [ ] Open something that asks for administrator rights. Leave the question open for 10 seconds,
+      then answer No.
+- [ ] Tick "Start when I sign in" in every toy, then sign out and in: nothing holds up signing out,
+      and the toys start. xroach waits about 5 minutes.
+- [ ] Restart the PC: the same. Then untick the item in every toy.
+
+## 4. Two screens
+
+- [ ] Snow, farm and roaches are on both screens. If you can, give the screens different scaling.
+- [ ] Unplug one screen and connect it again: the toys rearrange themselves, and each screen gets
+      its own farm back.
+- [ ] Change resolution and scaling: the same. The farm starts afresh, and the old one returns with
+      the old setting.
+- [ ] Play a full-screen video or game on one screen: cat and eyes hide on that screen only. The
+      cat comes out when the pointer moves to the other screen.
+
+## 5. If your PC has it
+
+- [ ] Energy saver: the toys stand still, and the tray menus say "Resting while energy saver is
+      on". Untick "Rest while energy saver is on": they move again.
+- [ ] HDR switched on: snow and farm stay behind the icons for at least two minutes.
+- [ ] A live wallpaper program, started before the toys and then after them: snow and farm go in
+      front of the icons within about 20 seconds, and the tray menu says why. No flicker.
+- [ ] Remote Desktop to this PC, and switching to another user and back: fine afterwards.
+- [ ] A taskbar that hides itself, with a maximized window: cat and eyes stay visible.
+- [ ] A program that runs as administrator: snow and roaches react to its window within about
+      2 seconds.
+- [ ] High contrast, another desktop shell, a tablet, or Windows on ARM: fine.
+
+## 6. Finish
+
+- [ ] Click every item in every tray menu once.
+- [ ] Choose Exit in all five: nothing is left on the desktop, and Task Manager shows none of them.
+- [ ] Look for `xsnow-error.txt`, `xantfarm-error.txt` and so on in `%TEMP%`. There should be none.
+
+## What to report
+
+If all went well, the Windows version, the number of screens and the parts you did are enough.
+Otherwise, for each problem:
+
+- the step, what you saw, and the time, so that it can be found in the log
+- the top lines of the toy's tray menu, and its note about the icons, if there is one
+- the log files next to the programs, and any `-error.txt` files from `%TEMP%`
+- for problems behind the icons: run `behindicons.exe` and add the `report.txt` that it
+  writes next to itself. Without options it only looks at the desktop and changes nothing.

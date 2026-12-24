@@ -13,7 +13,7 @@ namespace WindoX11Toys.XEyes
         public int X = 40, Y = 40;
         public bool FromRight = true, FromBottom;     // which edges of the main screen X and Y count from
         public Color PupilColor = Color.Black, OutlineColor = Color.Black, WhiteColor = Color.White;
-        public bool OnTop = true, ClickThrough;
+        public bool OnTop = true;
 
         public override double AutostartDelay { get { return 0; } }
 
@@ -25,8 +25,7 @@ namespace WindoX11Toys.XEyes
                     "-fg color\t\tcolor of the pupils, name or #rrggbb (default black)\n" +
                     "-outline color\tcolor of the outline (default black)\n" +
                     "-center color\tcolor of the whites (default white)\n" +
-                    "-notop\t\tallow other windows to cover the eyes\n" +
-                    "-clickthrough\tclicks go through the eyes, so they cannot be moved\n";
+                    "-notop\t\tallow other windows to cover the eyes\n";
             }
         }
 
@@ -39,7 +38,7 @@ namespace WindoX11Toys.XEyes
                 case "-outline": OutlineColor = args.Color(); return true;
                 case "-center": WhiteColor = args.Color(); return true;
                 case "-notop": OnTop = false; return true;
-                case "-clickthrough": ClickThrough = true; return true;
+                case "-clickthrough": return true;       // always so now; may still be in a startup entry
             }
             return false;
         }
@@ -71,7 +70,6 @@ namespace WindoX11Toys.XEyes
             if (OutlineColor.ToArgb() != Color.Black.ToArgb()) s += " -outline " + Hex(OutlineColor);
             if (WhiteColor.ToArgb() != Color.White.ToArgb()) s += " -center " + Hex(WhiteColor);
             if (!OnTop) s += " -notop";
-            if (ClickThrough) s += " -clickthrough";
             return s;
         }
     }

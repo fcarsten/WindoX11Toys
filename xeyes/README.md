@@ -8,7 +8,8 @@ Double-click `bin\xeyes.exe`, or start it with options:
 
     bin\xeyes -geometry 300x200-20-60 -center lightyellow
 
-Drag the eyes to move them, and turn the mouse wheel over them to resize them.
+Hold **Ctrl+Shift** and drag the eyes to move them, or turn the mouse wheel over them to resize
+them. Without these keys, clicks go through to whatever is behind the eyes.
 
 | Option | Meaning | Default |
 |---|---|---|
@@ -17,7 +18,6 @@ Drag the eyes to move them, and turn the mouse wheel over them to resize them.
 | `-outline color` | colour of the outline | black |
 | `-center color` | colour of the whites | white |
 | `-notop` | other windows can cover the eyes | off |
-| `-clickthrough` | clicks go through the eyes; they cannot be dragged then | off |
 | `-delay min` | minutes to wait before it appears | 0 |
 | `-exit` | stop the running xeyes | |
 
@@ -25,8 +25,7 @@ Drag the eyes to move them, and turn the mouse wheel over them to resize them.
 from the left and top of the main screen, `-X-Y` from the right and bottom. The size is for
 100% display scaling.
 
-The tray menu can pause the eyes, resize them, and switch staying on top and clicking through
-on or off. If you tick "Start when I sign in", they come back at the size and place they had
+The tray menu can pause the eyes, resize them, and switch staying on top on or off. If you tick "Start when I sign in", they come back at the size and place they had
 when you ticked it.
 
 Starting at sign-in, stopping and building work the same for all the toys and are described
@@ -38,4 +37,5 @@ Same: the look, following the pointer everywhere, and the `-geometry`, `-fg`, `-
 `-center` options.
 
 Different: the eyes have no window frame, stay on top by default, and hide while an application
-uses the full screen. `-notop` and `-clickthrough` are new.
+uses the full screen. They are moved with Ctrl+Shift.
+`-notop` is new.
