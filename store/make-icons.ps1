@@ -1,6 +1,7 @@
 # Draws the icons for the Store package with the code of the programs in bin\.
 # package-store.ps1 runs it, in Windows PowerShell because the programs use the .NET Framework.
-param([Parameter(Mandatory)][string]$Out)
+# With -Logo it only draws the logo for the Store page.
+param([Parameter(Mandatory)][string]$Out, [switch]$Logo)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $any = [Reflection.BindingFlags]'Public,NonPublic,Static,Instance'
@@ -99,6 +100,7 @@ function Save-Logo([int]$size, [string]$name) {
 }
 
 New-Item -ItemType Directory -Force $Out | Out-Null
+if ($Logo) { Save-Logo 300 'logo-300'; return }
 foreach ($program in 'xroach', 'xsnow', 'xneko', 'xeyes', 'xantfarm') {
     foreach ($scale in 100, 200, 400) {
         Save-Tile $program (44 * $scale / 100) 0.9 "$program-44.scale-$scale"

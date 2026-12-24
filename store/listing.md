@@ -9,9 +9,13 @@ What to enter in Partner Center for Retro X11 Desktop Toys.
 | Privacy policy | https://github.com/fcarsten/WindoX11Toys/blob/main/PRIVACY.md |
 | Website | https://github.com/fcarsten/WindoX11Toys |
 | Support | https://github.com/fcarsten/WindoX11Toys/issues |
-| Copyright | Copyright (c) 2026 Carsten Friedrich |
+| Copyright and trademark info | Copyright (c) 2026 Carsten Friedrich |
+| Developed by | Carsten Friedrich |
 | Licence terms | xsnow: GNU GPL, version 3 or later. All others: MIT License. Source code: https://github.com/fcarsten/WindoX11Toys |
-| Search terms | desktop toy, desktop pet, snow, cat, ants, retro, X11 |
+| Keywords (at most 7, with 21 words) | desktop toys, desktop pet, snow on desktop, cat follows mouse, ant farm, roaches, retro X11 |
+| What's new in this version | empty for the first submission |
+| System requirements | not specified |
+| Store logo, 1:1 | `store/logo-300.png`, made by `store/make-icons.ps1 -Out store -Logo` |
 
 ## Short description
 
@@ -45,6 +49,20 @@ https://github.com/fcarsten/WindoX11Toys
 
 Drawing behind the desktop icons needs Windows 11 24H2 or later. On older versions, snow and ants appear
 in front of them.
+
+## Product features
+
+- Snow that piles up on your windows and desktop icons, and tumbles down when you jerk a window
+- A cat that follows the mouse pointer, climbs your windows and falls asleep
+- Roaches that hide under your windows and run when you move one
+- A pair of eyes that watches the mouse pointer
+- An ant farm on your desktop, in modern or classic pixel art
+- Five separate programs: run one, or all at the same time
+- Works with several screens and with display scaling
+- Clicks go through to what is below
+- Rests while energy saver is on
+- Can start when you sign in, if you like
+- No ads, no accounts, no data collection, and open source
 
 ## Screenshots
 
