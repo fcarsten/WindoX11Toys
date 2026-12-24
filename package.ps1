@@ -33,6 +33,6 @@ try {
     }
     Compress-Archive "dist\$name" "dist\$name.zip"
     $hash = (Get-FileHash "dist\$name.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
-    Set-Content "dist\$name.zip.sha256" "$hash  $name.zip" -Encoding ascii
+    Set-Content "dist\$name.zip.sha256" "$hash  $name.zip`n" -Encoding ascii -NoNewline
     Write-Host "Packed dist\$name.zip, SHA-256 $hash"
 } finally { Pop-Location }
