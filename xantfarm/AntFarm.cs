@@ -21,6 +21,8 @@ namespace WindoX11Toys.XAntFarm
         readonly Dictionary<string, Farm> farms = new Dictionary<string, Farm>();
         readonly Dictionary<string, int> saved = new Dictionary<string, int>();
         double sinceSave, sincePlan;
+        Backdrop backdrop;                   // only for the classic style
+        int backdropSeen;
         bool saveFailed;
         Native.POINT pointer;
 
@@ -43,7 +45,23 @@ namespace WindoX11Toys.XAntFarm
             Farm farm;
             if (!farms.TryGetValue(key, out farm)) farms[key] = farm = new Farm(grid.Width, grid.Height, rnd);
             farm.Fronts.ForEach(f => f.Diggers = 0);
-            return new FarmView(opt, floor, dpi, farm, make);
+            return new FarmView(opt, floor, dpi, farm, Background(FarmView.AreaOf(floor, farm, FarmView.CellOf(opt, dpi))), make);
+        }
+
+        Color[] Background(Rectangle area)
+        {
+            if (!opt.Classic) return new Color[0];
+            if (backdrop == null) backdrop = new Backdrop();
+            return backdrop.ColorsIn(area);
+        }
+
+        void WatchBackground()
+        {
+            if (backdrop == null) return;
+            if (!opt.Classic) { backdrop.Dispose(); backdrop = null; return; }
+            if (backdrop.Version == backdropSeen) return;
+            backdropSeen = backdrop.Version;
+            foreach (FarmView s in Screens) s.Suit(Background(s.Layer.Area));
         }
 
         protected override bool WorksHidden { get { return true; } }
@@ -56,6 +74,7 @@ namespace WindoX11Toys.XAntFarm
             sincePlan += seconds;
             bool plan = sincePlan > 1;
             if (plan) sincePlan = 0;
+            WatchBackground();
             foreach (FarmView s in Screens)
             {
                 while (s.Ants.Count < opt.Ants) s.Ants.Add(new Ant(s.Farm, rnd));
@@ -244,6 +263,7 @@ namespace WindoX11Toys.XAntFarm
         public override void Dispose()
         {
             Save();
+            if (backdrop != null) backdrop.Dispose();
             base.Dispose();
         }
     }

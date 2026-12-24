@@ -16,20 +16,35 @@ namespace WindoX11Toys.XAntFarm
         protected readonly Farm Farm;
         protected readonly Options Opt;
 
-        protected Look(Farm farm, Options opt) { Farm = farm; Opt = opt; }
+        protected Color Ant;
 
-        public static Look Create(Farm farm, Options opt, int seed)
+        protected Look(Farm farm, Options opt)
         {
-            return opt.Classic ? (Look)new ClassicLook(farm, opt) : new ModernLook(farm, opt, seed);
+            Farm = farm;
+            Opt = opt;
+            Ant = UsualAnt(opt);
         }
+
+        /// <param name="background">Some of the colours of the desktop there.</param>
+        public static Look Create(Farm farm, Options opt, int seed, Color[] background)
+        {
+            return opt.Classic ? (Look)new ClassicLook(farm, opt, background) : new ModernLook(farm, opt, seed);
+        }
+
+        /// <summary>True if there is no need to change to the other one.</summary>
+        public virtual bool LooksLike(Look other) { return other.GetType() == GetType(); }
 
         /// <summary>The colour of a dot of the farm without its ants, premultiplied. 0 for the open air.</summary>
         public abstract uint Dot(int x, int y);
 
         /// <summary>The colours for the letters in <see cref="AntArt"/>.</summary>
-        public static uint AntColor(Options opt, char part)
+        public uint AntColor(char part) { return AntColor(Opt, Ant, part); }
+
+        public static Color UsualAnt(Options opt) { return Pick(opt.AntColor, opt.Classic ? 0x000000 : 0xC8482A); }
+
+        public static uint AntColor(Options opt, Color ant, char part)
         {
-            Color ant = Pick(opt.AntColor, opt.Classic ? 0x000000 : 0xC8482A), sand = SandColor(opt);
+            Color sand = SandColor(opt);
             if (part == 's') return Tint(sand, 1);
             if (part == 'S') return opt.Classic ? Tint(Color.White, 1) : Tint(sand, 0.75f);
             if (opt.Classic) return Tint(ant, 1);
@@ -67,43 +82,72 @@ namespace WindoX11Toys.XAntFarm
     }
 
     /// <summary>
-    /// Like the original of 1991: black soil with a green honeycomb, chequered sand, sky in the
-    /// tunnels, and nothing rounded off.
+    /// Plain and blocky, in the spirit of the original of 1991: brown soil below a line of grass,
+    /// and chequered sand. The desktop shows through the tunnels, so the colours of the soil and
+    /// the ants depend on it.
     /// </summary>
     internal sealed class ClassicLook : Look
     {
-        const int CombWidth = 12, CombHeight = 10;
-        readonly uint dirt, line, air, sand, sand2;
+        // In order of preference.
+        static readonly int[] Soils = { 0x7A4A22, 0xC08C58, 0x3E220E }, AntColors = { 0x000000, 0xC8763A, 0x5A2A10 };
+        // Black and white are 765 apart. The ants are small, so they have to stand out more.
+        const double SoilApart = 100, AntsApart = 200, AntsFromSoil = 120;
+        const double Tolerable = 0.2;                            // share of the background that may be close
 
-        public ClassicLook(Farm farm, Options opt) : base(farm, opt)
+        readonly uint dirt, grass, air, sand, sand2;
+
+        public ClassicLook(Farm farm, Options opt, Color[] background) : base(farm, opt)
         {
-            dirt = Tint(Pick(opt.DirtColor, 0x000000), 1);
-            line = Tint(Color.LimeGreen, 1);
-            air = Tint(Pick(opt.AirColor, 0x87CEFF), 1);
+            Color soil = opt.DirtColor.IsEmpty ? Choose(Soils, background, SoilApart, Color.Empty) : opt.DirtColor;
+            Ant = opt.AntColor.IsEmpty ? Choose(AntColors, background, AntsApart, soil) : opt.AntColor;
+            dirt = Tint(soil, 1);
+            grass = Tint(Color.LimeGreen, 1);
+            air = opt.AirColor.IsEmpty ? 0 : Tint(opt.AirColor, 1);
             sand = Tint(SandColor(opt), 1);
             sand2 = Tint(Color.White, 1);
         }
 
+        public override bool LooksLike(Look other)
+        {
+            var o = other as ClassicLook;
+            return o != null && o.dirt == dirt && o.Ant.ToArgb() == Ant.ToArgb();
+        }
+
         public override uint Dot(int x, int y)
         {
-            switch (Farm[x / Dots, y / Dots])
+            int cx = x / Dots, cy = y / Dots;
+            switch (Farm[cx, cy])
             {
-                case Cell.Dirt: return OnComb(x, y) ? line : dirt;
+                case Cell.Dirt: return cy > 0 && Farm[cx, cy - 1] == Cell.Sky ? grass : dirt;
                 case Cell.Sand: return ((x + y) & 1) == 0 ? sand : sand2;
                 case Cell.Tunnel: return air;
                 default: return 0;
             }
         }
 
-        // A honeycomb with some of its walls left out.
-        static bool OnComb(int x, int y)
+        // The first colour that stands out from the background, or else the one that does so best.
+        static Color Choose(int[] colors, Color[] background, double apart, Color soil)
         {
-            int row = y / CombHeight, dy = y % CombHeight;
-            x += CombWidth + (row & 1) * CombWidth / 2;
-            int column = x / CombWidth, dx = x % CombWidth, half = CombWidth / 2;
-            if (dy >= half / 2 && dx == 0) return Hash(column * 3, row) < 0.75f;
-            int off = Math.Abs(dx - half);
-            return dy == (off + 1) / 2 && Hash(column * 3 + (dx < half ? 1 : 2), row) < 0.8f;
+            Color best = Color.Empty;
+            double least = 2;
+            foreach (int c in colors)
+            {
+                Color color = Pick(Color.Empty, c);
+                if (!soil.IsEmpty && Distance(color, soil) < AntsFromSoil) continue;
+                int close = 0;
+                foreach (Color b in background) if (Distance(color, b) < apart) close++;
+                double share = background.Length == 0 ? 0 : (double)close / background.Length;
+                if (share < Tolerable) return color;
+                if (share < least) { least = share; best = color; }
+            }
+            return best;
+        }
+
+        // How different two colours look, roughly: the eye is best at green, and at red in light colours.
+        static double Distance(Color a, Color b)
+        {
+            double red = (a.R + b.R) / 512.0, dr = a.R - b.R, dg = a.G - b.G, db = a.B - b.B;
+            return Math.Sqrt((2 + red) * dr * dr + 4 * dg * dg + (3 - red) * db * db);
         }
     }
 }

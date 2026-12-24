@@ -12,7 +12,7 @@ namespace WindoX11Toys.XAntFarm
         public readonly int CellSize;
 
         readonly Options opt;
-        readonly Look look;
+        Look look;
         readonly int dot;                    // the size of a dot in pixels
         readonly Dictionary<int, AntArt> arts = new Dictionary<int, AntArt>();
         readonly Dictionary<int, Sprite> sprites = new Dictionary<int, Sprite>();
@@ -28,24 +28,36 @@ namespace WindoX11Toys.XAntFarm
             return new Size(Math.Max(40, (floor.Width + c - 1) / c), Math.Max(Farm.Headroom + 20, Math.Min(soil + Farm.Headroom, floor.Height / c)));
         }
 
-        static Rectangle AreaOf(Rectangle floor, Farm farm, int cell)
+        /// <summary>The part of the screen that the farm covers.</summary>
+        public static Rectangle AreaOf(Rectangle floor, Farm farm, int cell)
         {
             int h = Math.Min(farm.Height * cell, floor.Height);
             return new Rectangle(floor.X, floor.Bottom - h, floor.Width, h);
         }
 
-        public FarmView(Options opt, Rectangle floor, uint dpi, Farm farm, SurfaceMaker make)
+        public FarmView(Options opt, Rectangle floor, uint dpi, Farm farm, Color[] background, SurfaceMaker make)
             : base("xantfarm", floor, AreaOf(floor, farm, CellOf(opt, dpi)), dpi, make)
         {
             this.opt = opt;
             Farm = farm;
             CellSize = CellOf(opt, dpi);
             dot = CellSize / Look.Dots;
-            look = Look.Create(farm, opt, floor.X);
+            look = Look.Create(farm, opt, floor.X, background);
             Paint(Back.Area);
             farm.Changed = Rectangle.Empty;
             Front.CopyFrom(Back, Back.Area);
             Layer.Present(Back.Area);
+        }
+
+        /// <summary>Changes the colours if they do not go with a new desktop background.</summary>
+        public void Suit(Color[] background)
+        {
+            Look now = Look.Create(Farm, opt, Floor.X, background);
+            if (now.LooksLike(look)) return;
+            look = now;
+            arts.Clear();
+            sprites.Clear();
+            Farm.Changed = new Rectangle(0, 0, Farm.Width, Farm.Height);
         }
 
         /// <summary>Brings the layer up to date.</summary>
@@ -131,7 +143,7 @@ namespace WindoX11Toys.XAntFarm
                 for (int x = 0; x < s.Width; x++)
                 {
                     char c = art[x / dot, y / dot];
-                    if (c != '.') s.Pixels[y * s.Width + x] = Look.AntColor(opt, c);
+                    if (c != '.') s.Pixels[y * s.Width + x] = look.AntColor(c);
                 }
             return s;
         }
@@ -148,7 +160,7 @@ namespace WindoX11Toys.XAntFarm
                     int dx = x * Dots / size, dy = y * Dots / size, ax = dx - 2, ay = dy - 5;
                     char c = ax >= 0 && ay >= 0 && ax < art.Width && ay < art.Height ? art[ax, ay] : '.';
                     double rx = dx - 7.5, ry = dy - 7.5;
-                    if (c != '.') bmp.SetPixel(x, y, Color.FromArgb((int)Look.AntColor(opt, c)));
+                    if (c != '.') bmp.SetPixel(x, y, Color.FromArgb((int)Look.AntColor(opt, Look.UsualAnt(opt), c)));
                     else if (rx * rx + ry * ry < 64) bmp.SetPixel(x, y, sand);
                 }
             return bmp;

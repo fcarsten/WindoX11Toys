@@ -23,7 +23,7 @@ Double-click `bin\xantfarm.exe`, or start it with options:
 | `-soil n` | height of the soil in percent of the screen, 10 to 90 | 35 |
 | `-style name` | `modern` or `classic`, see [below](#two-styles) | `modern` |
 | `-dirt color` | colour of the soil, name or `#rrggbb` (quote the `#` form in PowerShell) | depends on the style |
-| `-air color` | colour of the tunnels | depends on the style |
+| `-air color` | colour of the tunnels | depends on the style, see-through in the classic one |
 | `-sand color` | colour of the sand | depends on the style |
 | `-ant color` | colour of the ants | depends on the style |
 | `-checkpoint file` | keep the farm in this file, and go on with it next time | |
@@ -43,8 +43,10 @@ in the [main README](../README.md).
 - **Modern** is in the manner of today's pixel art games. Grass and flowers grow on the surface
   until sand buries them. Below are dirt, pebbles and roots, and more and more rock further
   down, with a few things to find. Tunnels show the same ground as a dark wall at the back.
-- **Classic** has the look of the original: black soil with a green honeycomb, chequered yellow
-  sand, blue sky in the tunnels and plain black ants.
+- **Classic** is plain and blocky, in the spirit of the original: a line of grass on brown soil,
+  chequered yellow sand and black ants. The desktop background shows through the tunnels. If
+  the soil or the ants would be hard to see against it, they get another shade of brown, also
+  when the background changes. A colour that you have chosen yourself stays as it is.
 
 You can change between them at any time, and the farm stays as it is.
 
