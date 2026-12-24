@@ -117,6 +117,28 @@ After each step, check that all is fine and that snow and farm are still behind 
 - [ ] Choose Exit in all five: nothing is left on the desktop, and Task Manager shows none of them.
 - [ ] Look for `xsnow-error.txt`, `xantfarm-error.txt` and so on in `%TEMP%`. There should be none.
 
+## 7. The Store package
+
+Only for the package from `package-store.ps1`. It needs Developer Mode, which allows apps that are not
+from the Store: search for "developer settings" in Settings. Exit the other copies of the toys first.
+Copy the folder `dist\store` to the PC, or take it from the artifact `StorePackage` on GitHub, and leave it
+there during the test. In PowerShell, in that folder:
+
+```
+Add-AppxPackage -Register AppxManifest.xml
+```
+
+- [ ] All five toys are in the Start menu, with sharp icons, and run as in the first part.
+- [ ] Tick "Start when I sign in" in xsnow and xroach. Both are listed as on in Settings, Apps, Startup.
+      Sign out and in: xsnow starts right away, xroach about 5 minutes later.
+- [ ] Switch xsnow off in Settings, Apps, Startup. The item in its tray menu is no longer ticked. Tick it:
+      it says where to switch it on.
+- [ ] Change something in a tray menu, exit the toy and start it again: the change is still there.
+- [ ] `xsnow -snowflakes 500` in a new command prompt starts xsnow with more snow.
+- [ ] `Get-AppxPackage Carsten.RetroX11DesktopToys | Remove-AppxPackage` removes the toys, also from the Start menu.
+
+Switch Developer Mode off again afterwards.
+
 ## What to report
 
 If all went well, the Windows version, the number of screens and the parts you did are enough.

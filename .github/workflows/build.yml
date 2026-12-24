@@ -31,6 +31,16 @@ jobs:
             dist/*.zip
             dist/*.sha256
           if-no-files-found: error
+      - name: Pack for the Microsoft Store
+        shell: pwsh
+        run: ./package-store.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: StorePackage
+          path: |
+            dist/*.msix
+            dist/store
+          if-no-files-found: error
 
   release:
     if: github.ref_type == 'tag'

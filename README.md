@@ -122,6 +122,14 @@ GitHub builds the programs for every push, see
 
 GitHub then builds the programs from that tag, packs them with `package.ps1` and publishes them.
 
+### Microsoft Store
+
+`package-store.ps1` packs the programs for the Store, where they are called Retro X11 Desktop Toys. It
+needs the Windows SDK. GitHub runs it as well: the result is in `StorePackage` under the artifacts of
+each build. Upload the `.msix` file to Partner Center, with a higher version than last time. The Store
+signs it, so it cannot be installed directly before that. The texts for the Store page are in
+[store/listing.md](store/listing.md), and the privacy policy is [PRIVACY.md](PRIVACY.md).
+
 ## Source code
 
 | Folder | Contents |

@@ -19,8 +19,15 @@ None at the moment.
     have some reputation, so apply once people use it.
   - [Azure Artifact Signing](https://learn.microsoft.com/en-us/azure/artifact-signing/quickstart):
     from about $10 a month. Individuals only in the USA and Canada, organizations in more countries.
-  - Microsoft Store: free, and Microsoft signs the package. Settings and starting at sign-in are
-    ready for it, but the startup task (`StorePackage`) has never run in a real package. Try that on
-    a PC that is not essential, with Developer Mode on. Still to do: manifest with a startup task per
-    program, named like it (`xsnow`), icons, a packaging script, another place for `-log` files, a
-    privacy policy and the Store page. Policy 10.2.8 could rule out drawing behind the icons.
+  - Microsoft Store: free, and Microsoft signs the package. See below.
+
+## Microsoft Store
+
+The package builds, but has never been installed. Before submitting it:
+
+- On a PC that is not essential, work through "The Store package" in [TESTING.md](TESTING.md).
+- Make sure that the reserved name is exactly "Retro X11 Desktop Toys", as in
+  `store/AppxManifest.template.xml`.
+- Test and submit version 1.1.0, and publish the same version on GitHub.
+- Take the screenshots, see [store/listing.md](store/listing.md).
+- Policy 10.2.8 could rule out drawing behind the icons. If so, make `-infront` the default in the package.
