@@ -11,8 +11,8 @@ namespace WindoX11Toys.XAntFarm
         public double Cycles = 15;           // steps per second
         public double Size = 1.0;
         public int Soil = 35;                // percent of the screen height
-        public Color DirtColor = Color.FromArgb(0x6E, 0x4A, 0x2C), AirColor = Color.FromArgb(0xC4, 0xA2, 0x78);
-        public Color SandColor = Color.FromArgb(0xDC, 0xB4, 0x6E), AntColor = Color.FromArgb(0x3A, 0x14, 0x0C);
+        public bool Classic;                 // the look of the original
+        public Color DirtColor, AirColor, SandColor, AntColor;      // empty: as usual for the style
         public string Checkpoint;            // null: the farm is not kept
 
         public override double AutostartDelay { get { return 0; } }
@@ -36,10 +36,11 @@ namespace WindoX11Toys.XAntFarm
                     "-c n\t\tspeed in cycles per second (default 15, max 120)\n" +
                     "-size x\t\tscale of everything (default 1.0)\n" +
                     "-soil n\t\theight of the soil in percent of the screen (default 35)\n" +
-                    "-dirt color\t\tcolor of the soil, name or #rrggbb (default #6e4a2c)\n" +
-                    "-air color\t\tcolor of the tunnels (default #c4a278)\n" +
-                    "-sand color\tcolor of the dug-up sand (default #dcb46e)\n" +
-                    "-ant color\t\tcolor of the ants (default #3a140c)\n" +
+                    "-style name\tmodern (default) or classic, like the original\n" +
+                    "-dirt color\t\tcolor of the soil, name or #rrggbb\n" +
+                    "-air color\t\tcolor of the tunnels\n" +
+                    "-sand color\tcolor of the dug-up sand\n" +
+                    "-ant color\t\tcolor of the ants\n" +
                     "-checkpoint file\tkeep the farm in this file and go on with it next time\n";
             }
         }
@@ -52,6 +53,7 @@ namespace WindoX11Toys.XAntFarm
                 case "-c": Cycles = args.Number(1, 120, false); return true;
                 case "-size": Size = args.Number(0.5, 4, false); return true;
                 case "-soil": Soil = (int)args.Number(10, 90, true); return true;
+                case "-style": Classic = ParseStyle(args.Value()); return true;
                 case "-dirt": DirtColor = args.Color(); return true;
                 case "-air": AirColor = args.Color(); return true;
                 case "-sand": SandColor = args.Color(); return true;
@@ -59,6 +61,13 @@ namespace WindoX11Toys.XAntFarm
                 case "-checkpoint": case "-checkpointfile": ParseCheckpoint(args.Value()); return true;
             }
             return false;
+        }
+
+        static bool ParseStyle(string style)
+        {
+            style = style.ToLowerInvariant();
+            if (style != "modern" && style != "classic") throw new ArgumentException("-style: must be modern or classic, not '" + style + "'");
+            return style == "classic";
         }
 
         void ParseCheckpoint(string file)
@@ -79,6 +88,7 @@ namespace WindoX11Toys.XAntFarm
             if (Cycles != d.Cycles) s += " -c " + Cycles.ToString(c);
             if (Size != d.Size) s += " -size " + Size.ToString(c);
             if (Soil != d.Soil) s += " -soil " + Soil.ToString(c);
+            if (Classic) s += " -style classic";
             if (DirtColor != d.DirtColor) s += " -dirt " + Hex(DirtColor);
             if (AirColor != d.AirColor) s += " -air " + Hex(AirColor);
             if (SandColor != d.SandColor) s += " -sand " + Hex(SandColor);

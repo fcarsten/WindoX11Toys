@@ -21,21 +21,32 @@ Double-click `bin\xantfarm.exe`, or start it with options:
 | `-c n` | speed in cycles (steps of an ant) per second, 1 to 120 | 15 |
 | `-size x` | scale of everything | 1.0 |
 | `-soil n` | height of the soil in percent of the screen, 10 to 90 | 35 |
-| `-dirt color` | colour of the soil, name or `#rrggbb` (quote the `#` form in PowerShell) | `#6e4a2c` |
-| `-air color` | colour of the tunnels | `#c4a278` |
-| `-sand color` | colour of the sand | `#dcb46e` |
-| `-ant color` | colour of the ants | `#3a140c` |
+| `-style name` | `modern` or `classic`, see [below](#two-styles) | `modern` |
+| `-dirt color` | colour of the soil, name or `#rrggbb` (quote the `#` form in PowerShell) | depends on the style |
+| `-air color` | colour of the tunnels | depends on the style |
+| `-sand color` | colour of the sand | depends on the style |
+| `-ant color` | colour of the ants | depends on the style |
 | `-checkpoint file` | keep the farm in this file, and go on with it next time | |
 | `-infront` | draw in front of the desktop icons, not [behind them](../README.md#behind-the-desktop-icons) | |
 | `-delay min` | minutes to wait before the ants arrive | 0 |
 | `-log file` | log once a second which windows it sees | off |
 | `-exit` | stop the running xantfarm | |
 
-The tray menu can pause the farm, change the number of ants, their speed and the depth of the
-soil, and start a new farm.
+The tray menu can pause the farm, change the number of ants, their speed, the depth of the soil
+and the style, and start a new farm.
 
 Starting at sign-in, stopping and building work the same for all the toys and are described
 in the [main README](../README.md).
+
+## Two styles
+
+- **Modern** is in the manner of today's pixel art games. Grass and flowers grow on the surface
+  until sand buries them. Below are dirt, pebbles and roots, and more and more rock further
+  down, with a few things to find. Tunnels show the same ground as a dark wall at the back.
+- **Classic** has the look of the original: black soil with a green honeycomb, chequered yellow
+  sand, blue sky in the tunnels and plain black ants.
+
+You can change between them at any time, and the farm stays as it is.
 
 ## Keeping the farm
 

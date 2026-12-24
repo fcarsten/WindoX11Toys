@@ -1,25 +1,25 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 
 namespace WindoX11Toys.XAntFarm
 {
     /// <summary>Draws a farm and its ants on the lower part of a screen.</summary>
     internal sealed class FarmView : ScreenLayer
     {
-        const int Angles = 32, Paces = 4;
-
         public readonly Farm Farm;
         public readonly List<Ant> Ants = new List<Ant>();
         public readonly int CellSize;
 
         readonly Options opt;
+        readonly Look look;
+        readonly int dot;                    // the size of a dot in pixels
+        readonly Dictionary<int, AntArt> arts = new Dictionary<int, AntArt>();
         readonly Dictionary<int, Sprite> sprites = new Dictionary<int, Sprite>();
         readonly List<Rectangle> drawn = new List<Rectangle>();
 
-        /// <summary>The size of a cell in pixels.</summary>
-        public static int CellOf(Options opt, uint dpi) { return Math.Max(2, (int)Math.Round(4 * opt.Size * dpi / 96)); }
+        /// <summary>The size of a cell in pixels, so that its dots all come out the same size.</summary>
+        public static int CellOf(Options opt, uint dpi) { return Look.Dots * Math.Max(1, (int)Math.Round(4 * opt.Size * dpi / 96 / Look.Dots)); }
 
         public static Size GridOf(Options opt, Rectangle floor, uint dpi)
         {
@@ -40,6 +40,8 @@ namespace WindoX11Toys.XAntFarm
             this.opt = opt;
             Farm = farm;
             CellSize = CellOf(opt, dpi);
+            dot = CellSize / Look.Dots;
+            look = Look.Create(farm, opt, floor.X);
             Paint(Back.Area);
             farm.Changed = Rectangle.Empty;
             Front.CopyFrom(Back, Back.Area);
@@ -54,8 +56,8 @@ namespace WindoX11Toys.XAntFarm
             {
                 Rectangle r = Farm.Changed;
                 Farm.Changed = Rectangle.Empty;
-                // A cell also shapes the edges of the ones around it.
-                r = new Rectangle((r.X - 1) * CellSize, (r.Y - 1) * CellSize, (r.Width + 2) * CellSize, (r.Height + 2) * CellSize);
+                r.Inflate(Look.Reach, Look.Reach);
+                r = new Rectangle(r.X * CellSize, r.Y * CellSize, r.Width * CellSize, r.Height * CellSize);
                 r.Intersect(Back.Area);
                 Paint(r);
                 Front.CopyFrom(Back, r);
@@ -65,9 +67,10 @@ namespace WindoX11Toys.XAntFarm
             drawn.Clear();
             foreach (Ant a in Ants)
             {
-                Sprite s = Pose(a, passed);
-                var r = new Rectangle((int)Math.Round((a.X + 0.5) * CellSize) - s.Width / 2,
-                    (int)Math.Round((a.Y + 0.5) * CellSize) - s.Height / 2, s.Width, s.Height);
+                AntArt art;
+                Sprite s = Pose(a, passed, out art);
+                var r = new Rectangle(((int)Math.Round((a.X + 0.5) * Look.Dots) - art.PivotX) * dot,
+                    ((int)Math.Round((a.Y + 0.5) * Look.Dots) - art.PivotY) * dot, s.Width, s.Height);
                 Front.Draw(s, r.X, r.Y, Front.Area);
                 drawn.Add(r);
                 dirty = Join(dirty, r);
@@ -79,7 +82,7 @@ namespace WindoX11Toys.XAntFarm
 
         // ---- Ants -------------------------------------------------------------------------
 
-        Sprite Pose(Ant a, double passed)
+        Sprite Pose(Ant a, double passed, out AntArt art)
         {
             if (a.Moving) a.Walked += passed * opt.Cycles * (a.Panicking ? 1.6 : 0.8);
             else if (a.Biting) a.Walked += passed * 5;
@@ -107,155 +110,62 @@ namespace WindoX11Toys.XAntFarm
             double feet = gy * Math.Cos(a.Angle) - gx * Math.Sin(a.Angle);
             if (Math.Abs(feet) > 0.4) a.Flipped = feet < 0;
 
-            int angle = (int)Math.Round(a.Angle / (2 * Math.PI) * Angles) % Angles;
-            if (angle < 0) angle += Angles;
-            int pace = (int)a.Walked % Paces;
-            int key = ((angle * Paces + pace) * 2 + (a.Flipped ? 1 : 0)) * 2 + (a.Load > 0 ? 1 : 0);
-            Sprite s;
-            if (!sprites.TryGetValue(key, out s))
+            // Turns the picture only when it is well past the middle between two directions.
+            const double Step = 2 * Math.PI / AntArt.Directions;
+            if (Math.Abs(Math.IEEERemainder(a.Angle - a.Facing * Step, 2 * Math.PI)) > Step * 0.6)
+                a.Facing = ((int)Math.Round(a.Angle / Step) % AntArt.Directions + AntArt.Directions) % AntArt.Directions;
+            int pace = (int)a.Walked % AntArt.Paces;
+            int key = ((a.Facing * AntArt.Paces + pace) * 2 + (a.Flipped ? 1 : 0)) * 2 + (a.Load > 0 ? 1 : 0);
+            if (!arts.TryGetValue(key, out art))
             {
-                int box = (int)Math.Ceiling(CellSize * 6.0);
-                bool flipped = a.Flipped, load = a.Load > 0;
-                sprites[key] = s = new Sprite(box, box, g =>
-                {
-                    g.TranslateTransform(box / 2f, box / 2f);
-                    g.RotateTransform(angle * 360f / Angles);
-                    g.ScaleTransform(CellSize, flipped ? -CellSize : CellSize);
-                    DrawAnt(g, opt.AntColor, load ? opt.SandColor : Color.Empty, pace * Math.PI * 2 / Paces);
-                });
+                arts[key] = art = AntArt.Make(a.Facing, pace, a.Flipped, a.Load > 0);
+                sprites[key] = ToSprite(art);
             }
-            return s;
+            return sprites[key];
         }
 
-        // Faces right, with the feet half a unit below the origin.
-        static void DrawAnt(Graphics g, Color color, Color load, double phase)
+        Sprite ToSprite(AntArt art)
         {
-            using (var body = new SolidBrush(color))
-            using (var leg = new Pen(color, 0.22f) { LineJoin = LineJoin.Round })
-            using (var shine = new SolidBrush(Color.FromArgb(70, 255, 230, 210)))
-            {
-                for (int i = 0; i < 6; i++)
+            var s = new Sprite(art.Width * dot, art.Height * dot, g => { });
+            for (int y = 0; y < s.Height; y++)
+                for (int x = 0; x < s.Width; x++)
                 {
-                    float swing = (float)Math.Sin(phase + (i % 2) * Math.PI) * 0.35f;
-                    float hip = -0.25f + (i / 2) * 0.35f, spread = (i / 2 - 1) * 0.75f;
-                    g.DrawLines(leg, new[] { new PointF(hip, -0.25f), new PointF(hip + spread * 0.7f + swing * 0.4f, -0.45f),
-                        new PointF(hip + spread + swing, 0.6f) });
+                    char c = art[x / dot, y / dot];
+                    if (c != '.') s.Pixels[y * s.Width + x] = Look.AntColor(opt, c);
                 }
-                g.DrawLines(leg, new[] { new PointF(1.3f, -0.75f), new PointF(1.75f, -1.25f), new PointF(2.2f, -0.95f) });
-                g.FillEllipse(body, -2.0f, -0.95f, 1.6f, 1.05f);
-                g.FillEllipse(body, -0.6f, -0.65f, 1.3f, 0.6f);
-                g.FillEllipse(body, 0.6f, -0.9f, 0.95f, 0.8f);
-                g.FillEllipse(shine, -1.7f, -0.85f, 0.8f, 0.35f);
-                if (!load.IsEmpty)
-                    using (var grain = new SolidBrush(load))
-                    using (var rim = new Pen(Color.FromArgb(120, color), 0.12f))
-                    {
-                        g.FillEllipse(grain, 1.4f, -0.75f, 0.95f, 0.95f);
-                        g.DrawEllipse(rim, 1.4f, -0.75f, 0.95f, 0.95f);
-                    }
-            }
+            return s;
         }
 
         public static Bitmap Icon(int size, Options opt)
         {
+            const int Dots = 16;
             var bmp = new Bitmap(size, size, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
-            using (Graphics g = Graphics.FromImage(bmp))
-            using (var disc = new SolidBrush(opt.SandColor))
-            {
-                g.SmoothingMode = SmoothingMode.AntiAlias;
-                g.FillEllipse(disc, 0, 0, size - 1, size - 1);
-                g.TranslateTransform(size * 0.48f, size * 0.58f);
-                g.ScaleTransform(size / 5f, size / 5f);
-                DrawAnt(g, opt.AntColor, Color.Empty, 1);
-            }
+            AntArt art = AntArt.Make(0, 0, false, false);
+            Color sand = Look.SandColor(opt);
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    int dx = x * Dots / size, dy = y * Dots / size, ax = dx - 2, ay = dy - 5;
+                    char c = ax >= 0 && ay >= 0 && ax < art.Width && ay < art.Height ? art[ax, ay] : '.';
+                    double rx = dx - 7.5, ry = dy - 7.5;
+                    if (c != '.') bmp.SetPixel(x, y, Color.FromArgb((int)Look.AntColor(opt, c)));
+                    else if (rx * rx + ry * ry < 64) bmp.SetPixel(x, y, sand);
+                }
             return bmp;
         }
 
         // ---- Ground -----------------------------------------------------------------------
 
-        // The cells blend into each other, which rounds off the tunnels.
         void Paint(Rectangle r)
         {
-            float c = CellSize;
-            for (int py = r.Top; py < r.Bottom; py++)
-            {
-                float fy = (py + 0.5f) / c - 0.5f;
-                int y = (int)Math.Floor(fy);
-                fy -= y;
-                for (int px = r.Left; px < r.Right; px++)
+            for (int y = r.Top / dot; y * dot < r.Bottom; y++)
+                for (int x = r.Left / dot; x * dot < r.Right; x++)
                 {
-                    float fx = (px + 0.5f) / c - 0.5f;
-                    int x = (int)Math.Floor(fx);
-                    fx -= x;
-                    float dirt = 0, sand = 0, tunnel = 0;
-                    for (int i = 0; i < 4; i++)
-                    {
-                        float w = ((i & 1) == 0 ? 1 - fx : fx) * ((i & 2) == 0 ? 1 - fy : fy);
-                        Cell cell = Farm[Math.Max(0, Math.Min(Farm.Width - 1, x + (i & 1))), Math.Max(0, Math.Min(Farm.Height - 1, y + (i >> 1)))];
-                        if (cell == Cell.Dirt) dirt += w; else if (cell == Cell.Sand) sand += w; else if (cell == Cell.Tunnel) tunnel += w;
-                    }
-                    Back.Put(px, py, dirt + sand + tunnel == 0 ? 0 : Shade(px, py, dirt, sand, tunnel));
+                    uint color = look.Dot(x, y);
+                    int right = Math.Min(r.Right, (x + 1) * dot), bottom = Math.Min(r.Bottom, (y + 1) * dot);
+                    for (int py = y * dot; py < bottom; py++)
+                        for (int px = x * dot; px < right; px++) Back.Put(px, py, color);
                 }
-            }
-        }
-
-        uint Shade(int px, int py, float dirt, float sand, float tunnel)
-        {
-            float solid = dirt + sand, open = 1 - solid, sky = open - tunnel;
-            float cover = Sharp(solid);
-            float back = open <= 0 ? 1 : Sharp(tunnel / open);
-            float alpha = cover + (1 - cover) * back;
-            if (alpha <= 0) return 0;
-
-            float grain = Hash(px, py) - 0.5f, unit = CellSize;
-            float blot = Smooth(px / (unit * 9), py / (unit * 5)) - 0.5f, lump = Smooth(px / (unit * 1.6f) + 50, py / (unit * 1.3f)) - 0.5f;
-            float r = 0, g = 0, b = 0;
-            if (cover > 0)
-            {
-                float s = solid <= 0 ? 0 : Sharp(sand / solid);
-                float deep = Math.Max(0, (float)py / Back.Height - 0.3f);
-                float light = 1 + grain * 0.14f + blot * 0.22f + lump * 0.16f - deep * 0.3f;
-                float pebble = Smooth(px / (unit * 1.1f) + 900, py / (unit * 0.9f) + 300);
-                if (pebble > 0.86f) light += 0.1f;
-                float sandLight = 1 + grain * 0.32f + lump * 0.12f;
-                Add(ref r, ref g, ref b, opt.DirtColor, cover * (1 - s), light);
-                Add(ref r, ref g, ref b, opt.SandColor, cover * s, sandLight);
-            }
-            // A soft shadow along the walls gives the tunnels some depth.
-            if (cover < 1) Add(ref r, ref g, ref b, opt.AirColor, (1 - cover) * back, 1 + grain * 0.05f + blot * 0.1f - solid * 0.5f);
-            uint a = (uint)(alpha * 255 + 0.5f);
-            return a << 24 | Channel(r, a) << 16 | Channel(g, a) << 8 | Channel(b, a);
-        }
-
-        static void Add(ref float r, ref float g, ref float b, Color c, float weight, float light)
-        {
-            r += Math.Min(255, c.R * light) * weight;
-            g += Math.Min(255, c.G * light) * weight;
-            b += Math.Min(255, c.B * light) * weight;
-        }
-
-        static uint Channel(float v, uint alpha) { return (uint)Math.Max(0, Math.Min(alpha, v + 0.5f)); }
-
-        float Sharp(float share) { return Math.Max(0, Math.Min(1, (share - 0.5f) * CellSize * 0.9f + 0.5f)); }
-
-        static float Hash(int x, int y)
-        {
-            unchecked
-            {
-                uint h = (uint)x * 374761393u + (uint)y * 668265263u;
-                h = (h ^ (h >> 13)) * 1274126177u;
-                return ((h ^ (h >> 16)) & 0xFFFF) / 65535f;
-            }
-        }
-
-        static float Smooth(float x, float y)
-        {
-            int ix = (int)x, iy = (int)y;
-            float fx = x - ix, fy = y - iy;
-            fx = fx * fx * (3 - 2 * fx);
-            fy = fy * fy * (3 - 2 * fy);
-            float a = Hash(ix, iy), b = Hash(ix + 1, iy), c = Hash(ix, iy + 1), d = Hash(ix + 1, iy + 1);
-            return (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy;
         }
     }
 }

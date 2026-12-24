@@ -153,10 +153,11 @@ namespace WindoX11Toys.XAntFarm
             }
         }
 
-        /// <summary>Takes a loose grain off the surface, away from the entrances.</summary>
+        /// <summary>Takes a loose grain off the surface, away from the entrances. Never leaves a spike standing.</summary>
         public bool TakeSand(int x)
         {
             if (top[x] >= Height || this[x, top[x]] != Cell.Sand || Entrances.Any(e => Math.Abs(e - x) < 6)) return false;
+            if ((x > 0 && top[x - 1] < top[x]) || (x < Width - 1 && top[x + 1] < top[x])) return false;
             Set(x, top[x]++, Cell.Sky);
             return true;
         }

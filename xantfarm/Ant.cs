@@ -31,6 +31,7 @@ namespace WindoX11Toys.XAntFarm
         // For drawing, kept by the view.
         public double Angle, Walked;
         public bool Flipped;
+        public int Facing;
 
         public Ant(Farm farm, Random rnd)
         {

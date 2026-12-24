@@ -8,7 +8,6 @@ behind the desktop icons was tried on just one real PC, with one screen.
 
 ## Ideas
 
-- Improve graphics for xantfarm. While it looks very 90s it hasn't aged well. Consider going more backward with more 80s style pixel art or going more modern.
 - Improved graphics for the roaches in Xroach. Still stylized but higher quality and better animation.
 
 ## Signing

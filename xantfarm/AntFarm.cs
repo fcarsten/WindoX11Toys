@@ -185,6 +185,7 @@ namespace WindoX11Toys.XAntFarm
                 Choice(n + " per screen", () => opt.Ants == n, () => opt.Ants = n)).ToArray());
             menu.Submenu("&Speed", Speed("&Slow", 8), Speed("&Normal", 15), Speed("&Fast", 30), Speed("&Very fast", 60));
             menu.Submenu("S&oil", Soil("&Shallow", 20), Soil("&Medium", 35), Soil("&Deep", 60));
+            menu.Submenu("S&tyle", Style("&Modern", false), Style("&Classic", true));
             menu.Toggle("&Keep the farm for next time", () => opt.Checkpoint != null, Keep);
             menu.Command("Start a &new farm...", StartAgain);
             AddBehindIcons(menu);
@@ -200,6 +201,11 @@ namespace WindoX11Toys.XAntFarm
         Tuple<string, Func<bool>, Action> Soil(string text, int percent)
         {
             return Choice(text, () => opt.Soil == percent, () => { opt.Soil = percent; RebuildScreens(); });
+        }
+
+        Tuple<string, Func<bool>, Action> Style(string text, bool classic)
+        {
+            return Choice(text, () => opt.Classic == classic, () => { opt.Classic = classic; RebuildScreens(); });
         }
 
         void Keep(bool on)
