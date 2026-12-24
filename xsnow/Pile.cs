@@ -6,10 +6,11 @@ using System.Drawing;
 
 namespace WindoX11Toys.XSnow
 {
-    /// <summary>Snow lying on the top edge of a window, or on the ground. One height per pixel column.</summary>
+    /// <summary>Snow lying on the top edge of a window, on a desktop icon or on the ground. One height per pixel column.</summary>
     internal sealed class Pile
     {
-        public readonly IntPtr Window;      // zero for the ground
+        public IntPtr Window;               // zero for the ground, and just a number for an icon
+        public readonly bool IsIcon;
         public int Left, Top;
         public float[] Height;
         float[] limit;
@@ -19,11 +20,17 @@ namespace WindoX11Toys.XSnow
         int dirtyFrom = int.MaxValue, dirtyTo = -1;
         float drawnMax;
 
-        public Pile(IntPtr window, int left, int top, int width, double depth, double scale, int seed)
+        // How it moves with its window: where it was at the last step, how fast the window goes,
+        // smoothed a little, and the speed of the snow, which takes a moment to follow.
+        public int FromLeft, FromTop;
+        public double PushX, PushY, Vx, Vy;
+
+        public Pile(IntPtr window, int left, int top, int width, double depth, double scale, int seed, bool isIcon = false)
         {
             Window = window;
-            Left = left;
-            Top = top;
+            IsIcon = isIcon;
+            Left = FromLeft = left;
+            Top = FromTop = top;
             this.depth = depth;
             this.scale = scale;
             this.seed = seed;
@@ -32,6 +39,7 @@ namespace WindoX11Toys.XSnow
         }
 
         public bool IsGround { get { return Window == IntPtr.Zero; } }
+        public bool IsWindow { get { return !IsGround && !IsIcon; } }
         public int Width { get { return Height.Length; } }
 
         // The greatest depth varies gently, and tapers off at the ends of a window.
@@ -51,10 +59,11 @@ namespace WindoX11Toys.XSnow
 
         public float SurfaceAt(int x) { return Top - Height[x - Left]; }
 
-        /// <summary>Adds the snow of one flake around a column.</summary>
-        public void Deposit(int x, double volume)
+        /// <summary>Adds snow around a column.</summary>
+        /// <param name="reach">How far it spreads to each side, if that is more than for a flake.</param>
+        public void Deposit(int x, double volume, double reach)
         {
-            int c = x - Left, r = Math.Max(2, (int)(10 * scale));
+            int c = x - Left, r = Math.Max(2, (int)Math.Max(reach, 10 * scale));
             double unit = volume / (r * r);
             for (int i = Math.Max(0, c - r + 1); i < Math.Min(Width, c + r); i++)
                 Height[i] = Math.Min(limit[i], Height[i] + (float)(unit * (r - Math.Abs(i - c))));
@@ -67,7 +76,7 @@ namespace WindoX11Toys.XSnow
         /// <summary>Lets snow slide down where it is too steep.</summary>
         public void Settle()
         {
-            const float steepest = 0.3f;
+            float steepest = IsIcon ? 0.8f : 0.3f;       // a small cap may be rounder
             for (int pass = 0; pass < 2; pass++)
                 for (int n = 1; n < Width; n++)
                 {
@@ -83,17 +92,17 @@ namespace WindoX11Toys.XSnow
                 }
         }
 
-        /// <summary>Takes away a share of the snow and returns its volume.</summary>
-        public double Shed(double share)
+        /// <summary>Takes away a share of the snow on some columns and returns how high it was.</summary>
+        public float[] Take(int from, int to, double share)
         {
-            double lost = 0;
-            for (int i = 0; i < Width; i++)
+            var taken = new float[to - from];
+            for (int i = from; i < to; i++)
             {
-                lost += Height[i] * share;
-                Height[i] *= (float)(1 - share);
+                taken[i - from] = (float)(Height[i] * share);
+                Height[i] -= taken[i - from];
             }
-            MarkDirty(0, Width - 1);
-            return lost;
+            MarkDirty(from, to - 1);
+            return taken;
         }
 
         /// <summary>Blows a little snow off one column. False if there is none.</summary>
@@ -159,8 +168,14 @@ namespace WindoX11Toys.XSnow
             {
                 float h = Height[x - Left];
                 if (h < 0.05f) continue;
-                int first = Top - (int)Math.Ceiling(h);
-                for (int y = Math.Max(first, clip.Top); y < clip.Bottom; y++)
+                int first = Top - (int)Math.Ceiling(h), end = clip.Bottom;
+                if (IsIcon)
+                {
+                    // Round below as well, like a cushion, as not every picture is as wide as the snow.
+                    double u = Math.Abs(2 * (x - Left + 0.5) / Width - 1);
+                    end = Math.Min(end, Top - (int)(u * u * u * depth * 0.4));
+                }
+                for (int y = Math.Max(first, clip.Top); y < end; y++)
                 {
                     // Bluish towards the bottom, soft at the surface.
                     double shade = Math.Min(1, (y - first) / (18 * scale));

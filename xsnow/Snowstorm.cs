@@ -11,11 +11,43 @@ namespace WindoX11Toys.XSnow
     internal sealed class ScreenSnow : ScreenLayer
     {
         public readonly Scene Scene;
+        readonly Foreground foreground;
+        readonly Rectangle screen;
+        readonly Options opt;
+        Bitmap bitmap;
+        bool busy;
+        double checkIn;
+        /// <summary>Seconds since the last step of the scene.</summary>
+        public double Due;
 
         public ScreenSnow(Rectangle floor, uint dpi, Options opt, Random rnd, SurfaceMaker make) : base("xsnow", floor, floor, dpi, make)
         {
-            Scene = new Scene(opt, Front, Back, opt.Size * dpi / 96, rnd);
+            Scene = new Scene(opt, Front, Back, opt.Size * dpi / 96, rnd, () =>
+            {
+                bitmap = new Bitmap(floor.Width, floor.Height, floor.Width * 4, System.Drawing.Imaging.PixelFormat.Format32bppPArgb, Layer.Pixels);
+                return Graphics.FromImage(bitmap);
+            });
+            this.opt = opt;
+            foreground = new Foreground(floor);
+            screen = System.Windows.Forms.Screen.FromRectangle(floor).Bounds;
             Layer.Present(floor);
+        }
+
+        /// <summary>Shows the snow that comes off windows, if it is to fall in front of them.</summary>
+        public void RenderFalling(double seconds)
+        {
+            if (!Scene.Falling.Active) { checkIn = 0; foreground.Rest(seconds); return; }
+            // Not in front of a game, a video or a presentation.
+            if ((checkIn -= seconds) <= 0) { busy = FullScreen.BusyScreens().Contains(screen); checkIn = 0.5; }
+            Scene.FallsInFront = opt.FallInFront && !busy;
+            if (Scene.FallsInFront) foreground.Render(Scene.Falling); else foreground.Rest(seconds);
+        }
+
+        public override void Dispose()
+        {
+            foreground.Dispose();
+            if (bitmap != null) bitmap.Dispose();
+            base.Dispose();
         }
     }
 
@@ -25,6 +57,9 @@ namespace WindoX11Toys.XSnow
         readonly Options opt;
         readonly Random rnd = new Random();
         double santaIn;
+        readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+        readonly DesktopIcons icons = new DesktopIcons();
+        List<DesktopIcon> knownIcons;
 
         public Snowstorm(Options opt) : base(opt, 30)
         {
@@ -34,6 +69,7 @@ namespace WindoX11Toys.XSnow
 
         protected override ScreenSnow CreateScreen(int index, Rectangle floor, uint dpi, SurfaceMaker make)
         {
+            knownIcons = null;       // it has yet to be told
             return new ScreenSnow(floor, dpi, opt, rnd, make);
         }
 
@@ -43,13 +79,34 @@ namespace WindoX11Toys.XSnow
             bool visible = false;
             foreach (ScreenSnow s in Screens)
             {
+                s.Scene.WindowsAside = Desk.Watch.Previewing;
+                if (Still || (s.Covered && !s.Scene.Falling.Active)) s.Scene.Calm();
+                else s.Scene.StepFalling(dt);
+                s.RenderFalling(passed);
                 if (s.Covered) continue;
                 visible = true;
-                if (!Still) s.Scene.Step(dt);
+                s.Due += dt;
+                if (s.Due < 0.025 && Hurries) continue;      // the ordinary snow keeps its pace
+                if (!Still) s.Scene.Step(Math.Min(s.Due, 0.1));
+                s.Due = 0;
                 s.Layer.Present(s.Scene.Render());
             }
             if (visible && !Still) ScheduleSanta(dt);
+            if (visible && opt.KeepSnow && opt.SnowOnIcons) icons.Refresh(clock.Elapsed.TotalMilliseconds);
+            if (knownIcons != icons.Found) TellIcons();
         }
+
+        void TellIcons()
+        {
+            knownIcons = icons.Found;
+            foreach (ScreenSnow s in Screens)
+            {
+                Point at = s.Layer.Area.Location;
+                s.Scene.SetIcons(knownIcons.Select(i => { i.Picture.Offset(-at.X, -at.Y); return i; }));
+            }
+        }
+
+        protected override bool Hurries { get { return Screens.Any(s => s.Scene.Falling.Active); } }
 
         void ScheduleSanta(double dt)
         {
@@ -89,9 +146,9 @@ namespace WindoX11Toys.XSnow
         {
             get
             {
-                return string.Join(" ", Screens.Select(s => string.Format(
-                    "[{0} covered={1} flakes={2} piles={3} wind={4:0} santa={5}]", s.Layer.Area.Location, s.Covered,
-                    s.Scene.FlakeCount, s.Scene.PileCount, s.Scene.Wind, s.Scene.SantaFlying)));
+                return (Desk.Watch.Previewing ? "preview " : "") + string.Join(" ", Screens.Select(s => string.Format(
+                    "[{0} covered={1} flakes={2} piles={3} wind={4:0} santa={5} falling={6}]", s.Layer.Area.Location, s.Covered,
+                    s.Scene.FlakeCount, s.Scene.PileCount, s.Scene.Wind, s.Scene.SantaFlying, s.Scene.Falling.Count)));
             }
         }
 
@@ -110,6 +167,8 @@ namespace WindoX11Toys.XSnow
         {
             menu.Toggle("&Pause", () => Paused, on => Paused = on);
             menu.Submenu("&Snowfall", Amount("&Light", 50), Amount("&Normal", 150), Amount("&Heavy", 400), Amount("&Blizzard", 1000));
+            menu.Toggle("Snow on desktop &icons", () => opt.SnowOnIcons, on => { opt.SnowOnIcons = on; TellIcons(); });
+            menu.Toggle("Snow falls in &front of windows", () => opt.FallInFront, on => opt.FallInFront = on);
             menu.Toggle("&Wind", () => opt.Wind, on => opt.Wind = on);
             menu.Toggle("&Trees", () => opt.ShowTrees, on => { opt.ShowTrees = on; EachScene(s => s.PlantTrees()); });
             menu.Toggle("S&anta", () => opt.Santa, on =>
@@ -118,7 +177,7 @@ namespace WindoX11Toys.XSnow
                 santaIn = 1;
                 if (!on) EachScene(s => s.DismissSanta());
             });
-            menu.Command("&Clear the snow", () => EachScene(s => { s.ClearSnow(); s.PlantTrees(); }));
+            menu.Command("&Clear the snow", () => { EachScene(s => { s.ClearSnow(); s.PlantTrees(); }); TellIcons(); });
             AddBehindIcons(menu);
         }
 

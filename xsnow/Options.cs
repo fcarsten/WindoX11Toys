@@ -13,6 +13,8 @@ namespace WindoX11Toys.XSnow
         public double SpeedFactor = 100;     // percent
         public double Size = 1.0;
         public bool Wind = true, KeepSnow = true, Santa = true, Rudolph = true, ShowTrees = true;
+        public bool SnowOnIcons = true;
+        public bool FallInFront = true;      // snow that comes off a window
         public double WindTimer = 30;        // seconds
         public int WindowDepth = 30, ScreenDepth = 50;
         public int Trees = 6;                // per screen
@@ -33,6 +35,8 @@ namespace WindoX11Toys.XSnow
                     "-windtimer n\tseconds between gusts, roughly (default 30)\n" +
                     "-wsnowdepth n\tdepth of the snow on windows (default 30, 0 for none)\n" +
                     "-ssnowdepth n\tdepth of the snow on the ground (default 50, 0 for none)\n" +
+                    "-noiconsnow\tno snow on the desktop icons\n" +
+                    "-fallbehind\tsnow that comes off a window falls behind it\n" +
                     "-nokeepsnow\tsnow does not settle anywhere\n" +
                     "-trees n\t\ttrees per screen (default 6)\n" +
                     "-notrees\t\tno trees\n" +
@@ -53,6 +57,8 @@ namespace WindoX11Toys.XSnow
                 case "-windtimer": WindTimer = args.Number(1, 3600, false); return true;
                 case "-wsnowdepth": WindowDepth = (int)args.Number(0, 200, true); return true;
                 case "-ssnowdepth": ScreenDepth = (int)args.Number(0, 200, true); return true;
+                case "-noiconsnow": SnowOnIcons = false; return true;
+                case "-fallbehind": FallInFront = false; return true;
                 case "-nokeepsnow": KeepSnow = false; return true;
                 case "-trees": Trees = (int)args.Number(0, 50, true); return true;
                 case "-notrees": ShowTrees = false; return true;
@@ -75,6 +81,8 @@ namespace WindoX11Toys.XSnow
             if (WindTimer != d.WindTimer) s += " -windtimer " + WindTimer.ToString(c);
             if (WindowDepth != d.WindowDepth) s += " -wsnowdepth " + WindowDepth.ToString(c);
             if (ScreenDepth != d.ScreenDepth) s += " -ssnowdepth " + ScreenDepth.ToString(c);
+            if (!SnowOnIcons) s += " -noiconsnow";
+            if (!FallInFront) s += " -fallbehind";
             if (!KeepSnow) s += " -nokeepsnow";
             if (Trees != d.Trees) s += " -trees " + Trees.ToString(c);
             if (!ShowTrees) s += " -notrees";

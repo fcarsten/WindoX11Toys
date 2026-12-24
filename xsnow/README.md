@@ -1,8 +1,8 @@
 # xsnow
 
 A reimplementation of the X11 classic *xsnow* by Rick Jansen. Snow falls on your desktop and
-settles on the ground, on trees and on top of your windows. Move a window and some of its
-snow falls off; close or minimize it and all of it drops. Now and then the wind picks up, or
+settles on the ground, on trees, on your desktop icons and on top of your windows. Jerk a window and some of its
+snow breaks off and tumbles down in front of it; close or minimize it and all of it drops. Now and then the wind picks up, or
 Santa flies past.
 
 ## Run
@@ -21,6 +21,8 @@ Double-click `bin\xsnow.exe`, or start it with options:
 | `-windtimer n` | seconds between gusts, roughly | 30 |
 | `-wsnowdepth n` | greatest depth of the snow on windows, 0 for none | 30 |
 | `-ssnowdepth n` | greatest depth of the snow on the ground, 0 for none | 50 |
+| `-noiconsnow` | no snow on the desktop icons | |
+| `-fallbehind` | snow that comes off a window falls behind the windows, not in front | |
 | `-nokeepsnow` | snow does not settle anywhere | |
 | `-trees n` | trees per screen | 6 |
 | `-notrees` | no trees | |
@@ -31,11 +33,35 @@ Double-click `bin\xsnow.exe`, or start it with options:
 | `-log file` | log once a second which windows it sees | off |
 | `-exit` | stop the running xsnow | |
 
-The tray menu can pause the snow, change how heavily it falls, switch wind, trees and Santa
-on or off, and clear the snow that has settled.
+The tray menu can pause the snow, change how heavily it falls, switch wind, trees, Santa and the
+snow on icons on or off, and clear the snow that has settled.
 
 Starting at sign-in, stopping and building work the same for all the toys and are described
 in the [main README](../README.md).
+
+## Snow on windows
+
+The snow is slow to follow its window. Move the window gently and nearly all of it stays on, but
+a sudden start leaves some of it behind, a sudden stop throws it forward, and pulling the
+window down leaves it in the air. It comes off in clumps, which crumble on the way down, burst
+where they land, and add to the snow on lower windows and on the ground.
+
+Clumps fall in front of the windows. For that, xsnow puts a transparent layer above everything
+while they fall. Clicks go through it. It stays away from a screen that a game, a video or a
+presentation has to itself. To have no snow in front of your windows, untick "Snow falls in front
+of windows" in the tray menu.
+
+When you point at a preview in the taskbar, Windows hides all other windows for a moment. Their
+snow then hides too, and so does that of the previewed window. xsnow recognizes this by a signal
+that Microsoft does not document. If a Windows version does not send it, the snow just stays visible.
+
+## Snow on desktop icons
+
+Each icon gets a small cap of snow. When you move the icon, half of the snow stays on and the rest
+drops. When you delete it, or move it to another screen, all of it drops. xsnow asks Explorer every
+two seconds where the icons are, and more often while you use the desktop. It does not know their shapes, so on a narrow
+picture the cap can stick out at the sides. Icons in the top row have room for only a thin one.
+To have none, untick "Snow on desktop icons" in the tray menu.
 
 ## How it compares with the original
 
@@ -44,7 +70,7 @@ trees, Santa and Rudolph; the names of most options.
 
 Different: the artwork is new; `-snowflakes` is the number of flakes per screen, where newer
 versions of the original count flakes per second; and the extras of newer versions, such as
-birds, stars, the moon and aurora, are not included.
+birds, stars, the moon and aurora, are not included. The snow on desktop icons is an addition.
 
 ## Known limits
 

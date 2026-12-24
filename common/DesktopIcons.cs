@@ -1,11 +1,22 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 
-namespace WindoX11Toys.XNeko
+namespace WindoX11Toys
 {
+    internal struct DesktopIcon : IEquatable<DesktopIcon>
+    {
+        /// <summary>The picture without the name, in screen pixels.</summary>
+        public Rectangle Picture;
+        /// <summary>Stays the same when the icon is moved. Negative, so it is never the handle of a window.</summary>
+        public IntPtr Id;
+
+        public bool Equals(DesktopIcon other) { return Picture == other.Picture && Id == other.Id; }
+    }
+
     /// <summary>
     /// Knows where the desktop icons are. Asks Explorer through its documented interfaces, and on
     /// a thread of its own because Explorer may take its time. If anything goes wrong there are
@@ -13,33 +24,59 @@ namespace WindoX11Toys.XNeko
     /// </summary>
     internal sealed class DesktopIcons
     {
-        const int EveryMs = 2000;
-        volatile List<Rectangle> found = new List<Rectangle>();
+        // Someone who moves icons should not have to wait for a reaction.
+        const int EveryMs = 2000, SoonMs = 200, RecentMs = 1500;
+        volatile List<DesktopIcon> found = new List<DesktopIcon>();
         volatile bool asking;
-        double next = -1e9;
+        double last = -1e9;
 
-        /// <summary>The pictures without their names, in screen pixels. A new list after each look.</summary>
-        public List<Rectangle> Found { get { return found; } }
+        /// <summary>A new list after each change.</summary>
+        public List<DesktopIcon> Found { get { return found; } }
 
         /// <summary>Looks again if it is time.</summary>
         public void Refresh(double nowMs)
         {
-            if (asking || nowMs < next) return;
-            next = nowMs + EveryMs;
+            if (asking || nowMs < last + SoonMs || (nowMs < last + EveryMs && !DesktopInUse())) return;
+            last = nowMs;
             asking = true;
             var t = new Thread(() =>
             {
-                try { found = Ask(); }
-                catch (Exception) { found = new List<Rectangle>(); }     // no Explorer, for example
-                finally { asking = false; }
+                List<DesktopIcon> now;
+                try { now = Ask(); }
+                catch (Exception) { now = new List<DesktopIcon>(); }     // no Explorer, for example
+                if (!now.SequenceEqual(found)) found = now;
+                asking = false;
             }) { IsBackground = true, Name = "desktop icons" };
             t.SetApartmentState(ApartmentState.STA);
             t.Start();
         }
 
-        static List<Rectangle> Ask()
+        // To move icons, the desktop has to be the active window.
+        static bool DesktopInUse()
         {
-            var list = new List<Rectangle>();
+            IntPtr h = Native.GetForegroundWindow();
+            if (h == IntPtr.Zero) return false;
+            if (h != Native.GetShellWindow())
+            {
+                string cls = Native.ClassOf(h);
+                if (cls != "Progman" && cls != "WorkerW") return false;
+            }
+            var input = new Native.LASTINPUTINFO { Size = 8 };
+            return Native.GetLastInputInfo(ref input) && unchecked((uint)Environment.TickCount - input.Time) < RecentMs;
+        }
+
+        // A checksum of what Explorer calls the item. It has no other meaning.
+        static IntPtr IdOf(IntPtr item)
+        {
+            uint sum = 2166136261;
+            for (int at = 0, size; (size = (ushort)Marshal.ReadInt16(item, at)) > 1; at += size)
+                for (int i = 0; i < size; i++) sum = unchecked((sum ^ Marshal.ReadByte(item, at + i)) * 16777619);
+            return (IntPtr)(-1 - (int)(sum & 0x3FFFFFFF));
+        }
+
+        static List<DesktopIcon> Ask()
+        {
+            var list = new List<DesktopIcon>();
             var held = new List<object>();
             try
             {
@@ -72,11 +109,12 @@ namespace WindoX11Toys.XNeko
                 {
                     IntPtr item;
                     Native.POINT at;
+                    IntPtr name;
                     folder.Item(i, out item);
-                    try { folder.GetItemPosition(item, out at); }
+                    try { folder.GetItemPosition(item, out at); name = IdOf(item); }
                     finally { Marshal.FreeCoTaskMem(item); }
                     Native.ClientToScreen(icons, ref at);
-                    list.Add(new Rectangle(at.X, at.Y, size, size));
+                    list.Add(new DesktopIcon { Picture = new Rectangle(at.X, at.Y, size, size), Id = name });
                 }
                 return list;
             }

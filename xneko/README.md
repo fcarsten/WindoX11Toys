@@ -45,7 +45,7 @@ To let it run anywhere like the original, untick "Stay on the ground" in the tra
   another window or icon close by, or falls.
 - It needs room above it. The top of a maximized window is at the edge of the screen, so there
   the cat stays at the bottom, in front of the window. The same goes for icons in the top row.
-- It notices within about 2 seconds when icons are moved.
+- It can take 2 seconds to notice when icons are moved by something other than you.
 
 ## How it compares with the original
 

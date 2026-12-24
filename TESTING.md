@@ -46,6 +46,13 @@ message, and the tray icons are there.
       windows and desktop icons near the pointer. It rides along when you drag its window. When you
       close that, it falls or jumps to something close by. Untick "Stay on the ground" in its tray
       menu: it runs anywhere.
+- [ ] Jerk a window with snow on it, then close it: clumps fall in front of the windows, clicks go
+      through them, and after some seconds nothing is left in front.
+- [ ] With snow on some windows, point at a window's preview in the taskbar until the other windows
+      disappear: their snow disappears too, and is back, no less than before, when they are.
+- [ ] After some minutes the desktop icons have small caps of snow. Drag an icon elsewhere: some of
+      the snow goes with it, and the rest drops right away. Untick "Snow on desktop icons" in
+      the tray menu of xsnow: all of them drop.
 - [ ] Move, minimize and maximize some windows: snow settles on them, and roaches hide under them.
 
 ## 2. Desktop changes

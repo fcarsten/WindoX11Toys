@@ -103,7 +103,7 @@ namespace WindoX11Toys.XNeko
         GroundCat ground;
         Desktop desk;                   // only while on the ground
         DesktopIcons icons;
-        List<Rectangle> knownIcons;
+        List<DesktopIcon> knownIcons;
 
         void SwitchMode(Point pointer)
         {
@@ -131,7 +131,7 @@ namespace WindoX11Toys.XNeko
                 lastSize = CatSize;
                 knownIcons = icons.Found;
                 desk.Scan(none, now);
-                ground.SetLedges(Ledge.Find(desk, knownIcons, CatSize), CatSize);
+                ground.SetLedges(Ledge.Find(desk, knownIcons.ConvertAll(i => i.Picture), CatSize), CatSize);
             }
             else if (desk.Watch.Moved)
             {

@@ -33,7 +33,7 @@ namespace WindoX11Toys
             Back = new Canvas(buffer, area.Width, area.Height);
         }
 
-        public void Dispose()
+        public virtual void Dispose()
         {
             Layer.Dispose();
             Marshal.FreeHGlobal(buffer);
@@ -47,7 +47,7 @@ namespace WindoX11Toys
     /// </summary>
     internal abstract class LayerToy<T> : Toy where T : ScreenLayer
     {
-        const int WorkMs = 200, StillMs = 500, WaitMs = 1000, AwayMs = 5000, ScanMs = 100;
+        const int WorkMs = 200, StillMs = 500, WaitMs = 1000, AwayMs = 5000, ScanMs = 100, HurryMs = 15;
 
         protected readonly Desktop Desk = new Desktop();
         protected readonly List<T> Screens = new List<T>();
@@ -85,6 +85,9 @@ namespace WindoX11Toys
 
         /// <summary>True if there is something to do even while windows hide it.</summary>
         protected virtual bool WorksHidden { get { return false; } }
+
+        /// <summary>True while something moves fast, or in front of the windows.</summary>
+        protected virtual bool Hurries { get { return false; } }
 
         public override string Problem { get { return Desk.Problem; } }
 
@@ -134,7 +137,7 @@ namespace WindoX11Toys
             else if (Desk.Watch.Moved) { Desk.Watch.Moved = false; WindowsMoved(); }
             Update(passed);
             int idle = Desk.IdleMs(now, ScanMs);
-            SetInterval(Screens.All(s => s.Covered) ? (WorksHidden && !Still ? Math.Min(WorkMs, idle) : idle) :
+            SetInterval(Hurries ? HurryMs : Screens.All(s => s.Covered) ? (WorksHidden && !Still ? Math.Min(WorkMs, idle) : idle) :
                 Still ? Math.Min(StillMs, idle) : frameMs);
             if (searching && Screens.Count == 0) SetInterval(Math.Min(StillMs, idle));
         }
@@ -146,7 +149,7 @@ namespace WindoX11Toys
             Desk.Scan(handles, now);
             if (Desk.Found && (rebuild || ScreensChanged())) SetUpScreens(now);    // not while Explorer restarts
             Desk.KeepPlace(now);
-            foreach (T s in Screens) s.Covered = Desktop.Contains(Desk.Covers, s.Layer.Area);
+            foreach (T s in Screens) s.Covered = !Desk.Watch.Previewing && Desktop.Contains(Desk.Covers, s.Layer.Area);
             Scanned();
             Desk.Log(opt.LogFile, now, () => LogLine + " " + behind.State);
         }
