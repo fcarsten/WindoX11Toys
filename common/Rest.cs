@@ -29,7 +29,16 @@ namespace WindoX11Toys
         /// <summary>True while the toys should save energy by standing still.</summary>
         public static bool Saving { get { return (batterySaver || energySaver) && opt != null && !opt.IgnoreSaver; } }
 
-        public static string Status { get { return Saving ? "Resting while energy saver is on" : null; } }
+        // Its name depends on the version of Windows.
+        static string Saver { get { return energySaver ? "energy saver" : "battery saver"; } }
+
+        public static string Status { get { return Saving ? "Resting while " + Saver + " is on" : null; } }
+
+        /// <summary>For a notice to the user.</summary>
+        public static string Explanation(string program)
+        {
+            return "It stands still while " + Saver + " is on, and goes on by itself afterwards. Click here to keep " + program + " going anyway.";
+        }
 
         public static bool IgnoreSaver
         {

@@ -58,6 +58,8 @@ please report it to this project.
 xsnow and xantfarm draw behind the desktop icons if Windows allows it. To have them in front of
 the icons, untick "Behind the desktop icons" in the tray menu, or use the option `-infront`.
 
+- After signing in, it can take up to 30 seconds until Windows has set up the desktop. The toy waits
+  for that. At other times it gives up after some seconds.
 - It needs Windows 11 24H2 or later, and parts of Windows that are not documented, so an update
   can put an end to it. The toy keeps checking that it works. If it does not, the toy draws in
   front of the icons and the tray menu says why. To try again, untick and tick the item.
@@ -97,7 +99,8 @@ deleting the program.
 - To stop one: use Exit in the tray menu, start it a second time and answer Yes, run it with
   `-exit`, or end it in Task Manager. Nothing is left running.
 - They stop while the PC is locked, the display is off or another user is signed in. While
-  energy saver is on they stand still. To keep them going then, untick "Rest while energy saver
+  energy saver (or battery saver) is on they stand still. A notification says so once, and the icon in
+  the notification area shows a pause sign. To keep them going then, click the notification, untick "Rest while energy saver
   is on" in the tray menu, or use the option `-ignoresaver`.
 - xroach, xsnow and xantfarm need to know which window is the desktop. If that ever fails, they
   go below all other windows instead, and the tray menu says so.

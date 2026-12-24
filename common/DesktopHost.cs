@@ -23,6 +23,25 @@ namespace WindoX11Toys
         /// <summary>How many tries, a second apart, the last problem is worth.</summary>
         public int WorthTries { get; private set; }
 
+        /// <summary>
+        /// True if Explorer has been running for a while. What is missing then is not about to come.
+        /// </summary>
+        public bool Settled
+        {
+            get
+            {
+                try
+                {
+                    using (Process p = Process.GetProcessById((int)Native.ProcessOf(Window)))
+                        return (DateTime.Now - p.StartTime).TotalSeconds > SettlingSeconds;
+                }
+                catch (ArgumentException) { return false; }                     // it has just gone
+                catch (InvalidOperationException) { return false; }
+                catch (System.ComponentModel.Win32Exception) { return false; }  // we may not know
+            }
+        }
+
+        const int SettlingSeconds = 120;
         const int Starting = 30, Changing = 10, Lasting = 1;      // Explorer can take a while after signing in
 
         static readonly uint ownPid = (uint)Process.GetCurrentProcess().Id;

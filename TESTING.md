@@ -33,6 +33,7 @@ message, and the tray icons are there.
 
 ## 1. First look
 
+- [ ] Every toy shows up within about 5 seconds, except right after signing in.
 - [ ] Windows 11 24H2 or later: snow and ant farm are **behind** the desktop icons.
 - [ ] Older Windows: they are **in front** of the icons, and the tray menus of xsnow and xantfarm
       say "In front of the icons: this needs Windows 11 24H2 or later".
@@ -99,8 +100,9 @@ After each step, check that all is fine and that snow and farm are still behind 
 
 ## 5. If your PC has it
 
-- [ ] Energy saver: the toys stand still, and the tray menus say "Resting while energy saver is
-      on". Untick "Rest while energy saver is on": they move again.
+- [ ] Energy saver: the toys stand still, their icons show a pause sign, and the tray menus say
+      "Resting while energy saver is on". Each toy shows a notification, but only the first time.
+      Start one while energy saver is on: the same. Click its notification: it moves. Untick "Rest while energy saver is on": they move again.
 - [ ] HDR switched on: snow and farm stay behind the icons for at least two minutes.
 - [ ] A live wallpaper program, started before the toys and then after them: snow and farm go in
       front of the icons within about 20 seconds, and the tray menu says why. No flicker.

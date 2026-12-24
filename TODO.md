@@ -6,6 +6,10 @@ Work through [TESTING.md](TESTING.md) on a PC that is not essential. Most of it 
 simulated inside a test program or with a stand-in for the desktop, or not tested at all. Drawing
 behind the desktop icons was tried on just one real PC, with one screen.
 
+On a second PC, xsnow and xantfarm took 33 and 35 seconds to appear, most likely because the desktop there
+was not as expected. They now give up sooner. Still to find out: what is different there, see the note
+in the tray menu and the report of `prototypes/behindicons`.
+
 ## Ideas
 
 None at the moment.
@@ -23,7 +27,7 @@ None at the moment.
 
 ## Microsoft Store
 
-The package builds, but has never been installed. Before submitting it:
+The package was installed on a second PC and works in general. Before submitting it:
 
 - On a PC that is not essential, work through "The Store package" in [TESTING.md](TESTING.md).
 - Make sure that the reserved name is exactly "Retro X11 Desktop Toys", as in

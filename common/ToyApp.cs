@@ -176,6 +176,8 @@ namespace WindoX11Toys
             using (menu.Strip)
             using (Bitmap image = toy.IconImage())
             using (Icon icon = Icon.FromHandle(image.GetHicon()))
+            using (Bitmap restingImage = Resting(image))
+            using (Icon restingIcon = Icon.FromHandle(restingImage.GetHicon()))
             using (tray = new NotifyIcon())
             using (var exitPoll = new System.Windows.Forms.Timer())
             {
@@ -192,13 +194,48 @@ namespace WindoX11Toys
                 tray.ContextMenuStrip = menu.Strip;
                 tray.Visible = true;
 
+                bool rests = false, told = false;
+                tray.BalloonTipClicked += delegate { if (Rest.Saving) Rest.IgnoreSaver = true; };
+                Action showRest = delegate
+                {
+                    if (rests != Rest.Saving)
+                    {
+                        rests = !rests;
+                        tray.Icon = rests ? restingIcon : icon;
+                        tray.Text = rests ? name + ": " + Rest.Status.ToLowerInvariant() : name;
+                    }
+                    // Once is enough. The icon keeps showing it.
+                    if (!rests || told || Rest.Away) return;
+                    told = true;
+                    tray.ShowBalloonTip(10000, name + " is resting", Rest.Explanation(name), ToolTipIcon.Info);
+                };
+
                 exitPoll.Interval = 500;
-                exitPoll.Tick += delegate { settings.Check(); if (exit.WaitOne(0)) Application.ExitThread(); };
+                exitPoll.Tick += delegate { showRest(); settings.Check(); if (exit.WaitOne(0)) Application.ExitThread(); };
                 exitPoll.Start();
 
                 Application.Run();
                 tray.Visible = false;
             }
+        }
+
+        // The same picture, but paler and with a pause sign.
+        static Bitmap Resting(Bitmap image)
+        {
+            var result = new Bitmap(image.Width, image.Height, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+            using (Graphics g = Graphics.FromImage(result))
+            using (var pale = new System.Drawing.Imaging.ImageAttributes())
+            {
+                pale.SetColorMatrix(new System.Drawing.Imaging.ColorMatrix { Matrix33 = 0.5f });
+                g.DrawImage(image, new Rectangle(0, 0, image.Width, image.Height), 0, 0, image.Width, image.Height, GraphicsUnit.Pixel, pale);
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                g.ScaleTransform(image.Width / 32f, image.Height / 32f);
+                g.FillEllipse(Brushes.White, 12, 12, 20, 20);
+                g.FillEllipse(Brushes.DarkOrange, 13, 13, 18, 18);
+                g.FillRectangle(Brushes.White, 18, 17, 3, 10);
+                g.FillRectangle(Brushes.White, 23, 17, 3, 10);
+            }
+            return result;
         }
 
         static bool AutostartEnabled()

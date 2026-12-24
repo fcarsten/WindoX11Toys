@@ -19,12 +19,13 @@ namespace WindoX11Toys
     internal sealed class BehindIcons
     {
         const int MostBreaks = 3;            // times that it stopped working
+        const int QuickTries = 3;            // at the start, as nothing is to be seen until then
         const int MostOdd = 12, MostUnseen = 3;
         const double RetryMs = 1000, CheckMs = 250, StableMs = 300000, LookMs = 1000, LaterLookMs = 30000;
 
         readonly List<DesktopChild> children = new List<DesktopChild>();
         DesktopHost host;
-        bool on, seen, remembered;
+        bool on, worked, seen, remembered;
         string givenUp;
         int tries, breaks, odd, unseen;
         double retryAt, checkAt, lookAt, since;
@@ -38,7 +39,7 @@ namespace WindoX11Toys
         public bool On
         {
             get { return on; }
-            set { on = value; givenUp = null; tries = breaks = 0; retryAt = 0; }
+            set { on = value; givenUp = null; tries = breaks = 0; retryAt = 0; worked = false; }
         }
 
         /// <summary>True as long as there is hope.</summary>
@@ -86,6 +87,7 @@ namespace WindoX11Toys
         {
             tries = odd = unseen = 0;
             seen = remembered = false;
+            worked = true;
             since = nowMs;
             checkAt = lookAt = 0;
             Report("attached " + children.Count + " window(s), drawing with the " + (children.Count > 0 && children[0].UsesHardware ? "graphics card" : "processor"));
@@ -101,7 +103,7 @@ namespace WindoX11Toys
             if (!host.Exists) { Report("no desktop"); return; }       // nothing wrong, just wait
             tries++;
             Report("try " + tries + ": " + problem);
-            if (tries >= host.WorthTries) GiveUp(problem);
+            if (tries >= host.WorthTries || (tries >= QuickTries && !worked && host.Settled)) GiveUp(problem);
         }
 
         void GiveUp(string problem)
