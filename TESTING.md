@@ -6,8 +6,8 @@ what your PC cannot do.
 
 ## Prepare
 
-- [ ] Copy the `bin` folder and `prototypes\behindicons\behindicons.exe` to the PC, and open a
-      terminal (PowerShell) in `bin`.
+- [ ] Extract the ZIP file of the release, or copy the `bin` folder. Also copy
+      `prototypes\behindicons\behindicons.exe`, and open a terminal (PowerShell) in `bin`.
 - [ ] Note the Windows version: press Win+R and run `winver`. Also note the number of screens and
       their scaling.
 - [ ] Have a few icons on the desktop.

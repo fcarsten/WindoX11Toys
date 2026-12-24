@@ -15,10 +15,11 @@ original code or artwork. See [the originals](#the-originals) for credits.
 
 ## Run
 
-Double-click a program in `bin`. Nothing needs to be installed, but Windows will probably
-[warn you](#if-windows-warns-you-or-blocks-a-program) the first time. Each one has an icon in
-the notification area, possibly behind the ^ arrow, with a menu for its settings. Start a
-program with `-help` to see its command line options. They can all run at the same time.
+Download the ZIP file of the [latest release](https://github.com/fcarsten/WindoX11Toys/releases/latest)
+and extract it. Double-click a program in `bin`. Nothing needs to be installed, but Windows will
+probably [warn you](#if-windows-warns-you-or-blocks-a-program) the first time. Each one has an
+icon in the notification area, possibly behind the ^ arrow, with a menu for its settings. Start
+a program with `-help` to see its command line options. They can all run at the same time.
 
 - xroach, xsnow and xantfarm draw on the desktop and below every application window.
   Clicks go through to the desktop, unless you switch on squishing in xroach.
@@ -98,6 +99,17 @@ you move the program. Untick it before deleting the program.
 builds everything into `bin`, using the C# compiler that ships with Windows, so no SDK is
 needed. Add a name, for example `xsnow`, to build just that program. Exit a program before
 building it.
+
+### Releases
+
+GitHub builds the programs for every push, see
+[build.yml](.github/workflows/build.yml). To publish a release:
+
+1. Set the new version in `common/Version.cs`. All programs share it.
+2. Describe the release in `release-notes`, in a file named after the version, like `v1.0.0.md`.
+3. Push both, and then a tag with that name: `git tag v1.0.0` and `git push origin v1.0.0`.
+
+GitHub then builds the programs from that tag, packs them with `package.ps1` and publishes them.
 
 ## Source code
 

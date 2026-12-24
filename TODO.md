@@ -11,12 +11,13 @@ behind the desktop icons was tried on just one real PC, with one screen.
 - Improve graphics for xantfarm. While it looks very 90s it hasn't aged well. Consider going more backward with more 80s style pixel art or going more modern.
 - Improved graphics for the roaches in Xroach. Still stylized but higher quality and better animation.
 
-## Before publishing
+## Signing
 
 - Consider signing the programs. The README explains the warnings for now. Signing gets them past
   Smart App Control, but SmartScreen still warns until enough people have downloaded them.
-  - [SignPath Foundation](https://signpath.org/terms.html): free for open source. Needs a release,
-    an automated build from the public repository, and version details in each program.
+  - [SignPath Foundation](https://signpath.org/terms.html): free for open source. The release,
+    the automated build and the version details it asks for are done. It also wants the project to
+    have some reputation, so apply once people use it.
   - [Azure Artifact Signing](https://learn.microsoft.com/en-us/azure/artifact-signing/quickstart):
     from about $10 a month. Individuals only in the USA and Canada, organizations in more countries.
   - Microsoft Store: no warnings at all, but the programs have to be packaged for it.

@@ -2,7 +2,6 @@ using System;
 using System.Reflection;
 
 [assembly: AssemblyTitle("xneko for Windows")]
-[assembly: AssemblyVersion("1.0.0.0")]
 
 namespace WindoX11Toys.XNeko
 {

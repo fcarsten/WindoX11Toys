@@ -1,0 +1,55 @@
+# Builds the programs for every push. A tag such as v1.0.0 also publishes a release.
+name: Build
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Remove the programs that are in the repository
+        shell: pwsh
+        run: Remove-Item bin -Recurse -Force -ErrorAction Ignore
+      - name: Build
+        shell: pwsh
+        run: ./build.ps1
+      - name: Check and pack
+        shell: pwsh
+        run: ./package.ps1 $(if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME })
+      - uses: actions/upload-artifact@v7
+        with:
+          name: WindoX11Toys
+          path: |
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: WindoX11Toys
+          path: dist
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum -c *.sha256
+          cd ..
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.sha256 --verify-tag \
+            --title "WindoX11Toys ${GITHUB_REF_NAME#v}" --notes-file "release-notes/$GITHUB_REF_NAME.md"
