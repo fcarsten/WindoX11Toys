@@ -3,7 +3,7 @@
 A reimplementation of the X11 classic *xsnow* by Rick Jansen. Snow falls on your desktop and
 settles on the ground, on trees, on your desktop icons and on top of your windows. Jerk a window and some of its
 snow breaks off and tumbles down in front of it; close or minimize it and all of it drops. Now and then the wind picks up, or
-Santa flies past.
+Santa flies past, across all your screens. Move the mouse quickly and it stirs up the snow around it.
 
 ## Run
 
@@ -18,6 +18,7 @@ Double-click `bin\xsnow.exe`, or start it with options:
 | `-sc color` | snow colour, name or `#rrggbb` (quote the `#` form in PowerShell) | `#fffafa` |
 | `-size x` | scale of everything | 1.0 |
 | `-nowind` | no gusts of wind | |
+| `-nostir` | the mouse pointer does not stir the snow | |
 | `-windtimer n` | seconds between gusts, roughly | 30 |
 | `-wsnowdepth n` | greatest depth of the snow on windows, 0 for none | 30 |
 | `-ssnowdepth n` | greatest depth of the snow on the ground, 0 for none | 50 |
@@ -33,8 +34,8 @@ Double-click `bin\xsnow.exe`, or start it with options:
 | `-log file` | log once a second which windows it sees | off |
 | `-exit` | stop the running xsnow | |
 
-The tray menu can pause the snow, change how heavily it falls, switch wind, trees, Santa and the
-snow on icons on or off, and clear the snow that has settled.
+The tray menu can pause the snow, change how heavily it falls, switch wind, trees, Santa, the
+snow on icons and the effect of the mouse on or off, and clear the snow that has settled.
 
 Starting at sign-in, stopping and building work the same for all the toys and are described
 in the [main README](../README.md).
@@ -55,6 +56,11 @@ When you point at a preview in the taskbar, Windows hides all other windows for 
 snow then hides too, and so does that of the previewed window. xsnow recognizes this by a signal
 that Microsoft does not document. If a Windows version does not send it, the snow just stays visible.
 
+## Snow on the taskbar
+
+The snow on the ground lies on top of the taskbar. If the taskbar hides itself, the snow goes up
+and down with it.
+
 ## Snow on desktop icons
 
 Each icon gets a small cap of snow. When you move the icon, half of the snow stays on and the rest
@@ -70,7 +76,8 @@ trees, Santa and Rudolph; the names of most options.
 
 Different: the artwork is new; `-snowflakes` is the number of flakes per screen, where newer
 versions of the original count flakes per second; and the extras of newer versions, such as
-birds, stars, the moon and aurora, are not included. The snow on desktop icons is an addition.
+birds, stars, the moon and aurora, are not included. The snow on desktop icons, the
+falling clumps and the effect of the mouse are additions.
 
 ## Known limits
 

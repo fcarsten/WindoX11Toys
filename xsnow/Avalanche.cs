@@ -32,6 +32,9 @@ namespace WindoX11Toys.XSnow
         /// <summary>Finds what something lands on that falls from one height to another, or null.</summary>
         public delegate Pile Catcher(double x, double from, double to, IntPtr except);
 
+        /// <summary>The speed of the air at a place, and how much it takes light things along, up to 1.</summary>
+        public delegate double Draught(double x, double y, out double vx, out double vy);
+
         const int MostClumps = 220, MostGrains = 450, MostPuffs = 120;
         const double Gravity = 1500;         // pixels per second per second
         const double Clear = 0.2;            // seconds until it can land on the window it comes from
@@ -168,14 +171,14 @@ namespace WindoX11Toys.XSnow
 
         // ---- Falling ------------------------------------------------------------------------
 
-        public void Step(double dt, double wind)
+        public void Step(double dt, Func<double, double> wind)
         {
             for (int i = clumps.Count - 1; i >= 0; i--)
             {
                 Clump c = clumps[i];
                 if ((c.HoldsFor -= dt) > 0) continue;
                 double y0 = c.Y;
-                Fall(c, dt, wind);
+                Fall(c, dt, wind(c.X));
                 c.Angle += c.Spin * dt;
                 if (IsGone(c)) { clumps.RemoveAt(i); continue; }
                 double under = Math.Min(c.Radius, 5 * scale);
@@ -197,7 +200,7 @@ namespace WindoX11Toys.XSnow
             {
                 Grain g = grains[i];
                 double y0 = g.Y;
-                Fall(g, dt, wind);
+                Fall(g, dt, wind(g.X));
                 Pile p = IsGone(g) ? null : find(g.X, y0, g.Y, g.Age < Clear ? g.Source : IntPtr.Zero);
                 if (p != null) p.Deposit((int)g.X, Math.PI * g.Radius * g.Radius, 0);
                 if (p != null || IsGone(g) || g.Y >= area.Height) grains.RemoveAt(i);
@@ -207,12 +210,30 @@ namespace WindoX11Toys.XSnow
                 Puff u = puffs[i];
                 u.Age += dt;
                 double slow = Math.Min(1, dt * 5);
-                u.Vx += (wind * 0.6 - u.Vx) * slow;
+                u.Vx += (wind(u.X) * 0.6 - u.Vx) * slow;
                 u.Vy += (12 * scale - u.Vy) * slow;
                 u.X += u.Vx * dt;
                 u.Y += u.Vy * dt;
                 u.Radius += 16 * scale * dt;
                 if (u.Age >= u.Life) puffs.RemoveAt(i);
+            }
+        }
+
+        /// <summary>Takes powder and grains along. Clumps are too heavy.</summary>
+        public void Stir(Draught at)
+        {
+            double vx, vy;
+            foreach (Puff u in puffs)
+            {
+                double part = at(u.X, u.Y, out vx, out vy);
+                u.Vx += (vx - u.Vx) * part;
+                u.Vy += (vy - u.Vy) * part;
+            }
+            foreach (Grain g in grains)
+            {
+                double part = at(g.X, g.Y, out vx, out vy) * 0.5;
+                g.Vx += (vx - g.Vx) * part;
+                g.Vy += (vy - g.Vy) * part;
             }
         }
 

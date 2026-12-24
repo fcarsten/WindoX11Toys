@@ -16,7 +16,7 @@ namespace WindoX11Toys.XSnow
     {
         sealed class Flake
         {
-            public double X, Y, Fall, Sway, SwaySpeed, Phase, Vx;
+            public double X, Y, Fall, Sway, SwaySpeed, Phase, Vx, Vy;
             public int Size;
             public bool Extra;      // blown or shaken off, not replaced when it lands
         }
@@ -51,23 +51,25 @@ namespace WindoX11Toys.XSnow
         Graphics graphics;
         int extras;
         double settleIn;
-        double wind, windGoal, gustIn, gustLeft;
 
+        readonly Sky sky;
+        readonly Point origin;               // of the scene, in screen pixels
+        int groundTop;
         Sprite[] santa;
-        double santaX, santaY, santaSpeed, santaTime;
-        public bool SantaFlying { get; private set; }
 
-        public Scene(Options opt, Canvas front, Canvas still, double scale, Random rnd, Func<Graphics> makeGraphics)
+        public Scene(Options opt, Canvas front, Canvas still, double scale, Random rnd, Func<Graphics> makeGraphics, Sky sky, Point origin)
         {
             this.opt = opt;
             this.front = front;
             this.still = still;
             this.scale = scale;
             this.rnd = rnd;
+            this.sky = sky;
+            this.origin = origin;
+            groundTop = front.Height;
             this.makeGraphics = makeGraphics;
             for (int i = 0; i < flakeSprites.Length; i++) flakeSprites[i] = Art.Flake(i, scale, opt.SnowColor);
             Falling = new Avalanche(front.Area.Size, scale, opt.SnowColor, rnd, Catch);
-            gustIn = NextGust();
             still.Clear(still.Area);
             front.Clear(front.Area);
             ClearSnow();
@@ -76,7 +78,25 @@ namespace WindoX11Toys.XSnow
 
         public int FlakeCount { get { return flakes.Count; } }
         public int PileCount { get { return piles.Count - 1; } }
-        public double Wind { get { return wind; } }
+
+        // In pixels per second at a place in the scene.
+        double WindAt(double x) { return sky.WindAt(origin.X + x) * scale; }
+
+        /// <summary>In pictures, the first of them flying to the right.</summary>
+        Sprite[] Santa
+        {
+            get
+            {
+                if (santa == null)
+                {
+                    santa = new Sprite[Art.SantaFrames];
+                    for (int i = 0; i < santa.Length; i++) santa[i] = Art.Santa(scale * 0.8, i, opt.Rudolph);
+                }
+                return santa;
+            }
+        }
+
+        public Size SantaSize { get { return new Size(Santa[0].Width, Santa[0].Height); } }
 
         double Between(double lo, double hi) { return lo + rnd.NextDouble() * (hi - lo); }
 
@@ -87,9 +107,17 @@ namespace WindoX11Toys.XSnow
         {
             foreach (Pile p in piles) stale.Add(p.Bounds);
             piles.Clear();
-            ground = new Pile(IntPtr.Zero, 0, front.Height, front.Width, opt.ScreenDepth * scale, scale, rnd.Next(1000));
+            ground = new Pile(IntPtr.Zero, 0, groundTop, front.Width, opt.ScreenDepth * scale, scale, rnd.Next(1000));
             piles.Add(ground);
             foreach (Tree t in trees) t.Caught = 0;
+        }
+
+        /// <summary>Raises the snow on the ground onto the taskbar, or lowers it again.</summary>
+        public void SetGround(int top)
+        {
+            if (top == groundTop) return;
+            groundTop = top;
+            stale.Add(ground.MoveTo(0, top, ground.Width));
         }
 
         public void PlantTrees()
@@ -313,10 +341,9 @@ namespace WindoX11Toys.XSnow
             f.Sway = Between(6, 26) * scale;
             f.SwaySpeed = Between(0.7, 2);
             f.Phase = Between(0, 6.28);
-            f.Vx = wind;
+            f.Vx = WindAt(f.X);
+            f.Vy = 0;
         }
-
-        double NextGust() { return opt.WindTimer * Between(0.5, 1.5); }
 
         public void Step(double dt)
         {
@@ -337,10 +364,12 @@ namespace WindoX11Toys.XSnow
                 Flake f = flakes[i];
                 f.Phase += f.SwaySpeed * dt;
                 // Small flakes follow the wind more quickly.
-                f.Vx += (wind - f.Vx) * Math.Min(1, dt * (2.5 - 0.25 * f.Size));
+                double follow = Math.Min(1, dt * (2.5 - 0.25 * f.Size));
+                f.Vx += (WindAt(f.X) - f.Vx) * follow;
+                f.Vy -= f.Vy * follow;
                 double y0 = f.Y;
                 f.X += (f.Vx + Math.Cos(f.Phase) * f.Sway) * speed * dt;
-                f.Y += f.Fall * speed * dt;
+                f.Y += (f.Fall + f.Vy) * speed * dt;
                 if (f.X < 0) f.X += front.Width; else if (f.X >= front.Width) f.X -= front.Width;
 
                 if (!Lands(f, y0) && f.Y < front.Height + 10 * scale) continue;
@@ -353,7 +382,6 @@ namespace WindoX11Toys.XSnow
                 settleIn = 0.25;
                 foreach (Pile p in piles) p.Settle();
             }
-            if (SantaFlying) MoveSanta(dt);
         }
 
         /// <summary>Moves the snow that comes off windows. It is faster than the rest, and so needs more steps.</summary>
@@ -361,7 +389,7 @@ namespace WindoX11Toys.XSnow
         {
             if (dt <= 0) return;
             foreach (Pile p in piles) if (p.IsWindow) Shake(p, dt);
-            Falling.Step(dt, wind);
+            Falling.Step(dt, WindAt);
         }
 
         /// <summary>Takes the present state for granted, after a time without steps.</summary>
@@ -422,18 +450,7 @@ namespace WindoX11Toys.XSnow
 
         void Blow(double dt)
         {
-            if (!opt.Wind) { windGoal = 0; gustLeft = 0; }
-            else if (gustLeft > 0)
-            {
-                if ((gustLeft -= dt) <= 0) { windGoal = Between(-15, 15) * scale; gustIn = NextGust(); }
-            }
-            else if ((gustIn -= dt) <= 0)
-            {
-                windGoal = Between(130, 330) * (rnd.Next(2) == 0 ? -1 : 1) * scale;
-                gustLeft = Between(3, 7);
-            }
-            wind += (windGoal - wind) * Math.Min(1, dt * 1.2);
-
+            double wind = WindAt(front.Width / 2);
             // Strong wind takes some snow with it.
             if (Math.Abs(wind) < 110 * scale || piles.Count == 0) return;
             double chance = Math.Abs(wind) / scale / 330 * 25 * dt;
@@ -452,31 +469,59 @@ namespace WindoX11Toys.XSnow
             }
         }
 
-        // ---- Santa ----
-
-        public void LaunchSanta()
+        /// <summary>
+        /// The mouse pointer stirs the air on its way. Flakes nearby go along for a moment and
+        /// get out of its way, and it takes some powder off the snow that it passes.
+        /// </summary>
+        public void Stir(double x0, double y0, double x1, double y1, double seconds)
         {
-            if (SantaFlying || front.Height < 200 * scale) return;
-            if (santa == null)
+            double reach = 75 * scale, dx = x1 - x0, dy = y1 - y0, length = Math.Sqrt(dx * dx + dy * dy), pace = length / seconds;
+            if (pace < 40 * scale || Math.Max(x0, x1) < -reach || Math.Min(x0, x1) > front.Width + reach ||
+                Math.Max(y0, y1) < -reach || Math.Min(y0, y1) > front.Height + reach) return;
+            // Gentler on what is in the air than on the powder that it takes off lying snow.
+            double push = Math.Min(pace, 2200 * scale) * 0.3, air = push * 0.5, wide = reach * 0.8, most = 1 - Math.Exp(-2 * length / reach);
+            dx /= length;
+            dy /= length;
+            Avalanche.Draught at = (double x, double y, out double vx, out double vy) =>
             {
-                santa = new Sprite[Art.SantaFrames];
-                for (int i = 0; i < santa.Length; i++) santa[i] = Art.Santa(scale * 0.8, i, opt.Rudolph);
+                double along = Math.Max(0, Math.Min(length, (x - x0) * dx + (y - y0) * dy));
+                double ox = x - x0 - along * dx, oy = y - y0 - along * dy, away = Math.Sqrt(ox * ox + oy * oy);
+                vx = vy = 0;
+                if (away >= wide) return 0;
+                double aside = away < 1 ? 0 : 0.35 / away;
+                vx = air * (dx + ox * aside);
+                vy = air * (dy + oy * aside);
+                return (1 - away * away / (wide * wide)) * most;
+            };
+            foreach (Flake f in flakes)
+            {
+                double vx, vy, part = at(f.X, f.Y, out vx, out vy);
+                if (part == 0) continue;
+                f.Vx += (vx - f.Vx) * part;
+                f.Vy += (vy - f.Vy) * part;
             }
-            bool right = rnd.Next(2) == 0;
-            santaSpeed = Between(110, 190) * scale * (right ? 1 : -1);
-            santaX = right ? -santa[0].Width : front.Width;
-            santaY = Between(0.04, 0.35) * front.Height;
-            santaTime = 0;
-            SantaFlying = true;
-        }
+            if (Falling.Active) Falling.Stir(at);
 
-        public void DismissSanta() { SantaFlying = false; }
-
-        void MoveSanta(double dt)
-        {
-            santaTime += dt;
-            santaX += santaSpeed * dt;
-            if (santaX > front.Width || santaX < -santa[0].Width) SantaFlying = false;
+            foreach (Pile p in piles)
+            {
+                if (aside && p.IsWindow) continue;
+                // While it drags a window, it does not move past the snow on it.
+                double rx = dx * pace - p.PushX, ry = dy * pace - p.PushY, past = Math.Sqrt(rx * rx + ry * ry) / scale;
+                if (past < 500) continue;
+                for (double due = Math.Min(3, past / 1000 * 40 * seconds); due > 0; due--)
+                {
+                    if (due < 1 && rnd.NextDouble() > due) break;
+                    double way = rnd.NextDouble() * length;
+                    int x = (int)(x0 + way * dx);
+                    if (x < Math.Max(0, p.Left) || x >= Math.Min(front.Width, p.Left + p.Width)) continue;
+                    double y = p.SurfaceAt(x);
+                    if (Math.Abs(y0 + way * dy - y) > reach * 0.5 || IsHidden(p.Window, x, p.Top - 2) || extras >= MaxExtra || !p.Scrape(x, 7 * scale * scale)) continue;
+                    AddExtra(x, y - 4 * scale, push * dx * 0.6 / scale);
+                    Flake f = flakes[flakes.Count - 1];
+                    f.Fall *= 0.5;
+                    f.Vy = -Between(30, 110) * scale;
+                }
+            }
         }
 
         // ---- Drawing ----
@@ -507,11 +552,11 @@ namespace WindoX11Toys.XSnow
             drawn.Clear();
             stale.Clear();
 
-            if (SantaFlying)
+            if (sky.SantaFlying)
             {
-                Sprite s = santa[(int)(santaTime * 9) % santa.Length];
-                int y = (int)(santaY + Math.Sin(santaTime * 1.1) * 14 * scale);
-                Put(s, (int)santaX, y, santaSpeed < 0);
+                Sprite s = Santa[sky.SantaFrame];
+                var at = new Rectangle((int)(sky.SantaX - origin.X - s.Width / 2.0), (int)(sky.SantaY - origin.Y - s.Height / 2.0), s.Width, s.Height);
+                if (at.IntersectsWith(front.Area)) Put(s, at.X, at.Y, sky.SantaGoesLeft);
             }
             foreach (Flake f in flakes)
             {

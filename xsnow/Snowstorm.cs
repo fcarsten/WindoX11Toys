@@ -20,13 +20,13 @@ namespace WindoX11Toys.XSnow
         /// <summary>Seconds since the last step of the scene.</summary>
         public double Due;
 
-        public ScreenSnow(Rectangle floor, uint dpi, Options opt, Random rnd, SurfaceMaker make) : base("xsnow", floor, floor, dpi, make)
+        public ScreenSnow(Rectangle floor, uint dpi, Options opt, Random rnd, Sky sky, SurfaceMaker make) : base("xsnow", floor, floor, dpi, make)
         {
             Scene = new Scene(opt, Front, Back, opt.Size * dpi / 96, rnd, () =>
             {
                 bitmap = new Bitmap(floor.Width, floor.Height, floor.Width * 4, System.Drawing.Imaging.PixelFormat.Format32bppPArgb, Layer.Pixels);
                 return Graphics.FromImage(bitmap);
-            });
+            }, sky, floor.Location);
             this.opt = opt;
             foreground = new Foreground(floor);
             screen = System.Windows.Forms.Screen.FromRectangle(floor).Bounds;
@@ -43,6 +43,12 @@ namespace WindoX11Toys.XSnow
             if (Scene.FallsInFront) foreground.Render(Scene.Falling); else foreground.Rest(seconds);
         }
 
+        /// <summary>Puts the snow on the ground on top of a taskbar that hides itself, while it is there.</summary>
+        public void FollowTaskbar()
+        {
+            if (Floor.Bottom == screen.Bottom) Scene.SetGround(Taskbar.TopOn(Floor, 4 * (int)Dpi / 96) - Floor.Top);
+        }
+
         public override void Dispose()
         {
             foreground.Dispose();
@@ -56,7 +62,10 @@ namespace WindoX11Toys.XSnow
     {
         readonly Options opt;
         readonly Random rnd = new Random();
+        readonly Sky sky;
         double santaIn;
+        Native.POINT pointer;
+        double pointerFor;           // seconds since it was there
         readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
         readonly DesktopIcons icons = new DesktopIcons();
         List<DesktopIcon> knownIcons;
@@ -64,19 +73,22 @@ namespace WindoX11Toys.XSnow
         public Snowstorm(Options opt) : base(opt, 30)
         {
             this.opt = opt;
+            sky = new Sky(opt, rnd);
             santaIn = 8 + rnd.NextDouble() * 15;
         }
 
         protected override ScreenSnow CreateScreen(int index, Rectangle floor, uint dpi, SurfaceMaker make)
         {
             knownIcons = null;       // it has yet to be told
-            return new ScreenSnow(floor, dpi, opt, rnd, make);
+            return new ScreenSnow(floor, dpi, opt, rnd, sky, make);
         }
 
         protected override void Update(double passed)
         {
             double dt = Math.Min(passed, 0.1);
             bool visible = false;
+            if (!Still) sky.Step(dt);
+            Stir(passed);
             foreach (ScreenSnow s in Screens)
             {
                 s.Scene.WindowsAside = Desk.Watch.Previewing;
@@ -85,6 +97,7 @@ namespace WindoX11Toys.XSnow
                 s.RenderFalling(passed);
                 if (s.Covered) continue;
                 visible = true;
+                s.FollowTaskbar();
                 s.Due += dt;
                 if (s.Due < 0.025 && Hurries) continue;      // the ordinary snow keeps its pace
                 if (!Still) s.Scene.Step(Math.Min(s.Due, 0.1));
@@ -106,13 +119,37 @@ namespace WindoX11Toys.XSnow
             }
         }
 
+        void Stir(double passed)
+        {
+            pointerFor += passed;
+            Native.POINT now;
+            if (pointerFor < 0.01 || !Native.GetCursorPos(out now)) return;
+            Native.POINT then = pointer;
+            double seconds = pointerFor;
+            pointer = now;
+            pointerFor = 0;
+            // After a rest, nobody knows which way it went.
+            if (!opt.Stir || Still || seconds > 0.2 || (now.X == then.X && now.Y == then.Y)) return;
+            foreach (ScreenSnow s in Screens)
+            {
+                Point at = s.Layer.Area.Location;
+                if (!s.Covered) s.Scene.Stir(then.X - at.X, then.Y - at.Y, now.X - at.X, now.Y - at.Y, seconds);
+            }
+        }
+
         protected override bool Hurries { get { return Screens.Any(s => s.Scene.Falling.Active); } }
 
         void ScheduleSanta(double dt)
         {
-            if (!opt.Santa || Screens.Any(s => s.Scene.SantaFlying) || (santaIn -= dt) > 0) return;
+            if (!opt.Santa || sky.SantaFlying || (santaIn -= dt) > 0) return;
             List<ScreenSnow> open = Screens.Where(s => !s.Covered).ToList();
-            open[rnd.Next(open.Count)].Scene.LaunchSanta();
+            // He crosses all screens that are at his height.
+            ScreenSnow first = open[rnd.Next(open.Count)];
+            double y = first.Floor.Top + (0.06 + 0.3 * rnd.NextDouble()) * first.Floor.Height, scale = opt.Size * first.Dpi / 96;
+            if (first.Floor.Height < 200 * scale) return;
+            open.RemoveAll(s => y < s.Floor.Top || y >= s.Floor.Bottom);
+            int half = open.Max(s => s.Scene.SantaSize.Width) / 2 + 1;
+            sky.LaunchSanta(open.Min(s => s.Floor.Left) - half, open.Max(s => s.Floor.Right) + half, y, scale);
             santaIn = 20 + rnd.NextDouble() * 50;
         }
 
@@ -146,9 +183,9 @@ namespace WindoX11Toys.XSnow
         {
             get
             {
-                return (Desk.Watch.Previewing ? "preview " : "") + string.Join(" ", Screens.Select(s => string.Format(
-                    "[{0} covered={1} flakes={2} piles={3} wind={4:0} santa={5} falling={6}]", s.Layer.Area.Location, s.Covered,
-                    s.Scene.FlakeCount, s.Scene.PileCount, s.Scene.Wind, s.Scene.SantaFlying, s.Scene.Falling.Count)));
+                return (Desk.Watch.Previewing ? "preview " : "") + string.Format("wind={0:0} santa={1} ", sky.WindAt(0), sky.SantaFlying ? sky.SantaX.ToString("0") : "no") + string.Join(" ", Screens.Select(s => string.Format(
+                    "[{0} covered={1} flakes={2} piles={3} falling={4}]", s.Layer.Area.Location, s.Covered,
+                    s.Scene.FlakeCount, s.Scene.PileCount, s.Scene.Falling.Count)));
             }
         }
 
@@ -170,12 +207,13 @@ namespace WindoX11Toys.XSnow
             menu.Toggle("Snow on desktop &icons", () => opt.SnowOnIcons, on => { opt.SnowOnIcons = on; TellIcons(); });
             menu.Toggle("Snow falls in &front of windows", () => opt.FallInFront, on => opt.FallInFront = on);
             menu.Toggle("&Wind", () => opt.Wind, on => opt.Wind = on);
+            menu.Toggle("&Mouse stirs the snow", () => opt.Stir, on => opt.Stir = on);
             menu.Toggle("&Trees", () => opt.ShowTrees, on => { opt.ShowTrees = on; EachScene(s => s.PlantTrees()); });
             menu.Toggle("S&anta", () => opt.Santa, on =>
             {
                 opt.Santa = on;
                 santaIn = 1;
-                if (!on) EachScene(s => s.DismissSanta());
+                if (!on) sky.DismissSanta();
             });
             menu.Command("&Clear the snow", () => { EachScene(s => { s.ClearSnow(); s.PlantTrees(); }); TellIcons(); });
             AddBehindIcons(menu);

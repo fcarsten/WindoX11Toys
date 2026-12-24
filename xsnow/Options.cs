@@ -14,6 +14,7 @@ namespace WindoX11Toys.XSnow
         public double Size = 1.0;
         public bool Wind = true, KeepSnow = true, Santa = true, Rudolph = true, ShowTrees = true;
         public bool SnowOnIcons = true;
+        public bool Stir = true;             // by the mouse pointer
         public bool FallInFront = true;      // snow that comes off a window
         public double WindTimer = 30;        // seconds
         public int WindowDepth = 30, ScreenDepth = 50;
@@ -32,6 +33,7 @@ namespace WindoX11Toys.XSnow
                     "-sc color\t\tsnow color, name or #rrggbb (default #fffafa)\n" +
                     "-size x\t\tscale of everything (default 1.0)\n" +
                     "-nowind\t\tno gusts of wind\n" +
+                    "-nostir\t\tthe mouse pointer does not stir the snow\n" +
                     "-windtimer n\tseconds between gusts, roughly (default 30)\n" +
                     "-wsnowdepth n\tdepth of the snow on windows (default 30, 0 for none)\n" +
                     "-ssnowdepth n\tdepth of the snow on the ground (default 50, 0 for none)\n" +
@@ -54,6 +56,7 @@ namespace WindoX11Toys.XSnow
                 case "-sc": SnowColor = args.Color(); return true;
                 case "-size": Size = args.Number(0.5, 4, false); return true;
                 case "-nowind": Wind = false; return true;
+                case "-nostir": Stir = false; return true;
                 case "-windtimer": WindTimer = args.Number(1, 3600, false); return true;
                 case "-wsnowdepth": WindowDepth = (int)args.Number(0, 200, true); return true;
                 case "-ssnowdepth": ScreenDepth = (int)args.Number(0, 200, true); return true;
@@ -78,6 +81,7 @@ namespace WindoX11Toys.XSnow
             if (SnowColor != d.SnowColor) s += " -sc " + Hex(SnowColor);
             if (Size != d.Size) s += " -size " + Size.ToString(c);
             if (!Wind) s += " -nowind";
+            if (!Stir) s += " -nostir";
             if (WindTimer != d.WindTimer) s += " -windtimer " + WindTimer.ToString(c);
             if (WindowDepth != d.WindowDepth) s += " -wsnowdepth " + WindowDepth.ToString(c);
             if (ScreenDepth != d.ScreenDepth) s += " -ssnowdepth " + ScreenDepth.ToString(c);

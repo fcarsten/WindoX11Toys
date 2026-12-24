@@ -50,6 +50,8 @@ message, and the tray icons are there.
       through them, and after some seconds nothing is left in front.
 - [ ] With snow on some windows, point at a window's preview in the taskbar until the other windows
       disappear: their snow disappears too, and is back, no less than before, when they are.
+- [ ] Move the mouse quickly across the desktop: the flakes around it swirl, and it takes a little
+      off the snow that it passes. Dragging a window gently still leaves its snow on.
 - [ ] After some minutes the desktop icons have small caps of snow. Drag an icon elsewhere: some of
       the snow goes with it, and the rest drops right away. Untick "Snow on desktop icons" in
       the tray menu of xsnow: all of them drop.
@@ -82,6 +84,7 @@ After each step, check that all is fine and that snow and farm are still behind 
 ## 4. Two screens
 
 - [ ] Snow, farm and roaches are on both screens. If you can, give the screens different scaling.
+- [ ] Gusts of wind reach all screens at the same time, and Santa flies from one screen to the next.
 - [ ] Unplug one screen and connect it again: the toys rearrange themselves, and each screen gets
       its own farm back.
 - [ ] Change resolution and scaling: the same. The farm starts afresh, and the old one returns with
@@ -97,7 +100,8 @@ After each step, check that all is fine and that snow and farm are still behind 
 - [ ] A live wallpaper program, started before the toys and then after them: snow and farm go in
       front of the icons within about 20 seconds, and the tray menu says why. No flicker.
 - [ ] Remote Desktop to this PC, and switching to another user and back: fine afterwards.
-- [ ] A taskbar that hides itself, with a maximized window: cat and eyes stay visible.
+- [ ] A taskbar that hides itself, with a maximized window: cat and eyes stay visible. Without one,
+      the snow on the ground goes up and down with the taskbar, on each screen.
 - [ ] A program that runs as administrator: snow and roaches react to its window within about
       2 seconds.
 - [ ] High contrast, another desktop shell, a tablet, or Windows on ARM: fine.
