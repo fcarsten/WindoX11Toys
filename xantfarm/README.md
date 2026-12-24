@@ -41,8 +41,8 @@ in the [main README](../README.md).
 ## Two styles
 
 - **Modern** is in the manner of today's pixel art games. Grass and flowers grow on the surface
-  until sand buries them. Below are dirt, pebbles and roots, and more and more rock further
-  down, with a few things to find. Tunnels show the same ground as a dark wall at the back.
+  until sand buries them. Below are dirt, gravel and roots, and a few things to find. The ants
+  dig their way around the boulders. Tunnels show the same ground as a dark wall at the back.
 - **Classic** is plain and blocky, in the spirit of the original: a line of grass on brown soil,
   chequered yellow sand and black ants. The desktop background shows through the tunnels. If
   the soil or the ants would be hard to see against it, they get another shade of brown, also
@@ -58,8 +58,8 @@ minutes and on exit, in `%LOCALAPPDATA%\WindoX11Toys\xantfarm.txt`. Unticking th
 that file.
 
 `-checkpoint` does the same with a file of your choice. The file is plain text and can be
-edited while xantfarm is not running: `#` is dirt, `o` is sand, `.` is a tunnel and a space is
-open air. If xantfarm cannot make sense of it, it starts a new farm and leaves a copy that
+edited while xantfarm is not running: `#` is dirt, `o` is sand, `.` is a tunnel, `@` is rock and
+a space is open air. If xantfarm cannot make sense of it, it starts a new farm and leaves a copy that
 ends in `.bad`.
 
 Each screen has its own farm, which belongs to the size of that screen. After a change of

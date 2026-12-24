@@ -6,7 +6,7 @@ using System.Linq;
 
 namespace WindoX11Toys.XAntFarm
 {
-    internal enum Cell : byte { Sky, Tunnel, Dirt, Sand }
+    internal enum Cell : byte { Sky, Tunnel, Dirt, Sand, Rock }
 
     /// <summary>The world of one screen: a grid of cells, and the places where the ants dig.</summary>
     internal sealed class Farm
@@ -63,6 +63,41 @@ namespace WindoX11Toys.XAntFarm
                 top[x] = Headroom + (int)Math.Round(1.6 * Math.Sin(a + x / 37.0) + 1.1 * Math.Sin(b + x / 13.0));
                 for (int y = top[x]; y < height; y++) cells[y * width + x] = Cell.Dirt;
             }
+            AddRocks();
+        }
+
+        // Boulders, more of them further down, which the ants have to dig around.
+        void AddRocks()
+        {
+            const int CellsPerRock = 2400, Apart = 5;
+            int first = Headroom + Shallow + 6, rows = Height - first;
+            for (int n = Width * Math.Max(0, rows) / CellsPerRock; n > 0; n--)
+            {
+                double rx = 3 + 6 * rnd.NextDouble() * rnd.NextDouble() + 2 * rnd.NextDouble(), ry = rx * (0.55 + 0.25 * rnd.NextDouble());
+                double a = rnd.NextDouble() * 6, b = rnd.NextDouble() * 6;
+                for (int tries = 0; tries < 10; tries++)
+                {
+                    int cx = rnd.Next(Width), cy = first + (int)(rows * Math.Sqrt(rnd.NextDouble()));
+                    if (!IsAllDirt(cx, cy, (int)(rx * 1.3) + Apart, (int)(ry * 1.3) + Apart)) continue;
+                    for (int y = Math.Max(0, cy - (int)(ry * 1.3)); y <= Math.Min(Height - 1, cy + ry * 1.3); y++)
+                        for (int x = Math.Max(0, cx - (int)(rx * 1.3)); x <= Math.Min(Width - 1, cx + rx * 1.3); x++)
+                        {
+                            double dx = (x - cx) / rx, dy = (y - cy) / ry, angle = Math.Atan2(dy, dx);
+                            double edge = 1 + 0.16 * Math.Sin(2 * angle + a) + 0.12 * Math.Sin(3 * angle + b);
+                            if (dx * dx + dy * dy <= edge * edge) cells[y * Width + x] = Cell.Rock;
+                        }
+                    break;
+                }
+            }
+        }
+
+        bool IsAllDirt(int cx, int cy, int rx, int ry)
+        {
+            if (cy - ry < Headroom + Shallow) return false;
+            for (int y = cy - ry; y <= Math.Min(Height - 1, cy + ry); y++)
+                for (int x = Math.Max(0, cx - rx); x <= Math.Min(Width - 1, cx + rx); x++)
+                    if (this[x, y] != Cell.Dirt) return false;
+            return true;
         }
 
         public Cell this[int x, int y] { get { return cells[y * Width + x]; } }
@@ -254,9 +289,10 @@ namespace WindoX11Toys.XAntFarm
                 f.Y += Math.Sin(f.Angle);
                 if (f.Shaft && f.Y >= Height - 3) return 0;
                 int got = 0, cx = (int)Math.Round(f.X), cy = (int)Math.Round(f.Y);
+                if (Inside(cx, cy) && this[cx, cy] == Cell.Rock) return 0;
                 for (int y = cy - 1; y <= cy + 1; y++)
                     for (int x = cx - 1; x <= cx + 1; x++)
-                        if (Inside(x, y) && y < Height - 1 && this[x, y] >= Cell.Dirt) { Set(x, y, Cell.Tunnel); got++; }
+                        if (Inside(x, y) && y < Height - 1 && (this[x, y] == Cell.Dirt || this[x, y] == Cell.Sand)) { Set(x, y, Cell.Tunnel); got++; }
                 if (got > 0) return got;
             }
             return 0;
@@ -378,7 +414,7 @@ namespace WindoX11Toys.XAntFarm
 
         // ---- Checkpoint -------------------------------------------------------------------
 
-        const string Letters = " .#o";       // in the order of Cell
+        const string Letters = " .#o@";       // in the order of Cell
 
         public void Write(TextWriter w)
         {
@@ -395,6 +431,7 @@ namespace WindoX11Toys.XAntFarm
         public static Farm Read(TextReader r, int width, int height, Random rnd)
         {
             var farm = new Farm(width, height, rnd);
+            bool rocks = false;
             string[] words = (r.ReadLine() ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             if (words.Length == 0 || words[0] != "entrances") throw new FormatException("entrances expected");
             foreach (string word in words.Skip(1))
@@ -412,6 +449,7 @@ namespace WindoX11Toys.XAntFarm
                     int c = Letters.IndexOf(line[x]);
                     if (c < 0) throw new FormatException("unknown character");
                     farm.cells[y * width + x] = (Cell)c;
+                    rocks |= c == (int)Cell.Rock;
                     if (c == (int)Cell.Tunnel && y >= Headroom) farm.Dug++;
                 }
             }
@@ -420,6 +458,7 @@ namespace WindoX11Toys.XAntFarm
                 farm.top[x] = 0;
                 while (farm.top[x] < height - 1 && farm[x, farm.top[x]] < Cell.Dirt) farm.top[x]++;
             }
+            if (!rocks) farm.AddRocks();     // saved before there were any
             return farm;
         }
     }

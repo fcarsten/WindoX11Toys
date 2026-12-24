@@ -118,7 +118,8 @@ namespace WindoX11Toys.XAntFarm
             int cx = x / Dots, cy = y / Dots;
             switch (Farm[cx, cy])
             {
-                case Cell.Dirt: return cy > 0 && Farm[cx, cy - 1] == Cell.Sky ? grass : dirt;
+                case Cell.Dirt:
+                case Cell.Rock: return cy > 0 && Farm[cx, cy - 1] == Cell.Sky ? grass : dirt;
                 case Cell.Sand: return ((x + y) & 1) == 0 ? sand : sand2;
                 case Cell.Tunnel: return air;
                 default: return 0;

@@ -5,8 +5,8 @@ using System.Drawing;
 namespace WindoX11Toys.XAntFarm
 {
     /// <summary>
-    /// In the manner of today's pixel art games: grass on top, below it dirt with pebbles and more
-    /// and more stone, and things to find. Tunnels show the same ground as a dark back wall.
+    /// In the manner of today's pixel art games: grass on top, below it dirt with gravel and some
+    /// boulders, and things to find. Tunnels show the same ground as a dark back wall.
     /// </summary>
     internal sealed class ModernLook : Look
     {
@@ -119,9 +119,7 @@ namespace WindoX11Toys.XAntFarm
 
         int Material(int x, int y, float depth, int down)
         {
-            // Rock in patches, more of them further down.
-            float rock = Smooth(x / 26f, y / 15f) * 0.7f + Smooth(x / 9f + 70, y / 7f) * 0.3f;
-            if (rock > 0.82f - 0.36f * depth && down > 14) return Stone * Shades + Boulder(x, y, 9);
+            if (Farm[(x - seed) / Dots, y / Dots] == Cell.Rock) return Stone * Shades + Grain(x, y);
             int pebble = Pebble(x, y);
             if (pebble >= 0 && down > 5) return Stone * Shades + pebble;
             float clay = Smooth(x / 40f + 300, y / 6f + 90) + depth * 0.15f;
@@ -132,31 +130,20 @@ namespace WindoX11Toys.XAntFarm
             return (clay > 0.72f ? Clay : Dirt) * Shades + shade;
         }
 
-        // Rounded stones that fill the space, lit from the top left.
-        int Boulder(int x, int y, int size)
+        // The inside of a boulder: large patches and a few cracks.
+        static int Grain(int x, int y)
         {
-            int cx = x / size, cy = y / size;
-            float best = 1e9f, next = 1e9f, bx = 0, by = 0;
-            for (int j = cy - 1; j <= cy + 1; j++)
-                for (int i = cx - 1; i <= cx + 1; i++)
-                {
-                    float dx = x - (i + 0.15f + 0.7f * Hash(i, j + 500)) * size, dy = (y - (j + 0.15f + 0.7f * Hash(i + 900, j)) * size) * 1.35f;
-                    float d = (float)Math.Sqrt(dx * dx + dy * dy);
-                    if (d < best) { next = best; best = d; bx = dx; by = dy; }
-                    else if (d < next) next = d;
-                }
-            float edge = next - best;
-            if (edge < 1.3f) return 0;
-            float slope = bx + by;
-            return edge < 3.4f && slope < -1 ? 3 : slope > 2.5f ? 1 : 2;
+            float patch = Smooth(x / 5f + 30, y / 3.5f + 60), crack = Smooth(x / 7f + 200, y / 7f + 110) - 0.5f;
+            if (Math.Abs(crack) < 0.025f) return 0;
+            return patch < 0.36f || Hash(x, y + 5000) < 0.04f ? 1 : patch > 0.78f ? 3 : 2;
         }
 
         int Pebble(int x, int y)
         {
             const int Size = 11;
             int i = x / Size, j = y / Size;
-            if (Hash(i + 40, j + 60) > 0.42f) return -1;
-            float rx = 1.3f + Hash(i, j) * 2f, ry = rx * 0.75f;
+            if (Hash(i + 40, j + 60) > 0.26f) return -1;
+            float rx = 0.9f + Hash(i, j) * 1.1f, ry = rx * 0.75f;
             float dx = x % Size - 3.5f - Hash(i + 11, j) * 4, dy = y % Size - 3 - Hash(i, j + 11) * 5;
             float d = dx * dx / (rx * rx) + dy * dy / (ry * ry);
             return d > 1 ? -1 : dx + dy < -0.8f ? 3 : dx + dy > 1.2f ? 0 : 2;
@@ -185,8 +172,19 @@ namespace WindoX11Toys.XAntFarm
                     int x = px * Plot + (int)(Hash(px, py + 320) * (Plot - 10)), y = py * Plot + (int)(Hash(px, py + 330) * (Plot - 8));
                     if (y < (Farm.Headroom + 12) * Dots) continue;
                     if (what < 0.1f) Stamp(Finds[what < 0.055f ? 0 : 1], x, y, Bone);
-                    else if (what < 0.32f && y < height && x < width && ground[y * width + x] / Shades == Stone) Stamp(Crystal, x, y, Gem + (int)(what * 1000) % 3);
                 }
+            // Crystals sit in the middle of large boulders.
+            for (int y = Farm.Headroom * Dots; y < height - Crystal.Length; y += 3)
+                for (int x = 0; x < width - Crystal[0].Length; x += 5)
+                    if (Hash(x + seed, y + 340) < 0.12f && InRock(x, y)) Stamp(Crystal, x, y, Gem + (int)(Hash(x, y + 350) * 3));
+        }
+
+        bool InRock(int left, int top)
+        {
+            for (int y = top - 2; y < top + Crystal.Length + 2; y += 2)
+                for (int x = left - 2; x < left + Crystal[0].Length + 2; x += 2)
+                    if (x < 0 || x >= width || y >= height || Farm[x / Dots, y / Dots] != Cell.Rock || ground[y * width + x] / Shades != Stone) return false;
+            return true;
         }
 
         void Stamp(string[] rows, int left, int top, int kind)
@@ -241,6 +239,8 @@ namespace WindoX11Toys.XAntFarm
         {
             Cell cell = At(x, y);
             byte what = ground[y * width + x];
+            if (cell == Cell.Rock) return RockDot(x, y, what);
+            if (cell == Cell.Dirt && Farm[x / Dots, y / Dots] == Cell.Rock) what = Dirt * Shades + 2;      // a corner of the rock
             if (cell == Cell.Sky)
             {
                 if (what == Nothing) return 0;
@@ -267,6 +267,23 @@ namespace WindoX11Toys.XAntFarm
             if (!IsSolid(x, y + 1) || !IsSolid(x - 1, y) || !IsSolid(x + 1, y)) return rimDark[what / Shades * Deepest + deep];
             return solid[what * Deepest + deep];
         }
+
+        // Lit from the top left, like everything else.
+        uint RockDot(int x, int y, byte what)
+        {
+            if (what == Nothing || (what / Shades != Stone && what / Shades != Gem && what / Shades != Gem + 1 && what / Shades != Gem + 2)) what = Stone * Shades + 2;
+            int deep = Darkness(x, y);
+            if (!IsRock(x, y + 1) || !IsRock(x + 1, y)) return rimDark[Stone * Deepest + deep];
+            if (!IsRock(x, y - 1) || !IsRock(x - 1, y)) return rimLight[Stone * Deepest + deep];
+            if (what / Shades == Stone)
+            {
+                if (!IsRock(x + 1, y + 2) || !IsRock(x + 2, y + 1)) what = Stone * Shades;
+                else if (!IsRock(x - 1, y - 2) || !IsRock(x - 2, y - 1)) what = Stone * Shades + 3;
+            }
+            return solid[what * Deepest + deep];
+        }
+
+        bool IsRock(int x, int y) { return y >= height || x < 0 || x >= width || At(x, y) == Cell.Rock; }
 
         uint SandDot(int x, int y)
         {
@@ -297,7 +314,15 @@ namespace WindoX11Toys.XAntFarm
             if (cx == 0 || cy == 0 || cx == Farm.Width - 1 || cy == Farm.Height - 1) return own;
             Cell beside = Farm[cx + sx, cy], over = Farm[cx, cy + sy];
             bool there = beside >= Cell.Dirt;
-            if (there == own >= Cell.Dirt || there != over >= Cell.Dirt) return own;
+            if (there != over >= Cell.Dirt) return own;
+            if (there == own >= Cell.Dirt)
+            {
+                // The same between rock and dirt.
+                bool rock = beside == Cell.Rock;
+                if (rock == (own == Cell.Rock) || rock != (over == Cell.Rock) || rock == (Farm[cx - sx, cy] == Cell.Rock) ||
+                    rock == (Farm[cx, cy - sy] == Cell.Rock)) return own;
+                return there ? beside : own;
+            }
             // Not if that would cut through something thin.
             if (there == Farm[cx - sx, cy] >= Cell.Dirt || there == Farm[cx, cy - sy] >= Cell.Dirt) return own;
             return beside < over ? beside : over;
