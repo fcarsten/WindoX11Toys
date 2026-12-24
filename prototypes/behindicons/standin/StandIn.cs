@@ -6,8 +6,9 @@ using System.Windows.Forms;
 
 /// <summary>
 /// A small window built like the Windows 11 desktop, to test behindicons without touching the
-/// real one. Prints its handle and takes commands: front, rebuild, over, extra, hang, exit.
-/// With the argument bare there is no window for the wallpaper until the command rebuild.
+/// real one. Prints its handle and takes commands: front, rebuild, lose,
+/// over, extra, hang, exit. With the argument bare there is no window for the wallpaper until it is
+/// asked for or the command rebuild. With the argument deaf it does not react to being asked.
 /// With the argument legacy it has the layout from before Windows 11 24H2.
 /// </summary>
 static class StandIn
@@ -24,12 +25,24 @@ static class StandIn
     [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint c);
     [DllImport("gdi32.dll")] static extern IntPtr CreateSolidBrush(uint c);
 
-    static readonly WndProc proc = DefWindowProc;
+    static readonly WndProc proc = DefWindowProc, hostProc = HostProc;
+    static bool deaf;
     static IntPtr host, icons, wallpaper;
+
+    static IntPtr HostProc(IntPtr h, uint m, IntPtr w, IntPtr l)
+    {
+        if (m == 0x052C)
+        {
+            Console.WriteLine("asked " + w + " " + l);
+            if (!deaf && wallpaper == IntPtr.Zero && w == (IntPtr)0xD && l == (IntPtr)1) MakeWallpaper();
+            return IntPtr.Zero;
+        }
+        return DefWindowProc(h, m, w, l);
+    }
 
     static void Register(string name, uint color)
     {
-        var c = new WNDCLASS { Proc = proc, Name = name, Brush = CreateSolidBrush(color) };
+        var c = new WNDCLASS { Proc = name == "StandInDesktop" ? hostProc : proc, Name = name, Brush = CreateSolidBrush(color) };
         RegisterClass(ref c);
     }
 
@@ -43,13 +56,14 @@ static class StandIn
     [STAThread]
     static void Main(string[] args)
     {
+        deaf = args.Length > 0 && args[0] == "deaf";
         Register("StandInDesktop", 0); Register("WorkerW", 0x806040); Register("SHELLDLL_DefView", 0xFF00FF); Register("Icon", 0x40FFFF);
         // Topmost, not activated, not on the taskbar; the third style is what the real one has.
         host = CreateWindowEx(8 | 0x80 | 0x8000000 | (args.Length > 0 && args[0] == "legacy" ? 0 : 0x200000), "StandInDesktop", "", unchecked((int)0x90000000), 40, 900, 360, 240, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
         icons = Child("SHELLDLL_DefView", 0x80000, 360, 240);
         SetLayeredWindowAttributes(icons, 0xFF00FF, 255, 1);          // only the "icon" is opaque
         CreateWindowEx(0, "Icon", "", 0x50000000, 150, 60, 60, 60, icons, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
-        if (args.Length == 0 || args[0] != "bare") MakeWallpaper();
+        if (args.Length == 0 || (args[0] != "bare" && !deaf)) MakeWallpaper();
         Console.WriteLine(host.ToInt64());
         var ui = new WindowsFormsSynchronizationContext();
         var reader = new Thread(() =>
@@ -77,6 +91,7 @@ static class StandIn
             case "rebuild":
                 if (wallpaper != IntPtr.Zero) DestroyWindow(wallpaper);
                 MakeWallpaper(); break;
+            case "lose": DestroyWindow(wallpaper); wallpaper = IntPtr.Zero; break;
             case "extra": Child("Icon", 0, 5, 5); break;
             case "over": SetWindowPos(wallpaper, icons, 0, 0, 0, 0, 0x13); break;       // directly behind the icons
             case "hang": Thread.Sleep(3000); break;

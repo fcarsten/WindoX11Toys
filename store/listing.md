@@ -75,6 +75,8 @@ area, possibly behind the ^ arrow. Its menu has the settings and Exit.
 - xroach also stays below the windows. Minimize them to see the roaches run.
 - "Start when I sign in" in the menu is off at first. It uses the startup task of the package.
 - To draw behind the desktop icons, xsnow and xantfarm place a child window in the desktop window, which is
-  not documented. It changes no settings, ends with the program, and the program checks that it works and
+  not documented. If Explorer has no separate window for the wallpaper yet, they first ask it to make one,
+  with a message that is not documented either (0x052C). That window stays until Explorer restarts. Nothing
+  else stays, no settings are changed, and the program checks that it works and
   otherwise draws in front of the icons. "Behind the desktop icons" in the menu switches it off. If this
   conflicts with policy 10.2.8, please tell us, and we will leave it out.

@@ -13,10 +13,12 @@ Both write what they find to `report.txt` next to the program.
 ## How it works
 
 1. It looks at the desktop window. Since Windows 11 24H2 this holds a window with the icons
-   and, behind that, one with the wallpaper. On one PC with 25H2 the one for the wallpaper was
-   missing. It accepts that 20 seconds after Explorer has started. If anything else is different, it
-   stays away.
-2. It adds a window of its own directly behind the icons, which lets clicks through.
+   and, behind that, one with the wallpaper. If anything is different, it stays away.
+   On one PC with 25H2 the one for the wallpaper was missing, and without it nothing of ours
+   appeared. With `-attach` it then asks Explorer to make it, by sending the undocumented message
+   0x052C to the desktop window, as live wallpaper programs do. It does so once, and not in
+   the first 20 seconds after Explorer has started. The window stays until Explorer restarts.
+2. It adds a window of its own between the two, which lets clicks through.
 3. It draws with DirectComposition, which is documented. The method that the toys use
    (`UpdateLayeredWindow`) reports success there, but nothing appears.
 4. It checks four times a second that its window is still there, in the right place and order.
@@ -33,9 +35,11 @@ respond for about 5 seconds, the program ends itself, which removes the window.
 
 - With `standin`, a small window that is built like the desktop, using xsnow and xantfarm: both
   at once, transparency, icon in front, clean removal, wrong order, wallpaper window replaced,
-  wallpaper window missing or turning up late, unknown window, desktop frozen for 3 seconds, desktop gone and back, old layout, a picture that
+  wallpaper window missing and made on request or not at all, unknown window, desktop frozen for 3 seconds, desktop gone and back, old layout, a picture that
   does not appear, program frozen for 8 seconds, and our own thread stuck.
 - On a real desktop, on one PC with one screen: an earlier version of this program, and the toys.
+- On a second PC, with 25H2 and one screen, where the window with the wallpaper was missing: Explorer
+  made it when asked, and the picture appeared. That was a run of 20 seconds.
 
 ## To do on a PC that is not essential
 
@@ -43,7 +47,8 @@ Copy `behindicons.exe` to it. Save your work there first. If the desktop stops r
 `behindicons.exe` in Task Manager (Ctrl+Shift+Esc), and if that is not enough, restart
 "Windows Explorer" there.
 
-1. Run `behindicons`. Go on only if it says "the desktop is as expected".
+1. Run `behindicons`. Go on only if it says "the desktop is as expected", or that
+   the window with the wallpaper is missing.
 2. Run `behindicons -attach -seconds 20` with some of the desktop visible. Expected: brown ground,
    blue water that the wallpaper shines through and an orange ball, all **behind** the icons.
    The report ends with "RESULT: works", and the picture goes away.

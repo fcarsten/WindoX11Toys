@@ -25,6 +25,7 @@ namespace WindoX11Toys
 
         readonly List<DesktopChild> children = new List<DesktopChild>();
         DesktopHost host;
+        IntPtr asked;                        // the desktop that we have asked for the window with the wallpaper
         bool on, worked, seen, remembered;
         string givenUp;
         int tries, breaks, odd, unseen;
@@ -39,7 +40,7 @@ namespace WindoX11Toys
         public bool On
         {
             get { return on; }
-            set { on = value; givenUp = null; tries = breaks = 0; retryAt = 0; worked = false; }
+            set { on = value; givenUp = null; tries = breaks = 0; retryAt = 0; worked = false; asked = IntPtr.Zero; }
         }
 
         /// <summary>True as long as there is hope.</summary>
@@ -68,6 +69,14 @@ namespace WindoX11Toys
         public bool Prepare(double nowMs)
         {
             string problem = DesktopHost.Find(out host);
+            if (problem != null && host.MayAsk && asked != host.Window)
+            {
+                asked = host.Window;
+                tries = 0;
+                Report(problem + ", asking Explorer for it");
+                if (!host.AskForWallpaper()) Report("no answer");
+                problem = DesktopHost.Find(out host);
+            }
             if (problem != null) Failed(problem, nowMs);
             return problem == null;
         }
@@ -88,6 +97,7 @@ namespace WindoX11Toys
             tries = odd = unseen = 0;
             seen = remembered = false;
             worked = true;
+            asked = IntPtr.Zero;
             since = nowMs;
             checkAt = lookAt = 0;
             Report("attached " + children.Count + " window(s), drawing with the " + (children.Count > 0 && children[0].UsesHardware ? "graphics card" : "processor"));
@@ -103,7 +113,7 @@ namespace WindoX11Toys
             if (!host.Exists) { Report("no desktop"); return; }       // nothing wrong, just wait
             tries++;
             Report("try " + tries + ": " + problem);
-            if (tries >= host.WorthTries || (tries >= QuickTries && !worked && host.Settled)) GiveUp(problem);
+            if (tries >= host.WorthTries || (tries >= QuickTries && (asked == host.Window || (!worked && host.Settled)))) GiveUp(problem);
         }
 
         void GiveUp(string problem)

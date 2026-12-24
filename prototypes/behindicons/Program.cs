@@ -68,6 +68,7 @@ namespace WindoX11Toys.BehindIconsTest
             string problem = DesktopHost.Find(out host);
             Describe(host.Window, 0);
             Say(problem == null ? "the desktop is as expected" : "NOT possible: " + problem);
+            if (host.LacksWallpaper) Say("with -attach it asks Explorer for that window");
             if (!attach) return problem == null ? 0 : 1;
 
             var surfaces = new List<ISurface>();
@@ -118,6 +119,8 @@ namespace WindoX11Toys.BehindIconsTest
                 Thread.Sleep(30);
             }
             bool attached = behind.Active;
+            Say("the desktop now:");
+            Describe(Native.GetShellWindow() == IntPtr.Zero || DesktopHost.StandIn != IntPtr.Zero ? host.Window : Native.GetShellWindow(), 0);
             clear();
             if (frames > 0) Say(string.Format(CultureInfo.InvariantCulture, "{0} frames, {1:0.0} ms each to hand over the picture", frames, presenting.Elapsed.TotalMilliseconds / frames));
             Say("RESULT: " + (!behind.Wanted ? "NOT possible, a toy would draw in front of the icons now" : !attached ? "NOT attached at the end, was still waiting to try again" :

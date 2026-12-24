@@ -7,9 +7,9 @@ namespace WindoX11Toys
 {
     /// <summary>
     /// The desktop as Windows 11 builds it since version 24H2: a window with two children, the
-    /// icons in front and the wallpaper behind. On some PCs the one for the wallpaper is missing, and
-    /// the desktop window seems to show it by itself. None of this is documented, so anything that
-    /// is not as expected is a reason to stay away. This class only looks.
+    /// icons in front and the wallpaper behind. On some PCs the one for the wallpaper is missing until
+    /// a program asks for it, and without it nothing of ours appears. None of this is documented, so
+    /// anything that is not as expected is a reason to stay away. Only AskForWallpaper changes anything.
     /// </summary>
     internal sealed class DesktopHost
     {
@@ -19,10 +19,10 @@ namespace WindoX11Toys
         /// <summary>For tests: a window to use in place of the desktop.</summary>
         public static IntPtr StandIn = IntPtr.Zero;
 
-        public IntPtr Window, Icons;
-        /// <summary>Zero if there is none.</summary>
-        public IntPtr Wallpaper;
-        bool wallpaperMayCome;
+        public IntPtr Window, Icons, Wallpaper;
+
+        /// <summary>True if all is as expected, except that there is no window for the wallpaper.</summary>
+        public bool LacksWallpaper { get; private set; }
 
         /// <summary>How many tries, a second apart, the last problem is worth.</summary>
         public int WorthTries { get; private set; }
@@ -44,6 +44,21 @@ namespace WindoX11Toys
             catch (System.ComponentModel.Win32Exception) { return false; }  // we may not know
         }
 
+        /// <summary>False soon after Explorer has started, as it may still make the window by itself.</summary>
+        public bool MayAsk { get { return LacksWallpaper && RunsFor(WallpaperSeconds); } }
+
+        /// <summary>
+        /// Asks Explorer to make the window for the wallpaper, as live wallpaper programs do. The
+        /// message is not documented. The window stays until Explorer ends. Returns whether
+        /// Explorer has answered, which does not mean that it did it.
+        /// </summary>
+        public bool AskForWallpaper()
+        {
+            IntPtr result;
+            return SendMessageTimeout(Window, WM_SPLIT_DESKTOP, (IntPtr)0xD, (IntPtr)1, 2, 1000, out result) != IntPtr.Zero;
+        }
+
+        const uint WM_SPLIT_DESKTOP = 0x052C;      // our name for it
         const int SettlingSeconds = 120, WallpaperSeconds = 20;
         const int Starting = 30, Changing = 10, Lasting = 1;      // Explorer can take a while after signing in
 
@@ -72,7 +87,6 @@ namespace WindoX11Toys
             if (!owner.Equals("explorer", StringComparison.OrdinalIgnoreCase)) return "the desktop belongs to " + owner;
             if ((Native.GetWindowLong(w, Native.GWL_EXSTYLE) & Native.WS_EX_NOREDIRECTIONBITMAP) == 0) return "this needs Windows 11 24H2 or later";
             if (!AreDpiAwarenessContextsEqual(GetWindowDpiAwarenessContext(w), GetThreadDpiAwarenessContext())) return "the desktop handles scaling differently";
-            host.wallpaperMayCome = !host.RunsFor(WallpaperSeconds);
             string problem = host.Look();
             if (problem != null) return problem;
             IntPtr result;
@@ -93,6 +107,7 @@ namespace WindoX11Toys
         public string Look()
         {
             Icons = Wallpaper = IntPtr.Zero;
+            LacksWallpaper = false;
             WorthTries = Changing;
             uint pid = Native.ProcessOf(Window);
             foreach (IntPtr c in Children())
@@ -107,10 +122,10 @@ namespace WindoX11Toys
                 else if (name == "WorkerW" && Icons != IntPtr.Zero) { if (Wallpaper == IntPtr.Zero) Wallpaper = c; }
                 else return "there is an unknown window on the desktop (" + name + ")";
             }
-            bool waiting = Wallpaper == IntPtr.Zero && wallpaperMayCome;
-            if (Icons == IntPtr.Zero || waiting) WorthTries = Starting;
+            if (Icons == IntPtr.Zero || Wallpaper == IntPtr.Zero) WorthTries = Starting;
+            LacksWallpaper = Icons != IntPtr.Zero && Wallpaper == IntPtr.Zero;
             return Icons == IntPtr.Zero ? "the window with the icons is missing" :
-                waiting ? "the window with the wallpaper is missing" : null;
+                LacksWallpaper ? "the window with the wallpaper is missing" : null;
         }
 
         /// <summary>True for the windows of all our toys.</summary>

@@ -63,6 +63,8 @@ the icons, untick "Behind the desktop icons" in the tray menu, or use the option
 - It needs Windows 11 24H2 or later, and parts of Windows that are not documented, so an update
   can put an end to it. The toy keeps checking that it works. If it does not, the toy draws in
   front of the icons and the tray menu says why. To try again, untick and tick the item.
+- On some PCs, Windows has no separate window for the wallpaper until a program asks for it. The toy
+  does that if necessary. You should not notice, and it lasts until Windows Explorer restarts.
 - Changing between the two starts the snow afresh. The ant farm stays.
 - It does not work together with a live wallpaper program that uses the same place.
 - If the part of the toy that is tied to the desktop stops responding for some seconds, the toy
