@@ -49,7 +49,12 @@ namespace WindoX11Toys.XNeko
 
         protected override string OwnArguments()
         {
-            string s = string.Format(CultureInfo.InvariantCulture, "-speed {0} -idle {1} -size {2}", Speed, Idle, Size);
+            var d = new Options();
+            var c = CultureInfo.InvariantCulture;
+            string s = "";
+            if (Speed != d.Speed) s += " -speed " + Speed.ToString(c);
+            if (Idle != d.Idle) s += " -idle " + Idle.ToString(c);
+            if (Size != d.Size) s += " -size " + Size.ToString(c);
             if (!Ground) s += " -classic";
             if (Tora) s += " -tora";
             if (Fur.HasValue) s += " -bg " + Hex(Fur.Value);

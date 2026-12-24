@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -78,13 +80,14 @@ namespace WindoX11Toys
         public static int Launch(string programName, string[] args, ToyOptions opt, Func<Toy> create)
         {
             name = programName;
-            try { opt.Parse(args); }
+            ToyOptions given = opt.Fresh();
+            try { given.Parse(args); }
             catch (ArgumentException e)
             {
                 MessageBox.Show(e.Message + "\n\n" + opt.Usage(name), name, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return 2;
             }
-            if (opt.Help)
+            if (given.Help)
             {
                 MessageBox.Show(opt.Usage(name), name);
                 return 0;
@@ -94,7 +97,7 @@ namespace WindoX11Toys
             // been started at sign-in, so it writes the details to a file and goes away.
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             Application.ThreadException += (sender, e) => Fail(e.Exception);
-            try { return Start(opt, create); }
+            try { return Start(args, given.Exit, opt, create); }
             catch (Exception e) { Fail(e); return 1; }
         }
 
@@ -112,7 +115,23 @@ namespace WindoX11Toys
             catch (Exception) { }
         }
 
-        static int Start(ToyOptions opt, Func<Toy> create)
+        // Settings used to be in the sign-in entry. If that has just started us, its options are not
+        // meant to be just for this time.
+        static string[] TakeOverOldEntry(string[] args, Settings settings, double delay)
+        {
+            try
+            {
+                string old = Autostart.OldArguments(name, delay);
+                if (old == null) return args;
+                settings.Adopt(old);
+                Autostart.Renew(name, delay);
+                if (args.SequenceEqual(Settings.Split(old))) return new[] { "-delay", delay.ToString(CultureInfo.InvariantCulture) };
+            }
+            catch (Exception e) { if (!IsAccessError(e)) throw; }
+            return args;
+        }
+
+        static int Start(string[] args, bool stop, ToyOptions opt, Func<Toy> create)
         {
             bool first;
             EventWaitHandle exit;
@@ -124,7 +143,7 @@ namespace WindoX11Toys
             }
             using (exit)
             {
-                if (opt.Exit)
+                if (stop)
                 {
                     if (!first) exit.Set();
                     return 0;
@@ -140,14 +159,18 @@ namespace WindoX11Toys
                 try { Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.BelowNormal; }
                 catch (System.ComponentModel.Win32Exception) { }
                 Application.EnableVisualStyles();
+                var settings = new Settings(name, Settings.FileFor(name), opt);
+                settings.Load(TakeOverOldEntry(args, settings, opt.AutostartDelay));
+                if (StorePackage.StartedAtSignIn()) opt.DelayMinutes = opt.AutostartDelay;
                 Rest.Start(opt);
-                using (Toy toy = create()) Run(toy, opt, exit);
+                using (Toy toy = create()) Run(toy, opt, settings, exit);
+                settings.Finish();
                 Rest.Stop();
             }
             return 0;
         }
 
-        static void Run(Toy toy, ToyOptions opt, EventWaitHandle exit)
+        static void Run(Toy toy, ToyOptions opt, Settings settings, EventWaitHandle exit)
         {
             var menu = new ToyMenu();
             using (menu.Strip)
@@ -161,7 +184,8 @@ namespace WindoX11Toys
                 toy.BuildMenu(menu);
                 menu.Separator();
                 menu.Toggle("&Rest while energy saver is on", () => !Rest.IgnoreSaver, on => Rest.IgnoreSaver = !on);
-                menu.Toggle("Start when I sign &in", AutostartEnabled, on => SetAutostart(on, opt));
+                menu.Toggle("Start when I sign &in", AutostartEnabled, on => SetAutostart(on, opt, settings));
+                menu.Note(() => settings.Keeping ? null : "Started with options, so changes are not saved");
                 menu.Command("E&xit", Application.ExitThread);
                 tray.Text = name;
                 tray.Icon = icon;
@@ -169,7 +193,7 @@ namespace WindoX11Toys
                 tray.Visible = true;
 
                 exitPoll.Interval = 500;
-                exitPoll.Tick += delegate { if (exit.WaitOne(0)) Application.ExitThread(); };
+                exitPoll.Tick += delegate { settings.Check(); if (exit.WaitOne(0)) Application.ExitThread(); };
                 exitPoll.Start();
 
                 Application.Run();
@@ -183,11 +207,13 @@ namespace WindoX11Toys
             catch (Exception e) { if (!IsAccessError(e)) throw; return false; }
         }
 
-        static void SetAutostart(bool on, ToyOptions opt)
+        static void SetAutostart(bool on, ToyOptions opt, Settings settings)
         {
             try
             {
-                if (on) Autostart.Enable(name, opt); else Autostart.Disable(name);
+                if (!on) { Autostart.Disable(name); return; }
+                Autostart.Enable(name, opt.AutostartDelay);
+                settings.KeepThese();        // or it would start with others
             }
             catch (Exception e)
             {

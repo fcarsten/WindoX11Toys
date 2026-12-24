@@ -64,7 +64,7 @@ namespace WindoX11Toys.XEyes
 
         protected override string OwnArguments()
         {
-            string s = string.Format(CultureInfo.InvariantCulture, "-geometry {0}x{1}{2}{3}{4}{5}",
+            string s = string.Format(CultureInfo.InvariantCulture, " -geometry {0}x{1}{2}{3}{4}{5}",
                 Width, Height, FromRight ? "-" : "+", X, FromBottom ? "-" : "+", Y);
             if (PupilColor.ToArgb() != Color.Black.ToArgb()) s += " -fg " + Hex(PupilColor);
             if (OutlineColor.ToArgb() != Color.Black.ToArgb()) s += " -outline " + Hex(OutlineColor);

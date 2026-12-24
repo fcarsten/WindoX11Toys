@@ -63,6 +63,7 @@ namespace WindoX11Toys
         [DllImport("shell32.dll")] public static extern int SHQueryUserNotificationState(out int state);
         [StructLayout(LayoutKind.Sequential)] public struct LASTINPUTINFO { public int Size; public uint Time; }
         [DllImport("user32.dll")] public static extern bool GetLastInputInfo(ref LASTINPUTINFO info);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] public static extern int GetCurrentPackageFullName(ref int length, StringBuilder name);
         [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
         [DllImport("user32.dll")] public static extern IntPtr GetShellWindow();
         [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);

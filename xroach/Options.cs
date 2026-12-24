@@ -46,9 +46,15 @@ namespace WindoX11Toys.XRoach
 
         protected override string OwnArguments()
         {
-            string s = string.Format(CultureInfo.InvariantCulture, "-roaches {0} -speed {1} -size {2} -rc {3} -rgc {4}",
-                Roaches, Speed, Size, Hex(RoachColor), Hex(GutsColor));
-            if (GradualMinutes > 0) s += " -gradual " + GradualMinutes.ToString(CultureInfo.InvariantCulture);
+            var d = new Options();
+            var c = CultureInfo.InvariantCulture;
+            string s = "";
+            if (Roaches != d.Roaches) s += " -roaches " + Roaches.ToString(c);
+            if (Speed != d.Speed) s += " -speed " + Speed.ToString(c);
+            if (Size != d.Size) s += " -size " + Size.ToString(c);
+            if (RoachColor != d.RoachColor) s += " -rc " + Hex(RoachColor);
+            if (GutsColor != d.GutsColor) s += " -rgc " + Hex(GutsColor);
+            if (GradualMinutes > 0) s += " -gradual " + GradualMinutes.ToString(c);
             if (Squish) s += " -squish";
             if (Classic) s += " -classic";
             return s;

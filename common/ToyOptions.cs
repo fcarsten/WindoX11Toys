@@ -9,6 +9,10 @@ namespace WindoX11Toys
     internal abstract class ToyOptions
     {
         public bool Exit, Help;
+        /// <summary>Forget the settings.</summary>
+        public bool Reset;
+        /// <summary>True after parsing an option that says what the toy should be like.</summary>
+        public bool HasOwn { get; private set; }
         /// <summary>Keep going while energy saver is on.</summary>
         public bool IgnoreSaver;
         /// <summary>Draw behind the desktop icons if Windows allows it.</summary>
@@ -24,21 +28,26 @@ namespace WindoX11Toys
 
         protected ToyOptions() { BehindIcons = CanGoBehindIcons; }
 
+        /// <summary>Another one of the same kind, with the defaults.</summary>
+        public ToyOptions Fresh() { return (ToyOptions)Activator.CreateInstance(GetType()); }
+
         /// <summary>One line per option, tab separated, without the shared ones.</summary>
         protected abstract string OwnUsage { get; }
 
         /// <summary>Handles one option, or returns false if it is unknown.</summary>
         protected abstract bool ParseOption(string name, ArgReader args);
 
-        /// <summary>The arguments that recreate the program's own current options.</summary>
+        /// <summary>The arguments that recreate the program's own current options. Only what differs from the
+        /// defaults, each with a space before it.</summary>
         protected abstract string OwnArguments();
 
         public string Usage(string program)
         {
-            return program + " [options]\n\n" + OwnUsage +
+            return program + " [options]\n\nWithout options it uses the settings from its tray menu.\n\n" + OwnUsage +
                 (CanGoBehindIcons ? "-infront\t\tdraw in front of the desktop icons, not behind them\n" : "") +
                 "-delay min\twait this many minutes before starting (default 0)\n" +
                 "-ignoresaver\tkeep going while energy saver is on\n" +
+                "-reset\t\tforget the saved settings\n" +
                 "-log file\t\tlog the windows it sees, for troubleshooting\n" +
                 "-exit\t\tstop the running " + program + "\n" +
                 "-help\t\tshow this text";
@@ -55,7 +64,8 @@ namespace WindoX11Toys
                 switch (name)
                 {
                     case "-delay": DelayMinutes = args.Number(0, 1440, false); break;
-                    case "-ignoresaver": IgnoreSaver = true; break;
+                    case "-ignoresaver": IgnoreSaver = HasOwn = true; break;
+                    case "-reset": Reset = true; break;
                     case "-exit": Exit = true; break;
                     case "-h": case "-?": case "-help": Help = true; break;
                     case "-log":
@@ -64,6 +74,7 @@ namespace WindoX11Toys
                         catch (Exception) { throw new ArgumentException("-log: cannot use the file name '" + file + "'"); }
                         break;
                     default:
+                        HasOwn = true;
                         if (CanGoBehindIcons && (name == "-infront" || name == "-behindicons")) { BehindIcons = name == "-behindicons"; break; }
                         if (!ParseOption(name, args)) throw new ArgumentException("Unknown option: " + a);
                         break;
@@ -71,10 +82,10 @@ namespace WindoX11Toys
             }
         }
 
-        /// <summary>Leaves out -log, which is for troubleshooting only.</summary>
-        public string ToArguments(double delayMinutes)
+        /// <summary>The options that make up the settings.</summary>
+        public string ToArguments()
         {
-            return OwnArguments() + (CanGoBehindIcons && !BehindIcons ? " -infront" : "") + (IgnoreSaver ? " -ignoresaver" : "") + " -delay " + delayMinutes.ToString(CultureInfo.InvariantCulture);
+            return (OwnArguments() + (CanGoBehindIcons && !BehindIcons ? " -infront" : "") + (IgnoreSaver ? " -ignoresaver" : "")).Trim();
         }
 
         protected static string Hex(Color c) { return string.Format("#{0:x2}{1:x2}{2:x2}", c.R, c.G, c.B); }

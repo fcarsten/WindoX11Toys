@@ -57,6 +57,11 @@ message, and the tray icons are there.
       the tray menu of xsnow: all of them drop.
 - [ ] Move, minimize and maximize some windows: snow settles on them, and roaches hide under them.
 
+- [ ] Change something in every tray menu, and move the eyes. Exit the toys and start them again
+      without options: everything is as you left it. Start one with an option, for example
+      `.\xsnow -snowflakes 500`: the tray menu says that changes are not saved. After that, a start
+      without options is as before.
+
 ## 2. Desktop changes
 
 - [ ] Change the wallpaper to another picture, to a plain colour, and to a slide show: fine.

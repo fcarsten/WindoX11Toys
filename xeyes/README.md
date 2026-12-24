@@ -25,8 +25,8 @@ them. Without these keys, clicks go through to whatever is behind the eyes.
 from the left and top of the main screen, `-X-Y` from the right and bottom. The size is for
 100% display scaling.
 
-The tray menu can pause the eyes, resize them, and switch staying on top on or off. If you tick "Start when I sign in", they come back at the size and place they had
-when you ticked it.
+The tray menu can pause the eyes, resize them, and switch staying on top
+on or off. They come back at the size and place they had last.
 
 Starting at sign-in, stopping and building work the same for all the toys and are described
 in the [main README](../README.md).

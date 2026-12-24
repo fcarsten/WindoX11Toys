@@ -18,8 +18,8 @@ original code or artwork. See [the originals](#the-originals) for credits.
 Download the ZIP file of the [latest release](https://github.com/fcarsten/WindoX11Toys/releases/latest)
 and extract it. Double-click a program in `bin`. Nothing needs to be installed, but Windows will
 probably [warn you](#if-windows-warns-you-or-blocks-a-program) the first time. Each one has an
-icon in the notification area, possibly behind the ^ arrow, with a menu for its settings. Start
-a program with `-help` to see its command line options. They can all run at the same time.
+icon in the notification area, possibly behind the ^ arrow, with a menu for its settings. The programs
+remember what you choose there. Start one with `-help` to see its command line options. They can all run at the same time.
 
 - xroach, xsnow and xantfarm draw on the desktop and below every application window.
   Clicks go through to the desktop, unless you switch on squishing in xroach.
@@ -66,6 +66,18 @@ the icons, untick "Behind the desktop icons" in the tray menu, or use the option
 - If the part of the toy that is tied to the desktop stops responding for some seconds, the toy
   ends itself, so that it cannot hold up the desktop. It says so in `%TEMP%`, as below.
 
+### Settings
+
+What you change in the tray menu is saved, and in force again the next time you start the program
+without options. The same goes for the size and place of the eyes.
+
+A start with options is for trying things: it uses only these options, ignores what is saved, and
+does not save changes. `-delay` and `-log` do not count as options here. To keep the options that
+you have started with, tick "Start when I sign in". You can untick it again right away.
+
+The settings are in `%LOCALAPPDATA%\WindoX11Toys`, in files like `xsnow-settings.txt`. To go back to
+the defaults, start the program with `-reset`.
+
 ### Starting at sign-in
 
 Tick "Start when I sign in" in the tray menu. The program then starts with Windows for your
@@ -73,9 +85,8 @@ user account. xroach gets going about 5 minutes later, the others right away. No
 administrator rights are needed, and the entry also appears in Task Manager under Startup
 apps.
 
-The entry keeps the options that are active when you tick it, except `-log`. To change them,
-start the program the way you want it, then untick and tick the item again. Do the same if
-you move the program. Untick it before deleting the program.
+It then uses your saved settings. If you move the program, tick the item again. Untick it before
+deleting the program.
 
 ### Staying out of the way
 
@@ -137,7 +148,8 @@ The main parts of `common`:
   by itself only every 2 seconds, or more often for a while if an event turns out to be missing
 - `Rest`: knows when the PC is locked, the display is off or energy saver is on
 - `FullScreen`: finds the screens that a full-screen application has to itself
-- `Autostart`: the sign-in entry
+- `Autostart`: the sign-in entry, or its counterpart in a package from the Store (`StorePackage`)
+- `Settings`: saves what the user has chosen
 
 To add a program, create a folder with a `Program.cs` that calls `ToyApp.Launch` with its own
 `ToyOptions` and `Toy`, and add its name to the list at the top of `build.ps1`.

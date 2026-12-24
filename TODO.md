@@ -19,4 +19,8 @@ None at the moment.
     have some reputation, so apply once people use it.
   - [Azure Artifact Signing](https://learn.microsoft.com/en-us/azure/artifact-signing/quickstart):
     from about $10 a month. Individuals only in the USA and Canada, organizations in more countries.
-  - Microsoft Store: no warnings at all, but the programs have to be packaged for it.
+  - Microsoft Store: free, and Microsoft signs the package. Settings and starting at sign-in are
+    ready for it, but the startup task (`StorePackage`) has never run in a real package. Try that on
+    a PC that is not essential, with Developer Mode on. Still to do: manifest with a startup task per
+    program, named like it (`xsnow`), icons, a packaging script, another place for `-log` files, a
+    privacy policy and the Store page. Policy 10.2.8 could rule out drawing behind the icons.

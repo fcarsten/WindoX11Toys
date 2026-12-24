@@ -79,12 +79,12 @@ namespace WindoX11Toys.XAntFarm
                 throw new ArgumentException("-checkpoint: '" + file + "' exists and is not an ant farm, so it is left alone");
         }
 
-        // Only what differs from the defaults, because Windows limits the length of a startup entry.
         protected override string OwnArguments()
         {
             var d = new Options();
             var c = CultureInfo.InvariantCulture;
-            string s = "-num " + Ants.ToString(c);
+            string s = "";
+            if (Ants != d.Ants) s += " -num " + Ants.ToString(c);
             if (Cycles != d.Cycles) s += " -c " + Cycles.ToString(c);
             if (Size != d.Size) s += " -size " + Size.ToString(c);
             if (Soil != d.Soil) s += " -soil " + Soil.ToString(c);

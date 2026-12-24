@@ -90,7 +90,7 @@ namespace WindoX11Toys.XEyes
             redraw = true;
         }
 
-        // Keeps the options up to date, so that a sign-in entry puts the eyes back here.
+        // Keeps the options up to date, so that the eyes are back here next time.
         void Remember(Rectangle area)
         {
             Rectangle s = Screen.PrimaryScreen.Bounds;

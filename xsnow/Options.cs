@@ -71,12 +71,12 @@ namespace WindoX11Toys.XSnow
             return false;
         }
 
-        // Only what differs from the defaults, because Windows limits the length of a startup entry.
         protected override string OwnArguments()
         {
             var d = new Options();
             var c = CultureInfo.InvariantCulture;
-            string s = "-snowflakes " + Snowflakes.ToString(c);
+            string s = "";
+            if (Snowflakes != d.Snowflakes) s += " -snowflakes " + Snowflakes.ToString(c);
             if (SpeedFactor != d.SpeedFactor) s += " -snowspeedfactor " + SpeedFactor.ToString(c);
             if (SnowColor != d.SnowColor) s += " -sc " + Hex(SnowColor);
             if (Size != d.Size) s += " -size " + Size.ToString(c);
