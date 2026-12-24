@@ -8,6 +8,7 @@ $programs = [ordered]@{
     xeyes    = 'Eyes that follow the mouse pointer'
     xantfarm = 'Ants that dig tunnels on your desktop'
 }
+$folder = 'Retro X11 Desktop Toys'      # in the Start menu
 $sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\makeappx.exe" | Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1
 if (-not $sdk) { throw 'The Windows SDK is not installed' }
 $tools = $sdk.DirectoryName
@@ -27,8 +28,8 @@ try {
         # The startup task needs the name of the program, see StorePackage.cs.
         @"
     <Application Id="$p" Executable="$p.exe" EntryPoint="Windows.FullTrustApplication">
-      <uap:VisualElements DisplayName="$p" Description="$($programs[$p])" BackgroundColor="transparent"
-        Square150x150Logo="Assets\$p-150.png" Square44x44Logo="Assets\$p-44.png" />
+      <uap3:VisualElements DisplayName="$p" Description="$($programs[$p])" BackgroundColor="transparent"
+        Square150x150Logo="Assets\$p-150.png" Square44x44Logo="Assets\$p-44.png" VisualGroup="$folder" />
       <Extensions>
         <desktop:Extension Category="windows.startupTask" Executable="$p.exe" EntryPoint="Windows.FullTrustApplication">
           <desktop:StartupTask TaskId="$p" Enabled="false" DisplayName="$p" />

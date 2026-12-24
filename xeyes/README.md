@@ -8,8 +8,8 @@ Double-click `bin\xeyes.exe`, or start it with options:
 
     bin\xeyes -geometry 300x200-20-60 -center lightyellow
 
-Hold **Ctrl+Shift** and drag the eyes to move them, or turn the mouse wheel over them to resize
-them. Without these keys, clicks go through to whatever is behind the eyes.
+Hold **Shift** and drag the eyes to move them, or turn the mouse wheel over them to resize
+them. Without that key, clicks go through to whatever is behind the eyes.
 
 | Option | Meaning | Default |
 |---|---|---|
@@ -37,5 +37,5 @@ Same: the look, following the pointer everywhere, and the `-geometry`, `-fg`, `-
 `-center` options.
 
 Different: the eyes have no window frame, stay on top by default, and hide while an application
-uses the full screen. They are moved with Ctrl+Shift.
+uses the full screen. They are moved with Shift held down.
 `-notop` is new.

@@ -7,7 +7,7 @@ namespace WindoX11Toys.XEyes
 {
     /// <summary>
     /// The window. Drag it to move it, turn the mouse wheel over it to resize it. That works
-    /// only while Ctrl and Shift are held down. Otherwise clicks go through.
+    /// only while Shift is held down. Otherwise clicks go through.
     /// </summary>
     internal sealed class EyesWindow : Layer
     {
@@ -111,17 +111,17 @@ namespace WindoX11Toys.XEyes
             Place(new Rectangle(a.X + (a.Width - size.Width) / 2, a.Y + (a.Height - size.Height) / 2, size.Width, size.Height));
         }
 
-        const int VK_LBUTTON = 1, VK_RBUTTON = 2, VK_SHIFT = 0x10, VK_CONTROL = 0x11, VK_MENU = 0x12;
+        const int VK_LBUTTON = 1, VK_RBUTTON = 2, VK_SHIFT = 0x10, VK_MENU = 0x12;
         bool clickable;
 
         static bool IsDown(int key) { return Native.GetAsyncKeyState(key) < 0; }
 
-        // A button that is down already belongs to a drag in another window. The right Alt key
-        // counts as Ctrl on many keyboards.
+        // A button that is down already belongs to a drag in another window. Ctrl does not
+        // matter: it was needed in version 1.0.0, and on the desktop Ctrl and the wheel resize the icons.
         void TakeClicksIfAsked(Point pointer)
         {
             if (window.Dragging) return;
-            bool want = window.Area.Contains(pointer) && IsDown(VK_CONTROL) && IsDown(VK_SHIFT) && !IsDown(VK_MENU) &&
+            bool want = window.Area.Contains(pointer) && IsDown(VK_SHIFT) && !IsDown(VK_MENU) &&
                 (clickable || (!IsDown(VK_LBUTTON) && !IsDown(VK_RBUTTON)));
             if (want == clickable) return;
             clickable = want;
@@ -198,7 +198,7 @@ namespace WindoX11Toys.XEyes
             menu.Toggle("&Always on top", () => opt.OnTop, on => { opt.OnTop = on; if (window != null) window.SetTopmost(on); });
             menu.Command("&Bigger", () => Resize(1.3));
             menu.Command("&Smaller", () => Resize(1 / 1.3));
-            menu.Note(() => "Hold Ctrl+Shift to drag them, or to resize them with the wheel");
+            menu.Note(() => "Hold Shift to drag them, or to resize them with the wheel");
         }
 
         public override Bitmap IconImage()

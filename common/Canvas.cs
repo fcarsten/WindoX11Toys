@@ -140,7 +140,8 @@ namespace WindoX11Toys
             }
         }
 
-        public void Draw(Sprite s, int left, int top, Rectangle clip, bool mirror = false)
+        /// <param name="under">Draws it behind what is already there.</param>
+        public void Draw(Sprite s, int left, int top, Rectangle clip, bool mirror = false, bool under = false)
         {
             clip.Intersect(Area);
             clip.Intersect(new Rectangle(left, top, s.Width, s.Height));
@@ -151,7 +152,7 @@ namespace WindoX11Toys
                     for (int x = clip.Left; x < clip.Right; x++)
                     {
                         uint c = row[mirror ? s.Width - 1 - (x - left) : x - left];
-                        if (c != 0) d[x] = Over(c, d[x]);
+                        if (c != 0) d[x] = under ? Over(d[x], c) : Over(c, d[x]);
                     }
                 }
         }

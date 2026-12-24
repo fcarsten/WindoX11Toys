@@ -552,11 +552,12 @@ namespace WindoX11Toys.XSnow
             drawn.Clear();
             stale.Clear();
 
+            // Behind the lying snow and the trees. The flakes come later, so they are in front of him too.
             if (sky.SantaFlying)
             {
                 Sprite s = Santa[sky.SantaFrame];
                 var at = new Rectangle((int)(sky.SantaX - origin.X - s.Width / 2.0), (int)(sky.SantaY - origin.Y - s.Height / 2.0), s.Width, s.Height);
-                if (at.IntersectsWith(front.Area)) Put(s, at.X, at.Y, sky.SantaGoesLeft);
+                if (at.IntersectsWith(front.Area)) Put(s, at.X, at.Y, sky.SantaGoesLeft, true);
             }
             foreach (Flake f in flakes)
             {
@@ -565,7 +566,7 @@ namespace WindoX11Toys.XSnow
                 int ix = (int)Math.Floor(x), iy = (int)Math.Floor(y);
                 if (iy + set[0].Height < 0) continue;
                 int phase = (int)((y - iy) * Art.Phases) * Art.Phases + (int)((x - ix) * Art.Phases);
-                Put(set[phase], ix, iy, false);
+                Put(set[phase], ix, iy);
             }
             if (!FallsInFront && Falling.Active)
             {
@@ -577,9 +578,9 @@ namespace WindoX11Toys.XSnow
             return changed;
         }
 
-        void Put(Sprite s, int x, int y, bool mirror)
+        void Put(Sprite s, int x, int y, bool mirror = false, bool under = false)
         {
-            front.Draw(s, x, y, front.Area, mirror);
+            front.Draw(s, x, y, front.Area, mirror, under);
             drawn.Add(new Rectangle(x, y, s.Width, s.Height));
         }
 

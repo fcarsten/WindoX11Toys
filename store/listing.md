@@ -21,7 +21,7 @@ five classic Unix desktop toys, rewritten for Windows 11.
 ## Description
 
 In the days of Unix workstations, small programs brought the desktop to life. Here are five of the
-best known, written anew for Windows 11. Each is a program of its own in the Start menu. Run one,
+best known, written anew for Windows 11. Each is a program of its own in the Start menu folder "Retro X11 Desktop Toys". Run one,
 or all at the same time.
 
 xsnow: It snows on your desktop. Snow settles on your windows, icons and trees. Jerk a window, and the
@@ -67,7 +67,7 @@ They run with normal user rights, never ask for administrator rights and do not 
 ## Notes for certification
 
 The package contains five independent programs: xroach, xsnow, xneko, xeyes and xantfarm. Each has its own
-entry in the Start menu. They have no main window. Look at the desktop, and for the icon in the notification
+entry in the Start menu, in the folder "Retro X11 Desktop Toys". They have no main window. Look at the desktop, and for the icon in the notification
 area, possibly behind the ^ arrow. Its menu has the settings and Exit.
 
 - xsnow and xantfarm draw on the desktop, below all windows. If all screens are covered by maximized

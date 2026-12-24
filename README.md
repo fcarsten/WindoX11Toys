@@ -24,7 +24,7 @@ remember what you choose there. Start one with `-help` to see its command line o
 - xroach, xsnow and xantfarm draw on the desktop and below every application window.
   Clicks go through to the desktop, unless you switch on squishing in xroach.
 - xneko and xeyes are small and stay on top of other windows. Clicks go through
-  both. To move or resize the eyes, hold Ctrl+Shift. Both hide while an application has the screen they are on to itself, such as a game, a video or
+  both. To move or resize the eyes, hold Shift. Both hide while an application has the screen they are on to itself, such as a game, a video or
   a presentation. The cat comes out if the pointer moves to another screen.
 
 ### If Windows warns you or blocks a program

@@ -41,7 +41,7 @@ message, and the tray icons are there.
       right-clicking the desktop work.
 - [ ] Untick "Behind the desktop icons" in xsnow and xantfarm: they go in front of the icons. Tick
       it: they go back.
-- [ ] Clicks go through the eyes. With Ctrl+Shift held, they can be dragged, and resized with the
+- [ ] Clicks go through the eyes. With Shift held, they can be dragged, and resized with the
       mouse wheel.
 - [ ] The cat walks along the bottom of the screen and gets onto
       windows and desktop icons near the pointer. It rides along when you drag its window. When you
@@ -90,7 +90,8 @@ After each step, check that all is fine and that snow and farm are still behind 
 ## 4. Two screens
 
 - [ ] Snow, farm and roaches are on both screens. If you can, give the screens different scaling.
-- [ ] Gusts of wind reach all screens at the same time, and Santa flies from one screen to the next.
+- [ ] Gusts of wind reach all screens at the same time, and Santa flies from one screen to the next,
+      behind the snow on windows.
 - [ ] Unplug one screen and connect it again: the toys rearrange themselves, and each screen gets
       its own farm back.
 - [ ] Change resolution and scaling: the same. The farm starts afresh, and the old one returns with
@@ -130,7 +131,8 @@ there during the test. In PowerShell, in that folder:
 Add-AppxPackage -Register AppxManifest.xml
 ```
 
-- [ ] All five toys are in the Start menu, with sharp icons, and run as in the first part.
+- [ ] All five toys are in the Start menu, in a folder "Retro X11 Desktop Toys", with sharp icons, and run as
+      in the first part. Searching for `xneko` finds it.
 - [ ] Tick "Start when I sign in" in xsnow and xroach. Both are listed as on in Settings, Apps, Startup.
       Sign out and in: xsnow starts right away, xroach about 5 minutes later.
 - [ ] Switch xsnow off in Settings, Apps, Startup. The item in its tray menu is no longer ticked. Tick it:

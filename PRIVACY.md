@@ -11,7 +11,7 @@ not connect to the internet, and have no accounts, no advertising and no usage s
 To do what they are for, the programs read some things from Windows while they run:
 
 - where the mouse pointer is
-- in xeyes, whether Ctrl, Shift, Alt or a mouse button is held down, so that you can drag the eyes. In
+- in xeyes, whether Shift, Alt or a mouse button is held down, so that you can drag the eyes. In
   xroach, the clicks on a roach, if you switch squishing on. The programs do not record what you type.
 - where windows and desktop icons are, and what kind of window each is. They do not read what is
   in the windows, or their titles. To recognize an icon that has moved, xsnow and xneko keep a
