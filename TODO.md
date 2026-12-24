@@ -8,7 +8,7 @@ behind the desktop icons was tried on just one real PC, with one screen.
 
 ## Ideas
 
-- Improved graphics for the roaches in Xroach. Still stylized but higher quality and better animation.
+None at the moment.
 
 ## Signing
 

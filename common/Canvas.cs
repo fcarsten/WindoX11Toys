@@ -41,6 +41,33 @@ namespace WindoX11Toys
             Pixels = (uint[])other.Pixels.Clone();
         }
 
+        Sprite(int width, int height)
+        {
+            Width = width;
+            Height = height;
+            Pixels = new uint[width * height];
+        }
+
+        /// <summary>A copy without the empty edges.</summary>
+        /// <param name="at">Where the copy belongs in this sprite.</param>
+        public Sprite Trim(out Point at)
+        {
+            int left = Width, top = Height, right = 0, bottom = 0;
+            for (int y = 0; y < Height; y++)
+                for (int x = 0; x < Width; x++)
+                    if (Pixels[y * Width + x] != 0)
+                    {
+                        left = Math.Min(left, x);
+                        right = Math.Max(right, x + 1);
+                        top = Math.Min(top, y);
+                        bottom = y + 1;
+                    }
+            at = right == 0 ? Point.Empty : new Point(left, top);
+            var s = new Sprite(Math.Max(0, right - at.X), bottom - at.Y);
+            for (int y = 0; y < s.Height; y++) Array.Copy(Pixels, (y + at.Y) * Width + at.X, s.Pixels, y * s.Width, s.Width);
+            return s;
+        }
+
         public uint AlphaAt(int x, int y)
         {
             return x < 0 || y < 0 || x >= Width || y >= Height ? 0 : Pixels[y * Width + x] >> 24;

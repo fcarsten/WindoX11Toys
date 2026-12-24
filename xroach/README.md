@@ -32,7 +32,8 @@ start xroach when you sign in, and exit.
 
 By default, roaches move somewhat like real ones: they bolt when exposed, run in
 bursts with short pauses, vary their speed, wander in curves, follow screen edges
-for a while and drift towards nearby windows. `-speed` sets the typical speed; 64
+for a while and drift towards nearby windows. Now and then one stops for a longer look
+around and feels about with its antennae. `-speed` sets the typical speed; 64
 is roughly the sprint of a real American cockroach.
 
 With `-classic` they move as in the original: constant speed, straight lines, and
@@ -56,7 +57,7 @@ With `-classic`, the movement is the same too.
 
 Different: movement is more lifelike by default; roaches only appear underneath application windows, and wait if there is
 none to hide them (the original drops them anywhere); the artwork is new,
-with moving legs; the default colour is dark brown instead of black; roaches stay
+with moving legs and antennae, and squished roaches twitch for a moment; the default colour is dark brown instead of black; roaches stay
 off the taskbar; there is a tray menu; and only one copy runs at a time.
 
 Starting at sign-in, stopping and building work the same for all the toys and are

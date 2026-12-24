@@ -67,9 +67,7 @@ namespace WindoX11Toys.XRoach
             set
             {
                 opt.Squish = value;
-                sprites.SetClickable(value);
-                foreach (Roach r in roaches.Concat(remains)) UpdateSprites(r);
-                foreach (Roach r in roaches) { r.SetClickable(value); r.Draw(); }
+                foreach (Roach r in roaches) { r.MakeClickable(value); r.Draw(); }
             }
         }
 
@@ -104,12 +102,11 @@ namespace WindoX11Toys.XRoach
             Point p;
             while (waiting > 0 && FindNest(out p))
             {
-                var r = new Roach(opt.Squish) { X = p.X, Y = p.Y, Hidden = true };
+                int heading = rnd.Next(SpriteSet.Headings);
+                var r = new Roach(opt.Squish, heading * HeadingStep, rnd) { X = p.X, Y = p.Y, Hidden = true, Heading = heading, Target = heading };
                 r.Clicked += OnClicked;
-                r.Heading = r.Target = rnd.Next(SpriteSet.Headings);
                 r.TurnLeft = rnd.Next(2) == 0;
                 r.Steps = rnd.Next(200);
-                r.Walked = rnd.Next(1000);
                 InitGait(r);
                 UpdateSprites(r);
                 r.Draw();
@@ -199,6 +196,8 @@ namespace WindoX11Toys.XRoach
             if (!Empty && desk.IsDue(now, ScanMs)) Rescan();
 
             bool running = false;
+            foreach (Roach r in remains)
+                if (r.Dying) { running = true; r.Die(dt); r.Draw(); }
             if (!still)
             {
                 double ticks = dt * TicksPerSecond;
@@ -210,8 +209,11 @@ namespace WindoX11Toys.XRoach
                     Roach r = roaches[i];
                     if (r.Hidden) continue;
                     running = true;
+                    double x = r.X, y = r.Y;
                     if (opt.Classic) Move(r, i, ticks, whole);
                     else Scurry(r, dt, whole > 0);
+                    r.Animate(opt.Classic ? r.Heading * HeadingStep : r.Gait.Angle,
+                        Math.Sqrt((r.X - x) * (r.X - x) + (r.Y - y) * (r.Y - y)), dt);
                     r.Draw();
                 }
                 // Stranded roaches come back under a window, like new ones.
@@ -234,7 +236,6 @@ namespace WindoX11Toys.XRoach
             if (Desktop.Contains(desk.Floor, r.BoundsAt(nx, ny)))
             {
                 r.X = nx; r.Y = ny;
-                r.Walked += dist;
             }
             else
             {
@@ -300,12 +301,10 @@ namespace WindoX11Toys.XRoach
         void OnClicked(Roach r)
         {
             if (!opt.Squish || r.Squished) return;
-            r.Squished = true;
-            r.SplatIndex = rnd.Next(SpriteSet.Splats);
+            r.Squash();
             roaches.Remove(r);
             remains.Add(r);
             if (remains.Count > MaxRemains) { Remove(remains[0]); remains.RemoveAt(0); }
-            r.SetClickable(false);
             r.Draw();
         }
 
@@ -329,7 +328,7 @@ namespace WindoX11Toys.XRoach
             menu.Command("&Clean up remains", CleanUp);
         }
 
-        public override Bitmap IconImage() { return SpriteSet.RoachImage(32, opt.RoachColor, 3); }
+        public override Bitmap IconImage() { return SpriteSet.RoachImage(32, sprites.Art, -45); }
 
         public override void Dispose()
         {

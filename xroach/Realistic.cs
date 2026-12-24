@@ -14,12 +14,14 @@ namespace WindoX11Toys.XRoach
         public double Wobble;      // turning rate of the random wander
         public double Aim, AimLeft;    // heading to hold, and for how many seconds
         public bool FollowingEdge;
+        public double LookAround;  // how far to turn while pausing
     }
 
     internal sealed partial class Colony
     {
         const double HeadingStep = 2 * Math.PI / SpriteSet.Headings;
         const double WobbleDecay = 3, WobbleNoise = 3;   // typical turn rate about 1.2 rad/s
+        const double LookTurn = 1.5;                     // rad/s while pausing
         const double SnapTurn = 12;                      // rad/s when meeting an edge
         const double ShelterPull = 0.9;                  // rad/s at most; weak, so they stay in view a while
         const double ShelterRange = 15;                  // in roach sizes
@@ -53,6 +55,12 @@ namespace WindoX11Toys.XRoach
             {
                 g.Goal = 0;
                 g.BurstLeft = Between(0.1, 0.7);
+                g.LookAround = 0;
+                if (rnd.NextDouble() < 0.2)          // now and then it takes a longer look
+                {
+                    g.BurstLeft = Between(1, 2.5);
+                    if (!g.FollowingEdge) g.LookAround = Between(-0.9, 0.9);
+                }
                 return;
             }
             g.Goal = Between(0.5, 1.3);
@@ -77,11 +85,15 @@ namespace WindoX11Toys.XRoach
             double dist = opt.Speed * TicksPerSecond * dt * scale * g.Speed;
             if (tick) AvoidOthers(r);
             if (g.Goal > 0) Steer(r, dt);
+            else if (g.LookAround != 0)
+            {
+                double turn = Math.Max(-LookTurn * dt, Math.Min(LookTurn * dt, g.LookAround));
+                g.Angle += turn;
+                g.LookAround -= turn;
+            }
             Step(r, dist);
 
-            // Only redraw at a new heading once clearly past the halfway point, to avoid flicker.
-            if (Math.Abs(AngleTo(r.Heading * HeadingStep, g.Angle)) > HeadingStep * 0.6)
-                r.Heading = r.Target = Wrap((int)Math.Round(AngleTo(0, g.Angle) / HeadingStep));
+            r.Heading = r.Target = Wrap((int)Math.Round(AngleTo(0, g.Angle) / HeadingStep));      // for a change to -classic
         }
 
         void Steer(Roach r, double dt)
@@ -137,7 +149,6 @@ namespace WindoX11Toys.XRoach
                 else return;
             }
             r.X = nx; r.Y = ny;
-            r.Walked += dist;
         }
 
         bool Fits(Roach r, double x, double y) { return Desktop.Contains(desk.Floor, r.BoundsAt(x, y)); }
