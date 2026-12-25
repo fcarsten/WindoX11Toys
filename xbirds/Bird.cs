@@ -27,6 +27,7 @@ namespace WindoX11Toys.XBirds
         double left, clock, vx, vy, goalX, goalY, beat, lookLeft;
         Look look;
         bool fromPerch;
+        int detour;                          // the side to which it flies first, or 0
         double centerX, centerY, turn;       // of the circle that it soars in
 
         public Bird(Kind kind, double x, double y, Random rnd, Bird leader = null, double place = 0)
@@ -84,7 +85,7 @@ namespace WindoX11Toys.XBirds
             clock += dt;
             left -= dt;
             if (doing == Doing.Soar) { Soar(dt, scale, world); return; }
-            if (doing == Doing.Fly) { Fly(dt, scale); return; }
+            if (doing == Doing.Fly) { Fly(dt, scale, world); return; }
             if (doing == Doing.Leap)
             {
                 Pose = fromPerch ? new Pose(Act.Flutter, left > 0.06 ? 1 : 0, Look.Front) : new Pose(Act.Crouch);
@@ -247,7 +248,7 @@ namespace WindoX11Toys.XBirds
             lookLeft = Between(0.4, 2);
         }
 
-        void Fly(double dt, double scale)
+        void Fly(double dt, double scale, World world)
         {
             double top = Kind.Speed * scale, dx = goalX - X, dy = goalY - Y, far = Math.Sqrt(dx * dx + dy * dy), near = 110 * scale;
             if (far < 5 * scale || (far < 30 * scale && dy < 0 && vy > 0))
@@ -261,7 +262,24 @@ namespace WindoX11Toys.XBirds
             }
             // Comes in from above, and slows down at the end.
             double aimY = goalY - Math.Min(130 * scale, Math.Max(0, Math.Abs(dx) - near * 0.4) * 0.45), wish = top * Math.Max(0.16, Math.Min(1, far / near / 1.6));
-            double ax = dx, ay = aimY - Y, a = Math.Max(1, Math.Sqrt(ax * ax + ay * ay));
+            double ax = dx, ay = aimY - Y;
+            // Not straight down or up: if the goal is too steep, it first flies on to one side.
+            double steep = Math.Abs(dy) / Math.Max(1, Math.Abs(dx));
+            if (Math.Abs(dy) < 60 * scale || steep < 0.9) detour = 0;
+            else if (detour == 0 && steep > 1.5)
+            {
+                detour = Math.Abs(vx) > 20 * scale ? Math.Sign(vx) : FacesLeft ? -1 : 1;
+            }
+            if (detour != 0)
+            {
+                // Turns before the edge of the screen.
+                Rectangle floor = world.FloorAt(X, Y);
+                if (X < floor.Left + 170 * scale) detour = 1;
+                else if (X > floor.Right - 170 * scale) detour = -1;
+                ax = detour * 200;
+                ay = Math.Sign(dy) * 90;
+            }
+            double a = Math.Max(1, Math.Sqrt(ax * ax + ay * ay));
             double grip = 1 - Math.Exp(-dt * (far < near ? 7 : 2.4));
             vx += (ax / a * wish - vx) * grip;
             vy += (ay / a * wish - vy) * grip;
@@ -280,8 +298,8 @@ namespace WindoX11Toys.XBirds
 
         void Soar(double dt, double scale, World world)
         {
-            const double flat = 0.42;                  // the circle is seen at a slant
-            double radius = 170 * scale;
+            const double flat = 0.16;                  // the circle is seen nearly from the side
+            double radius = 260 * scale;
             turn += dt * Kind.Speed * scale / radius;
             Rectangle floor = world.FloorAt(X, Y);
             if (left <= 0 || Math.Abs(centerX - goalX) < 5 * scale)
@@ -295,11 +313,23 @@ namespace WindoX11Toys.XBirds
             centerY += (goalY - centerY) * drift;
             X = centerX + Math.Cos(turn) * radius;
             Y = centerY + Math.Sin(turn) * radius * flat;
-            double heading = Math.Atan2(-Math.Cos(turn) * flat, -Math.Sin(turn)) * 180 / Math.PI;
-            int each = 360 / BirdArt.Headings;
-            int angle = (int)Math.Round(heading / each) * each;
-            Pose = new Pose(Act.Soar, 0, Look.Ahead, (angle % 360 + 360) % 360);
-            FacesLeft = false;
+            // From the side, except for a moment at both ends of the circle: turning towards the
+            // viewer it shows its back, and turning away its lower side.
+            const double brief = 0.45;
+            double end = Math.IEEERemainder(turn, Math.PI), part = (end + brief) / (2 * brief);
+            bool rightEnd = Math.Cos(turn) > 0;
+            if (part >= 0 && part < 1)
+            {
+                const int each = 360 / BirdArt.Headings;
+                int angle = (int)Math.Round((rightEnd ? 360 - 180 * part : 180 - 180 * part) / each) * each % 360;
+                int roll = (rightEnd ? BirdArt.FromAbove : BirdArt.FromBelow) + (int)Math.Round(4 * part - 2);
+                Pose = new Pose(Act.Soar, (roll + BirdArt.Rolls) % BirdArt.Rolls, Look.Ahead, angle);
+                FacesLeft = false;
+                return;
+            }
+            FacesLeft = Math.Sin(turn) > 0;
+            // Now and then a few beats of the wings.
+            Pose = clock % 9 < 1.2 ? new Pose(Act.Fly, (int)(clock * 2.5 * BirdArt.Flaps) % BirdArt.Flaps) : new Pose(Act.Glide);
         }
     }
 }

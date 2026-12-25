@@ -91,8 +91,8 @@ ends with the flock settling in a row on a window top, or leaving. A hawk splits
 
 ### Bird of prey
 
-1. **Circle and climb** in a slowly drifting thermal, hardly flapping, seen from below. It can roll
-   from there until its back shows.
+1. **Circle and climb** in a slowly drifting thermal, hardly flapping. It is seen from the side;
+   only while it turns at the ends of the circle it briefly shows its lower side or its back.
 2. **Glide** to the next thermal, losing height.
 3. **Perch** on the highest window top for a while.
 4. **Swoop**, rarely, at a pointer that lies still or at the flock (which always gets away).
