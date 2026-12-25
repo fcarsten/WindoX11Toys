@@ -11,6 +11,8 @@ namespace WindoX11Toys.XBirds
         public double X, Y;
         /// <summary>The window or icon, or zero for the ground.</summary>
         public IntPtr Window;
+        /// <summary>For a bird that clings to the left (-1) or right (1) side of the window.</summary>
+        public int Side;
     }
 
     /// <summary>The birds and the places that they know. All screens together are one world.</summary>
@@ -24,7 +26,16 @@ namespace WindoX11Toys.XBirds
         double[] ground = new double[0];                             // of each floor, which the taskbar may cover
         List<Ledge> tops = new List<Ledge>(), grounds = new List<Ledge>();   // where a bird can be seen
 
-        public World(Random rnd) { this.rnd = rnd; }
+        List<Side> sides = new List<Side>();
+        List<Rectangle> covers = new List<Rectangle>();
+
+        public readonly Flock Flock;
+
+        public World(Random rnd)
+        {
+            this.rnd = rnd;
+            Flock = new Flock(this, rnd);
+        }
 
         /// <summary>Tells it about the screens.</summary>
         /// <param name="scales">For each of them, 1 for the usual size.</param>
@@ -38,8 +49,12 @@ namespace WindoX11Toys.XBirds
         /// <summary>Tells it what there is to stand on now. Birds that have lost their place fly up.</summary>
         /// <param name="all">With what windows hide.</param>
         /// <param name="open">Only where a bird can be seen.</param>
-        public void SetPlaces(List<Ledge> all, List<Ledge> open)
+        /// <param name="sides">Of windows, where a bird can cling.</param>
+        /// <param name="covers">All windows.</param>
+        public void SetPlaces(List<Ledge> all, List<Ledge> open, List<Side> sides, List<Rectangle> covers)
         {
+            this.sides = sides;
+            this.covers = new List<Rectangle>(covers);
             for (int i = 0; i < floors.Count; i++)
             {
                 double middle = floors[i].Left + floors[i].Width / 2.0;
@@ -50,27 +65,37 @@ namespace WindoX11Toys.XBirds
             grounds = open.Where(l => l.IsFloor).ToList();
             foreach (Bird b in Birds)
             {
-                if (b.Window == IntPtr.Zero || tops.Any(l => Holds(l, b.Window, b.PlaceX, b.PlaceY))) continue;
+                if (b.Window == IntPtr.Zero || HasHold(b)) continue;
                 if (b.InAir) b.FlyTo(FindSpot(b)); else Scatter(b, b.X, b.Y, 0);
             }
+        }
+
+        bool HasHold(Bird b)
+        {
+            if (b.Side == 0) return tops.Any(l => Holds(l, b.Window, b.PlaceX, b.PlaceY));
+            return sides.Any(s => s.Window == b.Window && s.Of == b.Side && Math.Abs(s.X - b.PlaceX) < 3 && b.PlaceY >= s.Top && b.PlaceY <= s.Bottom);
         }
 
         static bool Holds(Ledge l, IntPtr window, double x, double y) { return l.Window == window && Math.Abs(l.Y - y) < 3 && x >= l.Left - 2 && x <= l.Right + 2; }
 
         /// <summary>A window has moved. Birds go along, unless it is too fast for them.</summary>
-        public void MoveWindow(IntPtr window, double dx, double dy)
+        public void MoveWindow(IntPtr window, Rectangle was, Rectangle now)
         {
+            // One that only gets wider or narrower does not take birds on its top along.
+            double alongTop = was.Width == now.Width ? now.Left - was.Left : 0, dy = now.Top - was.Top;
+            foreach (Side s in sides)
+                if (s.Window == window) { s.X += s.Of < 0 ? now.Left - was.Left : now.Right - was.Right; s.Top += dy; s.Bottom += dy; }
             foreach (Bird b in Birds)
             {
                 if (b.Window != window) continue;
-                double most = 28 * ScaleAt(b.X, b.Y);
+                double dx = b.Side == 0 ? alongTop : b.Side < 0 ? now.Left - was.Left : now.Right - was.Right, most = 28 * ScaleAt(b.X, b.Y);
                 // One that is minimized goes far away in one jump. The birds stay and fly up.
                 if (!b.InAir && dx * dx + dy * dy > 100 * most * most) { Scatter(b, b.X, b.Y, 0); continue; }
                 b.Ride(dx, dy);
                 if (!b.InAir && dx * dx + dy * dy > most * most) Scatter(b, b.X, b.Y, 0);
             }
             // Until the next look at all windows.
-            foreach (Ledge l in tops) if (l.Window == window) { l.Left += dx; l.Right += dx; l.Y += dy; }
+            foreach (Ledge l in tops) if (l.Window == window) { l.Left += alongTop; l.Right += alongTop; l.Y += dy; }
         }
 
         int Nearest(double x, double y)
@@ -158,7 +183,7 @@ namespace WindoX11Toys.XBirds
             spot = new Spot { X = l.Clamp(around, room), Y = l.Y, Window = l.Window };
             if (l.IsFloor) around += (rnd.NextDouble() - 0.5) * 200 * scale;
             // The nearest free place to either side.
-            for (int i = 0; i < 80; i++)
+            for (int i = 0; i < 240; i++)
             {
                 double x = around + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * room * 0.5;
                 if (x < l.Left + room || x > l.Right - room || !IsFree(b, l.Window, x, l.Y, scale)) continue;
@@ -173,6 +198,7 @@ namespace WindoX11Toys.XBirds
         Spot FindSpot(Bird b, IntPtr not = default(IntPtr))
         {
             Spot s = new Spot();
+            if (b.Kind.Clings && rnd.NextDouble() < 0.85 && FindSide(b, not, out s)) return s;
             for (int i = 0; i < 6; i++)
             {
                 Ledge l = PickLedge(b.Kind, not);
@@ -183,16 +209,47 @@ namespace WindoX11Toys.XBirds
             return new Spot { X = floors[f].Left + floors[f].Width * (0.1 + 0.8 * rnd.NextDouble()), Y = ground[f] };
         }
 
+        // Low, to have a way up.
+        bool FindSide(Bird b, IntPtr not, out Spot spot)
+        {
+            spot = new Spot();
+            List<Side> from = sides.Where(s => s.Window != not).ToList();
+            if (from.Count == 0) from = sides;
+            for (int i = 0; i < 8 && from.Count > 0; i++)
+            {
+                double dice = rnd.NextDouble() * from.Sum(s => s.Bottom - s.Top);
+                Side to = from.FirstOrDefault(s => (dice -= s.Bottom - s.Top) <= 0) ?? from[0];
+                double scale = ScaleAt(to.X, to.Top), y = to.Top + (to.Bottom - to.Top) * (0.35 + 0.6 * rnd.NextDouble());
+                y = Math.Max(to.Top + 40 * scale, Math.Min(to.Bottom - 34 * scale, y));
+                if (!IsFree(b, to.Window, to.X, y, scale)) continue;
+                spot = new Spot { X = to.X, Y = y, Window = to.Window, Side = to.Of };
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>How far up and down a clinging bird can go.</summary>
+        public bool ClimbRange(Bird b, out double top, out double bottom)
+        {
+            Side s = sides.FirstOrDefault(x => x.Window == b.Window && x.Of == b.Side && Math.Abs(x.X - b.X) < 3 && b.Y >= x.Top && b.Y <= x.Bottom);
+            double scale = ScaleAt(b.X, b.Y);
+            top = s == null ? b.Y : Math.Min(b.Y, s.Top + 36 * scale);
+            bottom = s == null ? b.Y : Math.Max(b.Y, s.Bottom - 30 * scale);
+            return s != null;
+        }
+
         /// <summary>A bird flies somewhere else, and some of its kind that are close to it come along.</summary>
         public void Move(Bird first)
         {
+            if (first.OfFlock) return;                 // only with all the others
             double scale = ScaleAt(first.X, first.Y), x = first.X, y = first.Y;
             IntPtr from = first.Window;
+            if (first.Kind.Clings) { first.FlyTo(FindSpot(first, rnd.Next(3) == 0 ? IntPtr.Zero : from)); return; }
             Ledge to = PickLedge(first.Kind, from);
             double around = SomewhereOn(to);
             foreach (Bird b in Birds)
             {
-                if (b != first && (b.Kind != first.Kind || !b.Settled || b.Window != from || Math.Abs(b.X - x) > 200 * scale || Math.Abs(b.Y - y) > 40 * scale || rnd.Next(4) == 0)) continue;
+                if (b != first && (b.Kind != first.Kind || b.OfFlock || !b.Settled || b.Window != from || Math.Abs(b.X - x) > 200 * scale || Math.Abs(b.Y - y) > 40 * scale || rnd.Next(4) == 0)) continue;
                 Spot s;
                 b.FlyTo(TryPlace(b, to, around, out s) ? s : FindSpot(b, from));
             }
@@ -203,6 +260,7 @@ namespace WindoX11Toys.XBirds
             if (floors.Count == 0) return;
             WatchPointer(dt);
             ComeAndGo(dt);
+            Flock.Update(dt);
             foreach (Bird b in Birds) b.Update(dt, this);
             Birds.RemoveAll(b => b.Gone || (b.Leader != null && b.Leader.Gone));
         }

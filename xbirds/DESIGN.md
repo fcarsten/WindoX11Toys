@@ -2,7 +2,7 @@
 
 Birds live on the desktop. They forage on the ground, perch and preen on windows, cling to window
 sides, flock, flee from a bird of prey and come back. Status: the design and
-the look are approved, see [sheet.png](sheet.png). Steps 1 to 3 of the plan are done.
+the look are approved, see [sheet.png](sheet.png). Steps 1 to 4 of the plan are done.
 
 Unlike the other toys this is not a remake of an X11 program, and the README has to say so.
 
@@ -91,7 +91,9 @@ or fast, it becomes an alarm.
 Starlings follow their six or seven nearest neighbours (align, stay together, keep apart) and a slowly
 wandering goal, inside a soft boundary. In a murmuration the goal moves faster and the spacing pulses, so
 the flock stretches, folds and thickens. It happens now and then, lasts one to two minutes, and
-ends with the flock settling in a row on a window top, or leaving. A hawk splits the flock, and it closes again.
+ends with the flock settling in a row on a window top, or leaving. In the air the flock is further away, so
+its birds are drawn at half the size; they come nearer to land. They fly in three dimensions, of which two show.
+Turns run through the flock as waves. If one resting bird takes fright, all of them rise. A hawk splits the flock, and it closes again.
 
 ### Bird of prey
 
@@ -144,7 +146,8 @@ The birds still seem to stand on windows, since the desktop is visible above the
 
 ## Structure
 
-    common/Ledge.cs     moved from xneko, shared by both; window sides are still to come
+    common/Ledge.cs     moved from xneko, shared by both
+    xbirds/Side.cs      the sides of windows, for the woodpecker
     xbirds/Program.cs, Options.cs
     xbirds/Aviary.cs    the toy: LayerToy, one world for all screens, tray menu
     xbirds/World.cs     places, birds, alarm; knows nothing about Windows or drawing
@@ -209,7 +212,8 @@ Each step ends with something to look at, and with checks that run without touch
    a window. `Ledge` is now in `common`, and finds the same for xneko as before.
 3. **Alarm and return, coming and going**, `-stay`. Done, except for the alarm by the hawk, which belongs to
    step 5. In simulated days with 1 to 60 birds the number stayed within the limits.
-4. **Woodpecker and flock**, with murmuration.
+4. **Woodpecker and flock**, with murmuration. Done, with `-flock n` and "Start a murmuration" in the menu. The
+   hawk splitting the flock belongs to step 5.
 5. **Hawk**, with circling, gliding, swooping at the flock and at the pointer.
 6. **Finish.** Options, menu, icon, README, privacy policy, TESTING.md, build and package scripts, tests with
    several screens and scalings.

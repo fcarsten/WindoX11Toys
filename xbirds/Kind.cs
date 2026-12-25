@@ -23,6 +23,8 @@ namespace WindoX11Toys.XBirds
         public double Room = 13;             // that it takes up to each side
         public int GroupLeast = 1, GroupMost = 1;
         public bool Flies = true, Soars;
+        /// <summary>Prefers the sides of windows.</summary>
+        public bool Clings;
         public int Share = 1;                // of the birds
         /// <summary>The kind of the young that follow it, or null.</summary>
         public Kind Young;
@@ -35,6 +37,7 @@ namespace WindoX11Toys.XBirds
             new Kind { Name = "robin", Figure = () => new Robin(), Speed = 300, Beat = 12, Pace = 85, Notice = 200, Shy = 125, Close = 65, Perches = 0.45, Share = 2 },
             new Kind { Name = "pigeon", Figure = () => new Pigeon(), Speed = 380, Beat = 7, Pace = 30, Notice = 95, Shy = 85, Close = 50, Perches = 0.6, Room = 18, GroupLeast = 2, GroupMost = 3, Share = 3 },
             new Kind { Name = "starling", Figure = () => new Starling(), Speed = 400, Beat = 11, Pace = 48, Notice = 210, Shy = 160, Close = 75, Perches = 0.75, Room = 12, GroupLeast = 2, GroupMost = 4, Share = 2 },
+            new Kind { Name = "woodpecker", Figure = () => new Woodpecker(), Speed = 340, Beat = 9, Bounds = true, Pace = 30, Notice = 200, Shy = 130, Close = 65, Perches = 0.85, Clings = true },
             new Kind { Name = "quail", Figure = () => new Quail(), Pace = 44, Notice = 190, Room = 18, Flies = false, Young = Chick },
             new Kind { Name = "hawk", Figure = () => new Hawk(), Speed = 150, Soars = true },
         };

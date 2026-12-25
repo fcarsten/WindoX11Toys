@@ -18,6 +18,7 @@ namespace WindoX11Toys.XBirds
         public void Restart(int count)
         {
             Birds.Clear();
+            Flock.Reset();
             wanted = count;
             arriving = true;
             nextArrival = 0.3;
@@ -25,13 +26,13 @@ namespace WindoX11Toys.XBirds
 
         void ComeAndGo(double dt)
         {
-            int now = Birds.Count(b => !b.Departing);
+            int now = Birds.Count(b => !b.Departing && !b.OfFlock);
             if (arriving)
             {
                 if ((nextArrival -= dt) > 0) return;
                 nextArrival = Math.Min(6, 30 * 2.2 / wanted) * (0.5 + rnd.NextDouble());
                 Come(Math.Max(1, (int)(wanted * 1.1)) - now);
-                arriving = Birds.Count < wanted;
+                arriving = Birds.Count(b => !b.OfFlock) < wanted;
                 return;
             }
             if (!MayLeave) return;
@@ -50,7 +51,7 @@ namespace WindoX11Toys.XBirds
             var from = new List<KeyValuePair<Kind, double>>();
             foreach (Kind k in Kind.All)
             {
-                bool there = Birds.Any(b => b.Kind == k);
+                bool there = Birds.Any(b => b.Kind == k && !b.OfFlock);
                 if (SizeOf(k) > most || (there && k.Share == 1)) continue;
                 from.Add(new KeyValuePair<Kind, double>(k, k.Share * (there ? 1 : arriving && k.Share == 1 ? 6 : 3)));
             }
@@ -86,7 +87,7 @@ namespace WindoX11Toys.XBirds
             {
                 var b = new Bird(kind, gate.X + side * (20 + 50 * i) * scale, gate.Y + (rnd.NextDouble() - 0.5) * 80 * scale, rnd) { Group = number };
                 Spot s;
-                if (!TryPlace(b, to, x, out s)) s = FindSpot(b);
+                if (kind.Clings || !TryPlace(b, to, x, out s)) s = FindSpot(b);
                 b.Enter(s, this);
                 Birds.Add(b);
             }
@@ -94,7 +95,7 @@ namespace WindoX11Toys.XBirds
 
         void Leave(int most)
         {
-            List<Bird[]> can = Birds.Where(b => !b.Departing).GroupBy(b => b.Group).Select(g => g.ToArray()).Where(g => g.Length <= most).ToList();
+            List<Bird[]> can = Birds.Where(b => !b.Departing && !b.OfFlock).GroupBy(b => b.Group).Select(g => g.ToArray()).Where(g => g.Length <= most).ToList();
             if (can.Count == 0) return;
             foreach (Bird b in can[rnd.Next(can.Count)]) b.Depart(ExitFor(b));
         }
@@ -139,6 +140,73 @@ namespace WindoX11Toys.XBirds
             double most = 0.4 * Math.Abs(g.X - b.X);
             if (b.Kind.Flies) g.Y = b.Y + Math.Max(-most, Math.Min(most, g.Y - b.Y));
             return g;
+        }
+
+        // ---- For the flock ----
+
+        /// <summary>A place in the air at the edge of the screens. Returns the side: -1 for left, 1 for right.</summary>
+        public double Way(double nearX, double nearY, out double x, out double y)
+        {
+            int side;
+            Spot g = Gate(nearX, nearY, false, out side);
+            Rectangle f = FloorAt(g.X, g.Y);
+            x = g.X;
+            y = Math.Min(g.Y, f.Top + f.Height * 0.45);
+            return side;
+        }
+
+        public Bird AddStarling(double x, double y)
+        {
+            var b = new Bird(Kind.All.First(k => k.Name == "starling"), x, y, rnd) { Group = -1 };
+            b.StartInFlock();
+            Birds.Add(b);
+            return b;
+        }
+
+        /// <summary>Looks for a place in the air that windows leave free. Returns how free it is, from 0 to 1.</summary>
+        public double FreeSky(out double x, out double y)
+        {
+            x = y = 0;
+            double most = -1;
+            for (int i = 0; i < 14; i++)
+            {
+                Rectangle f = floors[rnd.Next(floors.Count)];
+                double cx = f.Left + f.Width * (0.22 + 0.56 * rnd.NextDouble()), cy = f.Top + f.Height * (0.22 + 0.26 * rnd.NextDouble());
+                int free = 0;
+                for (int k = 0; k < 25; k++)
+                {
+                    var p = new Point((int)(cx + (k % 5 - 2) * f.Width * 0.09), (int)(cy + (k / 5 - 2) * f.Height * 0.09));
+                    if (!covers.Any(c => c.Contains(p))) free++;
+                }
+                if (free / 25.0 <= most) continue;
+                most = free / 25.0;
+                x = cx;
+                y = cy;
+            }
+            return most;
+        }
+
+        /// <summary>Edges with room for the whole flock, the best first. The ground takes the rest.</summary>
+        public List<Ledge> RowsFor(int count, double x, double y)
+        {
+            var rows = new List<Ledge>();
+            double each = 26 * ScaleAt(x, y), room = 0;
+            foreach (Ledge l in tops.Where(l => !l.IsIcon && l.Right - l.Left > 5 * each).OrderByDescending(l => (l.Right - l.Left) - 0.4 * (Math.Abs(l.Clamp(x, 0) - x) + Math.Abs(l.Y - y))))
+            {
+                rows.Add(l);
+                if ((room += l.Right - l.Left) > count * each * 1.3) return rows;
+            }
+            rows.AddRange(grounds.OrderByDescending(l => l.Right - l.Left).Take(2));
+            return rows;
+        }
+
+        /// <summary>A free place on one of the edges for a bird of the flock.</summary>
+        public Spot PlaceInFlock(Bird b, List<Ledge> rows)
+        {
+            Spot s;
+            foreach (Ledge l in rows)
+                if (rnd.Next(6) > 0 && TryPlace(b, l, l.Clamp(b.X, 0) * 0.5 + (l.Left + l.Right) * 0.25, out s) && (l.IsFloor || tops.Any(t => Holds(t, s.Window, s.X, s.Y)))) return s;
+            return FindSpot(b);
         }
 
         /// <summary>Whether a place is this far away from all screens.</summary>

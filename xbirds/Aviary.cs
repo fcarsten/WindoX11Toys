@@ -11,7 +11,7 @@ namespace WindoX11Toys.XBirds
     {
         struct Item { public Picture Picture; public int X, Y; public bool Mirror; }
 
-        readonly Dictionary<Kind, BirdArt> art = new Dictionary<Kind, BirdArt>();
+        readonly Dictionary<Tuple<Kind, int>, BirdArt> art = new Dictionary<Tuple<Kind, int>, BirdArt>();      // by size, too
         readonly int dot;
         List<Item> shown = new List<Item>();
 
@@ -31,7 +31,9 @@ namespace WindoX11Toys.XBirds
             foreach (Bird b in world.Birds)
             {
                 BirdArt a;
-                if (!art.TryGetValue(b.Kind, out a)) art.Add(b.Kind, a = new BirdArt(b.Kind.Figure(), dot));
+                int size = Math.Max(1, (int)Math.Round(dot * b.Near));
+                Tuple<Kind, int> key = Tuple.Create(b.Kind, size);
+                if (!art.TryGetValue(key, out a)) art.Add(key, a = new BirdArt(b.Kind.Figure(), size));
                 Picture p = a.Get(b.Pose);
                 var item = new Item { Picture = p, Mirror = b.FacesLeft, Y = (int)Math.Round(b.Y) - Floor.Top - p.FeetY };
                 item.X = (int)Math.Round(b.X) - Floor.Left - (b.FacesLeft ? p.Sprite.Width - p.FeetX : p.FeetX);
@@ -77,6 +79,7 @@ namespace WindoX11Toys.XBirds
             if (!populated) { populated = true; world.Restart(opt.Birds); }
             if (Screens.All(s => s.Covered)) return;
             world.MayLeave = !opt.Stay;
+            world.Flock.Size = opt.Flock;
             if (!Still)
             {
                 Native.POINT p;
@@ -110,7 +113,8 @@ namespace WindoX11Toys.XBirds
             knownIcons = icons.Found;
             double size = Room * Screens.Max(s => BirdView.DotOf(opt.Size, s.Dpi) / 2.0);
             List<Ledge> all = Ledge.Find(Desk, knownIcons.ConvertAll(i => i.Picture), size);
-            world.SetPlaces(all, Ledge.Open(all, Desk.Covers, size * 0.7, size * 0.8));
+            world.SetPlaces(all, Ledge.Open(all, Desk.Covers, size * 0.7, size * 0.8),
+                Side.Find(Desk.Apps, Desk.Covers, Desk.Floor, size * 0.7, size * 2.4), Desk.Covers);
         }
 
         // Keeps the birds on their windows.
@@ -123,8 +127,7 @@ namespace WindoX11Toys.XBirds
                 if (b.Window.ToInt64() <= 0 || now.ContainsKey(b.Window) || !Desktop.TryGetBounds(b.Window, out r)) continue;     // icons have negative numbers
                 now.Add(b.Window, r);
                 if (!bounds.TryGetValue(b.Window, out old) || old == r) continue;
-                // A window that only gets wider or narrower does not take them along.
-                world.MoveWindow(b.Window, old.Width == r.Width ? r.Left - old.Left : 0, r.Top - old.Top);
+                world.MoveWindow(b.Window, old, r);
             }
             bounds = now;
         }
@@ -135,11 +138,12 @@ namespace WindoX11Toys.XBirds
         {
             menu.Toggle("&Pause", () => Paused, on => Paused = on);
             menu.Command("&New birds", () => populated = false);
+            menu.Command("Start a &murmuration", () => world.Flock.Perform());
             menu.Toggle("Birds can &leave", () => !opt.Stay, on => opt.Stay = !on);
             AddBehindIcons(menu);
         }
 
-        protected override string LogLine { get { return world.Birds.Count + " birds, " + world.Birds.Count(b => b.InAir) + " in the air, " + world.Birds.Count(b => !b.InAir && b.Window != IntPtr.Zero) + " on windows and icons, " + world.Birds.Count(b => b.IsAway) + " fled from the screen"; } }
+        protected override string LogLine { get { return world.Birds.Count + " birds, " + world.Birds.Count(b => b.InAir) + " in the air, " + world.Birds.Count(b => !b.InAir && b.Window != IntPtr.Zero) + " on windows and icons, " + world.Birds.Count(b => b.IsAway) + " fled from the screen, flock " + world.Flock.State; } }
 
         public override Bitmap IconImage()
         {
