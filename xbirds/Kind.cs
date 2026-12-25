@@ -22,7 +22,9 @@ namespace WindoX11Toys.XBirds
         public double Perches;
         public double Room = 13;             // that it takes up to each side
         public int GroupLeast = 1, GroupMost = 1;
-        public bool Flies = true, Soars;
+        public bool Flies = true;
+        /// <summary>A bird of prey, which a <see cref="Hunter"/> flies.</summary>
+        public bool Soars;
         /// <summary>Prefers the sides of windows.</summary>
         public bool Clings;
         public int Share = 1;                // of the birds
@@ -39,7 +41,7 @@ namespace WindoX11Toys.XBirds
             new Kind { Name = "starling", Figure = () => new Starling(), Speed = 400, Beat = 11, Pace = 48, Notice = 210, Shy = 160, Close = 75, Perches = 0.75, Room = 12, GroupLeast = 2, GroupMost = 4, Share = 2 },
             new Kind { Name = "woodpecker", Figure = () => new Woodpecker(), Speed = 340, Beat = 9, Bounds = true, Pace = 30, Notice = 200, Shy = 130, Close = 65, Perches = 0.85, Clings = true },
             new Kind { Name = "quail", Figure = () => new Quail(), Pace = 44, Notice = 190, Room = 18, Flies = false, Young = Chick },
-            new Kind { Name = "hawk", Figure = () => new Hawk(), Speed = 150, Soars = true },
+            new Kind { Name = "hawk", Figure = () => new Hawk(), Speed = 290, Beat = 3.5, Notice = 260, Shy = 150, Close = 90, Perches = 1, Room = 32, Soars = true },
         };
     }
 }

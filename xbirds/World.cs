@@ -66,7 +66,7 @@ namespace WindoX11Toys.XBirds
             foreach (Bird b in Birds)
             {
                 if (b.Window == IntPtr.Zero || HasHold(b)) continue;
-                if (b.InAir) b.FlyTo(FindSpot(b)); else Scatter(b, b.X, b.Y, 0);
+                if (b.InAir) Redirect(b); else Scatter(b, b.X, b.Y, 0);
             }
         }
 
@@ -147,7 +147,11 @@ namespace WindoX11Toys.XBirds
         {
             if (IsNearPointer(who.Kind, x, y, scale)) return false;
             foreach (Bird b in Birds)
-                if (b != who && !b.Kind.Soars && b.Window == window && Math.Abs(b.PlaceY - y) < 40 * scale && Math.Abs(b.PlaceX - x) < (b.Kind.Room + who.Kind.Room) * scale) return false;
+            {
+                // Nobody lands close to a bird of prey.
+                if (b != who && b.Kind.Soars && !b.InAir && !b.IsAway && Math.Abs(b.X - x) < 230 * scale && Math.Abs(b.Y - y) < 200 * scale) return false;
+                if (b != who && b.Window == window && Math.Abs(b.PlaceY - y) < 40 * scale && Math.Abs(b.PlaceX - x) < (b.Kind.Room + who.Kind.Room) * scale) return false;
+            }
             return true;
         }
 
@@ -244,6 +248,7 @@ namespace WindoX11Toys.XBirds
             if (first.OfFlock) return;                 // only with all the others
             double scale = ScaleAt(first.X, first.Y), x = first.X, y = first.Y;
             IntPtr from = first.Window;
+            if (first.Kind.Soars) { first.Soar(); return; }
             if (first.Kind.Clings) { first.FlyTo(FindSpot(first, rnd.Next(3) == 0 ? IntPtr.Zero : from)); return; }
             Ledge to = PickLedge(first.Kind, from);
             double around = SomewhereOn(to);

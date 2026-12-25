@@ -31,6 +31,11 @@ namespace WindoX11Toys.XBirds
         /// <summary>How many birds. Zero for no flock.</summary>
         public int Size = 40;
         public bool IsThere { get { return phase != Phase.None; } }
+        /// <summary>Whether enough of them fly for a bird of prey to come.</summary>
+        public bool IsPrey { get { return (phase == Phase.Murmur || phase == Phase.Roam) && flying >= 8 && !world.IsOutside(CenterX, CenterY, -120 * scale); } }
+        /// <summary>The middle of those that fly.</summary>
+        public double CenterX { get; private set; }
+        public double CenterY { get; private set; }
         public string State { get { return phase.ToString().ToLowerInvariant(); } }
 
         readonly World world;
@@ -40,6 +45,7 @@ namespace WindoX11Toys.XBirds
         Phase phase = Phase.None;
         double left = 60, clock, goalX, goalY, goalZ, nextGoal, nextWave, middleX, middleY, scale = 1;
         bool wished;
+        int flying;
 
         public Flock(World world, Random rnd) { this.world = world; this.rnd = rnd; }
 
@@ -50,6 +56,7 @@ namespace WindoX11Toys.XBirds
         {
             members.Clear();
             waves.Clear();
+            flying = 0;
             phase = Phase.None;
             left = Between(50, 110);
             wished = false;
@@ -211,6 +218,7 @@ namespace WindoX11Toys.XBirds
         void Steer(double dt)
         {
             Member[] all = members.Where(m => m.Flies).ToArray();
+            flying = all.Length;
             if (all.Length == 0) return;
             PickGoal(dt);
             for (int i = waves.Count - 1; i >= 0; i--) if ((waves[i].Far += 620 * scale * dt) > 1500 * scale) waves.RemoveAt(i);
@@ -222,6 +230,13 @@ namespace WindoX11Toys.XBirds
             cx /= all.Length;
             cy /= all.Length;
             cz /= all.Length;
+            CenterX = cx;
+            CenterY = cy;
+            // A bird of prey splits the flock, which draws together at the same time.
+            Bird hawk = world.Birds.FirstOrDefault(b => b.Kind.Soars && !b.IsAway && !b.InFront);
+            bool attack = hawk != null && hawk.Hunter.Dives;
+            double feared = (attack ? 200 : 130) * scale;
+            if (attack) { apart *= 0.8; speed *= 1.25; }
             Rectangle f = world.FloorAt(middleX, middleY);
             double top = f.Top + 50 * scale, bottom = f.Top + f.Height * 0.72, wall = 9;
             // The goal pulls the flock as a whole. Pulling each bird there would squeeze them together.
@@ -277,13 +292,26 @@ namespace WindoX11Toys.XBirds
                 z += m.VZ * keep + Between(-70, 70) * scale;
                 double a = Math.Sqrt(x * x + y * y + z * z), most = 1100 * scale;
                 if (a > most) { x *= most / a; y *= most / a; z *= most / a; }
+                if (hawk != null)
+                {
+                    // They get out of its way, not only away from where it is.
+                    double sx1 = attack ? hawk.Hunter.SpeedX * 0.4 : 0, sy1 = attack ? hawk.Hunter.SpeedY * 0.4 : 0, long2 = sx1 * sx1 + sy1 * sy1;
+                    double at = long2 < 1 ? 0 : Math.Max(0, Math.Min(1, ((m.X - hawk.X) * sx1 + (m.Y - hawk.Y) * sy1) / long2));
+                    double fx = m.X - hawk.X - at * sx1, fy = m.Y - hawk.Y - at * sy1, d = Math.Max(1, Math.Sqrt(fx * fx + fy * fy));
+                    if (d < feared)
+                    {
+                        double push = (attack ? 9000 : 1500) * scale * (1 - d / feared) / d;
+                        x += fx * push;
+                        y += fy * push;
+                    }
+                }
                 ax[i] = x; ay[i] = y; az[i] = z;
             }
             for (int i = 0; i < all.Length; i++)
             {
                 Member m = all[i];
                 m.VX += ax[i] * dt; m.VY += ay[i] * dt; m.VZ += az[i] * dt;
-                double v = Math.Max(1, Math.Sqrt(m.VX * m.VX + m.VY * m.VY + m.VZ * m.VZ)), limit = v > speed * 1.5 ? speed * 1.5 / v : v < speed * 0.6 ? speed * 0.6 / v : 1;
+                double v = Math.Max(1, Math.Sqrt(m.VX * m.VX + m.VY * m.VY + m.VZ * m.VZ)), fastest = speed * (attack ? 1.9 : 1.5), limit = v > fastest ? fastest / v : v < speed * 0.6 ? speed * 0.6 / v : 1;
                 m.VX *= limit; m.VY *= limit; m.VZ *= limit;
                 m.X += m.VX * dt; m.Y += m.VY * dt; m.Z += m.VZ * dt;
                 m.Bird.InFlock(m.X, m.Y, m.VX, m.VY, m.VZ, dt, scale);

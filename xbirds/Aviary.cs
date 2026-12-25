@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
+using System.Runtime.InteropServices;
 
 namespace WindoX11Toys.XBirds
 {
@@ -33,11 +34,11 @@ namespace WindoX11Toys.XBirds
                 BirdArt a;
                 int size = Math.Max(1, (int)Math.Round(dot * b.Near));
                 Tuple<Kind, int> key = Tuple.Create(b.Kind, size);
+                if (b.InFront || b.IsAway) continue;      // see Swoop
                 if (!art.TryGetValue(key, out a)) art.Add(key, a = new BirdArt(b.Kind.Figure(), size));
                 Picture p = a.Get(b.Pose);
-                var item = new Item { Picture = p, Mirror = b.FacesLeft, Y = (int)Math.Round(b.Y) - Floor.Top - p.FeetY };
-                item.X = (int)Math.Round(b.X) - Floor.Left - (b.FacesLeft ? p.Sprite.Width - p.FeetX : p.FeetX);
-                if (new Rectangle(item.X, item.Y, p.Sprite.Width, p.Sprite.Height).IntersectsWith(Front.Area)) now.Add(item);
+                if (b.Carries) Add(now, Lure.Get(size, b.Pose.Act), b);
+                Add(now, p, b);
             }
             bool same = now.Count == shown.Count;
             for (int i = 0; same && i < now.Count; i++)
@@ -49,6 +50,12 @@ namespace WindoX11Toys.XBirds
             shown = now;
             changed.Intersect(Front.Area);
             Layer.Present(changed);
+        }
+
+        void Add(List<Item> to, Picture p, Bird b)
+        {
+            var item = new Item { Picture = p, Mirror = b.FacesLeft, X = p.LeftOf((int)Math.Round(b.X) - Floor.Left, b.FacesLeft), Y = (int)Math.Round(b.Y) - Floor.Top - p.FeetY };
+            if (AreaOf(item).IntersectsWith(Front.Area)) to.Add(item);
         }
 
         static Rectangle AreaOf(Item i) { return new Rectangle(i.X, i.Y, i.Picture.Sprite.Width, i.Picture.Sprite.Height); }
@@ -65,29 +72,66 @@ namespace WindoX11Toys.XBirds
         Dictionary<IntPtr, Rectangle> bounds = new Dictionary<IntPtr, Rectangle>();      // of the windows with birds
         Dictionary<IntPtr, Rectangle> knownApps;     // null before the first look
         bool populated;
+        readonly Swoop swoop;
+        double lastLook = -1e9;              // for full-screen programs
+        bool busy;
 
-        public Aviary(Options opt) : base(opt, 33) { this.opt = opt; }
+        public Aviary(Options opt) : base(opt, 33)
+        {
+            this.opt = opt;
+            swoop = new Swoop((x, y) => (int)Math.Round(world.ScaleAt(x, y) * 2));
+        }
+
+        public override void Dispose()
+        {
+            swoop.Dispose();
+            base.Dispose();
+        }
 
         protected override BirdView CreateScreen(int index, Rectangle floor, uint dpi, SurfaceMaker make) { return new BirdView(floor, dpi, opt.Size, make); }
 
         protected override void Update(double passed)
         {
-            if (Screens.Count == 0) return;
+            if (Screens.Count == 0) { swoop.Hide(); return; }
             world.SetFloors(Screens.Select(s => s.Floor).ToList(), Screens.Select(s => BirdView.DotOf(opt.Size, s.Dpi) / 2.0).ToList());
             icons.Refresh(clock.Elapsed.TotalMilliseconds);
             if (knownIcons != icons.Found) FindPlaces();
             if (!populated) { populated = true; world.Restart(opt.Birds); }
-            if (Screens.All(s => s.Covered)) return;
             world.MayLeave = !opt.Stay;
-            world.Flock.Size = opt.Flock;
-            if (!Still)
+            world.SwoopsAtPointer = !opt.NoSwoop;
+            world.SwoopsAtFlock = !opt.NoFlockSwoop;
+            LookAtPointer();
+            if (Screens.All(s => s.Covered) && !world.PointerHunt && !world.HawkSent)
             {
-                Native.POINT p;
-                if (Native.GetCursorPos(out p)) world.Pointer = new Point(p.X, p.Y);
-                world.Update(Math.Min(passed, 0.1));
+                if (!Still) world.WaitHidden(Math.Min(passed, 5));
+                swoop.Hide();
+                return;
             }
+            world.Flock.Size = opt.Flock;
+            // It must not hang in front of the windows.
+            if (Still || busy) world.CallOffHunt();
+            if (!Still) world.Update(Math.Min(passed, 0.1));
             foreach (BirdView s in Screens) if (!s.Covered) s.Render(world);
+            swoop.Render(world);
         }
+
+        // Where it is, and whether a swoop at it would disturb anyone.
+        void LookAtPointer()
+        {
+            const int Showing = 1;
+            var info = new Native.CURSORINFO { Size = Marshal.SizeOf(typeof(Native.CURSORINFO)) };
+            bool known = Native.GetCursorInfo(ref info);
+            if (known && !Still) world.Pointer = new Point(info.Position.X, info.Position.Y);
+            var input = new Native.LASTINPUTINFO { Size = 8 };
+            world.Idle = Native.GetLastInputInfo(ref input) ? unchecked((uint)Environment.TickCount - input.Time) / 1000.0 : 0;
+            double now = clock.Elapsed.TotalMilliseconds;
+            if (world.Idle < 1.5 && !world.PointerHunt) busy = false;
+            else if (now - lastLook > 500) { lastLook = now; busy = FullScreen.BusyScreens().Count > 0; }
+            world.MayHunt = known && info.Flags == Showing && !busy && !Still;
+        }
+
+        protected override bool Hurries { get { return !Still && (world.Swoops || world.PointerHunt); } }
+        protected override bool WorksHidden { get { return world.HawkSent; } }
 
         const double Room = 50;              // that a bird needs, at 100% scaling
 
@@ -139,11 +183,14 @@ namespace WindoX11Toys.XBirds
             menu.Toggle("&Pause", () => Paused, on => Paused = on);
             menu.Command("&New birds", () => populated = false);
             menu.Command("Start a &murmuration", () => world.Flock.Perform());
+            menu.Command("Send in the &hawk", () => world.SendHawk());
+            menu.Toggle("Hawk swoops mouse p&ointer", () => !opt.NoSwoop, on => opt.NoSwoop = !on);
+            menu.Toggle("Hawk swoops s&tarlings", () => !opt.NoFlockSwoop, on => opt.NoFlockSwoop = !on);
             menu.Toggle("Birds can &leave", () => !opt.Stay, on => opt.Stay = !on);
             AddBehindIcons(menu);
         }
 
-        protected override string LogLine { get { return world.Birds.Count + " birds, " + world.Birds.Count(b => b.InAir) + " in the air, " + world.Birds.Count(b => !b.InAir && b.Window != IntPtr.Zero) + " on windows and icons, " + world.Birds.Count(b => b.IsAway) + " fled from the screen, flock " + world.Flock.State; } }
+        protected override string LogLine { get { return world.Birds.Count + " birds, " + world.Birds.Count(b => b.InAir) + " in the air, " + world.Birds.Count(b => !b.InAir && b.Window != IntPtr.Zero) + " on windows and icons, " + world.Birds.Count(b => b.IsAway) + " fled from the screen, flock " + world.Flock.State + ", hawk " + world.HawkState; } }
 
         public override Bitmap IconImage()
         {

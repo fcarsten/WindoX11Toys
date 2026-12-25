@@ -2,7 +2,7 @@
 
 Birds live on the desktop. They forage on the ground, perch and preen on windows, cling to window
 sides, flock, flee from a bird of prey and come back. Status: the design and
-the look are approved, see [sheet.png](sheet.png). Steps 1 to 4 of the plan are done.
+the look are approved, see [sheet.png](sheet.png). Steps 1 to 5 of the plan are done.
 
 Unlike the other toys this is not a remake of an X11 program, and the README has to say so.
 
@@ -105,9 +105,10 @@ Turns run through the flock as waves. If one resting bird takes fright, all of t
 
 The swoop at the pointer needs all of this: the pointer is visible, neither mouse nor keyboard has been used
 for 20 seconds, no application has the screen to itself, and the last swoop was some minutes ago. The hawk
-may swoop wherever the pointer is, also over windows. It
+may swoop wherever the pointer is, also over windows. It appears in front of the windows only where none is
+near, or from outside the screen, never out of nothing. It
 hovers, folds its wings, dives, and strikes just past the pointer. If the pointer moves in time, it pulls
-up and leaves; otherwise it flies off with a small drawn mouse in its claws. In the dive it is
+up and leaves over the nearest edge; using the keyboard has the same effect. Otherwise it flies off with a lure in its claws, a striped ball with ribbons that is clearly a toy. In the dive it is
 seen from above. On the way there it rolls, so that both its lower side and its back show. **The real pointer is
 never moved, hidden or clicked.**
 
@@ -154,7 +155,9 @@ The birds still seem to stand on windows, since the desktop is visible above the
     xbirds/Bird.cs      states and flight of one bird
     xbirds/Kind.cs      the numbers and habits of each kind, as tables
     xbirds/Flock.cs     starlings
-    xbirds/Hawk.cs      bird of prey
+    xbirds/Hunter.cs    flies the bird of prey
+    xbirds/Prowl.cs     what it needs to know about the world, and how it frightens the others
+    xbirds/Lure.cs      the toy that it carries off
     xbirds/Alarm.cs     what frightens birds, and how they get used to it
     xbirds/Visitors.cs  who comes and goes
     xbirds/Painter.cs, Figure.cs, BirdArt.cs      the drawings
@@ -174,11 +177,12 @@ The birds still seem to stand on windows, since the desktop is visible above the
 | `-kinds list` | for example `sparrow,robin,hawk` | all |
 | `-flock n` | size of the flock, 0 for none | 40 |
 | `-size x` | 1 is the usual size | 1 |
-| `-nohunt` | the hawk leaves the pointer alone | off |
+| `-noswoop` | the hawk does not swoop at the mouse pointer | off |
+| `-noflockswoop` | the hawk does not swoop at the flock | off |
 | `-noalarm` | birds ignore the mouse and the windows | off |
 
-Tray menu: pause; number (few, some, many); each kind on or off; "Birds can leave"; "Hawk hunts the
-pointer"; "Afraid of mouse and windows"; "Behind the desktop icons"; "Send in the hawk" and "Start a
+Tray menu: pause; number (few, some, many); each kind on or off; "Birds can leave"; "Hawk swoops mouse
+pointer"; "Hawk swoops starlings"; "Afraid of mouse and windows"; "Behind the desktop icons"; "Send in the hawk" and "Start a
 murmuration" to see them without waiting.
 
 ## Risks
@@ -188,7 +192,7 @@ murmuration" to see them without waiting.
 | The drawings are the largest part and decide whether people like it | drawings first, on one sheet, approved before the behaviour is built |
 | Birds scattered over a large screen mean redrawing much of it | measured on two screens of 2560 x 1440: 15 birds take 4% of one processor core, 60 birds 10%, xsnow 8% |
 | Constant alarm while someone works | birds get used to it; `-noalarm` |
-| The swoop annoys | needs 20 idle seconds, rare, `-nohunt`, one click in the menu |
+| The swoop annoys | needs 20 idle seconds, rare, `-noswoop`, one click in the menu |
 | Several rules together lead to an empty or a crowded desktop | simulate a day in the test and check the numbers |
 
 `PRIVACY.md` must mention that xbirds looks at where the pointer is and how long ago the last input was, not
@@ -214,7 +218,8 @@ Each step ends with something to look at, and with checks that run without touch
    step 5. In simulated days with 1 to 60 birds the number stayed within the limits.
 4. **Woodpecker and flock**, with murmuration. Done, with `-flock n` and "Start a murmuration" in the menu. The
    hawk splitting the flock belongs to step 5.
-5. **Hawk**, with circling, gliding, swooping at the flock and at the pointer.
+5. **Hawk**, with circling, gliding, perching, swooping at the flock and at the pointer. Done, with `-noswoop`,
+   `-noflockswoop`, and "Send in the hawk", "Hawk swoops mouse pointer" and "Hawk swoops starlings" in the menu.
 6. **Finish.** Options, menu, icon, README, privacy policy, TESTING.md, build and package scripts, tests with
    several screens and scalings.
 

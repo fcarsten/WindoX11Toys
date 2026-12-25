@@ -57,6 +57,8 @@ namespace WindoX11Toys
         [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
         [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
         [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
+        [StructLayout(LayoutKind.Sequential)] public struct CURSORINFO { public int Size, Flags; public IntPtr Cursor; public POINT Position; }
+        [DllImport("user32.dll")] public static extern bool GetCursorInfo(ref CURSORINFO info);
         [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int key);
         [DllImport("user32.dll")] public static extern IntPtr SetCapture(IntPtr h);
         [DllImport("user32.dll")] public static extern bool ReleaseCapture();

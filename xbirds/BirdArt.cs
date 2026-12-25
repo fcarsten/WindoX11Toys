@@ -61,6 +61,9 @@ namespace WindoX11Toys.XBirds
     {
         public Sprite Sprite;
         public int FeetX, FeetY;
+
+        /// <summary>Where the left edge belongs if the feet are at x.</summary>
+        public int LeftOf(int x, bool mirror) { return x - (mirror ? Sprite.Width - FeetX : FeetX); }
     }
 
     /// <summary>Draws a kind of bird in all its poses, when they are needed.</summary>
@@ -69,6 +72,8 @@ namespace WindoX11Toys.XBirds
         public const int Flaps = 6, Steps = 4, Headings = 16;
         /// <summary>Steps of a full roll. The first shows the lower side, the one in the middle the back.</summary>
         public const int Rolls = 12, FromBelow = 0, FromAbove = 6;
+        /// <summary>The nearest of the angles that are drawn for a heading in degrees.</summary>
+        public static int Heading(double degrees) { return (((int)Math.Round(degrees * Headings / 360) % Headings + Headings) % Headings) * 360 / Headings; }
         // Of the wings, in degrees above level, and how far they are stretched.
         static readonly double[] flapAngle = { 62, 30, -12, -46, -22, 26 }, flapReach = { 1, 1.05, 1.05, 0.95, 0.72, 0.72 };
 

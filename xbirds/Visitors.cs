@@ -78,8 +78,9 @@ namespace WindoX11Toys.XBirds
             if (kind.Soars)
             {
                 Rectangle f = FloorAt(gate.X, gate.Y);
-                var b = new Bird(kind, gate.X + side * 380 * scale, f.Top + f.Height * (0.18 + 0.2 * rnd.NextDouble()), rnd) { Group = number };
-                b.Enter(new Spot { X = f.Left + f.Width * (0.2 + 0.6 * rnd.NextDouble()), Y = b.Y }, this);
+                var b = new Bird(kind, gate.X + side * 140 * scale, f.Top + f.Height * (0.18 + 0.2 * rnd.NextDouble()), rnd) { Group = number };
+                b.Hunter = new Hunter(b, this, rnd);
+                b.Enter(new Spot { X = gate.X - side * 400 * scale, Y = b.Y }, this);
                 Birds.Add(b);
                 return;
             }
@@ -136,7 +137,7 @@ namespace WindoX11Toys.XBirds
             int side;
             double scale = ScaleAt(b.X, b.Y);
             Spot g = Gate(b.X, b.Y, !b.Kind.Flies, out side);
-            g.X += side * (b.Kind.Soars ? 900 : b.Kind.Flies ? 420 : 180) * scale;
+            g.X += side * (b.Kind.Flies ? 420 : 180) * scale;
             double most = 0.4 * Math.Abs(g.X - b.X);
             if (b.Kind.Flies) g.Y = b.Y + Math.Max(-most, Math.Min(most, g.Y - b.Y));
             return g;

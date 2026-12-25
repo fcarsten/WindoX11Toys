@@ -22,12 +22,12 @@ namespace WindoX11Toys.XBirds
             bool noticed = false;
             foreach (Bird b in Birds)
             {
-                if (b.Kind.Soars || b.Departing || b.Flocking) continue;
+                if (b.Departing || b.Flocking || (b.Kind.Soars && b.InAir && b.Window == IntPtr.Zero)) continue;
                 double scale = ScaleAt(b.X, b.Y), reach = b.Kind.Shy * scale * (1 - 0.6 * usedToPointer);
                 if (b.InAir)
                 {
                     // Does not land next to the pointer.
-                    if (!b.IsEscaping && IsNearPointer(b.Kind, b.PlaceX, b.PlaceY, scale)) b.FlyTo(FindSpot(b));
+                    if (!b.IsEscaping && IsNearPointer(b.Kind, b.PlaceX, b.PlaceY, scale)) Redirect(b);
                     continue;
                 }
                 if (!b.Settled || b.Riding > 0 || (b.Leader ?? b).Runs) continue;
@@ -98,6 +98,7 @@ namespace WindoX11Toys.XBirds
                     o.Startle(fromX, fromY, 0.08 + 0.3 * far / reach + 0.1 * rnd.NextDouble(), wave + 1);
             }
             if (b.OfFlock) { Flock.Rise(b); return; }
+            if (b.Kind.Soars) { b.Soar(); return; }
             if (!b.Kind.Flies) { b.RunFrom(fromX, (150 + 150 * rnd.NextDouble()) * scale, this); return; }
             if (MayLeave && rnd.NextDouble() < 0.3) { b.Flee(ExitFor(b), true); return; }
             // The best of several places: far from the cause, and not on the other side of it.
@@ -116,6 +117,7 @@ namespace WindoX11Toys.XBirds
         /// <summary>A bird that fled has calmed down. Most return to where they were, some go elsewhere.</summary>
         public void SendHome(Bird b)
         {
+            if (b.Kind.Soars) { Return(b); return; }
             Spot home = b.Home, to;
             double scale = ScaleAt(home.X, home.Y), dx = Pointer.X - home.X, dy = Pointer.Y - home.Y, near = b.Kind.Shy * 1.3 * scale;
             if (b.Leader != null || !b.Kind.Flies) return;

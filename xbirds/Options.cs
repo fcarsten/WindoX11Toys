@@ -6,7 +6,7 @@ namespace WindoX11Toys.XBirds
     {
         public int Birds = 15;
         public double Size = 1;
-        public bool Stay;
+        public bool Stay, NoSwoop, NoFlockSwoop;
         public int Flock = 40;
 
         public override double AutostartDelay { get { return 0; } }
@@ -19,6 +19,8 @@ namespace WindoX11Toys.XBirds
                 return "-birds n\t\tabout how many birds (default 15, max 200)\n" +
                     "-stay\t\tthe birds neither leave nor others come\n" +
                     "-flock n\tbirds in the flock of starlings (default 40, max 200, 0 for none)\n" +
+                    "-noswoop\tthe hawk does not swoop at the mouse pointer\n" +
+                    "-noflockswoop\tthe hawk does not swoop at the flock of starlings\n" +
                     "-size x\t\tscale of everything (default 1.0)\n";
             }
         }
@@ -30,6 +32,8 @@ namespace WindoX11Toys.XBirds
                 case "-birds": Birds = (int)args.Number(1, 200, true); return true;
                 case "-stay": Stay = true; return true;
                 case "-flock": Flock = (int)args.Number(0, 200, true); return true;
+                case "-noswoop": NoSwoop = true; return true;
+                case "-noflockswoop": NoFlockSwoop = true; return true;
                 case "-size": Size = args.Number(0.5, 4, false); return true;
             }
             return false;
@@ -39,7 +43,7 @@ namespace WindoX11Toys.XBirds
         {
             var d = new Options();
             var c = CultureInfo.InvariantCulture;
-            return (Birds != d.Birds ? " -birds " + Birds.ToString(c) : "") + (Stay ? " -stay" : "") + (Flock != d.Flock ? " -flock " + Flock.ToString(c) : "") + (Size != d.Size ? " -size " + Size.ToString(c) : "");
+            return (Birds != d.Birds ? " -birds " + Birds.ToString(c) : "") + (Stay ? " -stay" : "") + (Flock != d.Flock ? " -flock " + Flock.ToString(c) : "") + (NoSwoop ? " -noswoop" : "") + (NoFlockSwoop ? " -noflockswoop" : "") + (Size != d.Size ? " -size " + Size.ToString(c) : "");
         }
     }
 }
