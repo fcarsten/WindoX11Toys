@@ -27,12 +27,17 @@ namespace WindoX11Toys.XBirds
         public bool Departing { get; private set; }
         /// <summary>Has left and can be forgotten.</summary>
         public bool Gone;
+        public bool IsEscaping { get { return escaping; } }
         /// <summary>Has fled from the screen and comes back.</summary>
         public bool IsAway { get { return doing == Doing.Away; } }
         /// <summary>Neither flying nor about to.</summary>
         public bool Settled { get { return doing < Doing.Alert && !Departing; } }
         /// <summary>Seconds for which it minds neither the pointer nor what its neighbours do.</summary>
         public double Unmoved;
+        /// <summary>Above 0 while its window moves. Then it does not mind the pointer, which drags the window.</summary>
+        public double Riding { get; private set; }
+        /// <summary>Runs away already.</summary>
+        public bool Runs { get { return doing == Doing.Walk && rush > 1; } }
         /// <summary>Where it was before it fled.</summary>
         public Spot Home { get; private set; }
 
@@ -81,7 +86,7 @@ namespace WindoX11Toys.XBirds
         {
             if (Leaving) { goalX += dx; goalY += dy; }
             else { X += dx; Y += dy; goalX += dx; }
-            Unmoved = Math.Max(Unmoved, 0.7);          // the pointer that drags the window
+            Riding = 0.7;
         }
 
         // ---- Alarm ----
@@ -109,7 +114,7 @@ namespace WindoX11Toys.XBirds
             escaping = outside;
             rush = 1.35;
             // The boldest return first.
-            homeLeft = Between(4, 9) + Kind.Shy / 130 * Between(0, 11);
+            homeLeft = Between(4, 9) + Kind.Shy / 170 * Between(0, 11);
         }
 
         /// <summary>Runs or hops to one side.</summary>
@@ -168,6 +173,7 @@ namespace WindoX11Toys.XBirds
             clock += dt;
             left -= dt;
             Unmoved -= dt;
+            Riding -= dt;
             if (doing == Doing.Away)
             {
                 if ((homeLeft -= dt) <= 0) world.SendHome(this);

@@ -12,7 +12,7 @@ namespace WindoX11Toys.XBirds
 
         void WatchPointer(double dt)
         {
-            usedToPointer *= Math.Exp(-dt / 90);
+            usedToPointer *= Math.Exp(-dt / 60);
             usedToWindows *= Math.Exp(-dt / 90);
             pointerPause -= dt;
             Point from = lastPointer;
@@ -22,20 +22,40 @@ namespace WindoX11Toys.XBirds
             bool noticed = false;
             foreach (Bird b in Birds)
             {
-                if (!b.Settled || b.Unmoved > 0 || b.Kind.Soars) continue;
-                double scale = ScaleAt(b.X, b.Y), reach = b.Kind.Shy * scale * (1 - 0.7 * usedToPointer);
+                if (b.Kind.Soars || b.Departing) continue;
+                double scale = ScaleAt(b.X, b.Y), reach = b.Kind.Shy * scale * (1 - 0.6 * usedToPointer);
+                if (b.InAir)
+                {
+                    // Does not land next to the pointer.
+                    if (!b.IsEscaping && IsNearPointer(b.Kind, b.PlaceX, b.PlaceY, scale)) b.FlyTo(FindSpot(b));
+                    continue;
+                }
+                if (!b.Settled || b.Riding > 0 || (b.Leader ?? b).Runs) continue;
+                if (Distance(from, Pointer, b.X, b.Y - 20 * scale) < b.Kind.Close * scale)
+                {
+                    // This is too close for any bird, and there is no getting used to it.
+                    b.Startle(Pointer.X, Pointer.Y, 0.02 + 0.13 * rnd.NextDouble(), 0);
+                    continue;
+                }
+                if (b.Unmoved > 0) continue;
                 bool fast = speed > 700 * scale;
-                if (speed < 40 * scale || Distance(from, Pointer, b.X, b.Y - 20 * scale) > (fast ? reach : reach * 0.35)) continue;
+                if (!fast || Distance(from, Pointer, b.X, b.Y - 20 * scale) > reach) continue;
                 b.Unmoved = 2;
                 noticed = true;
-                if (rnd.NextDouble() > (fast ? 0.9 : 0.6) * (1 - 0.95 * usedToPointer)) continue;
+                if (rnd.NextDouble() > 0.95 * (1 - 0.8 * usedToPointer)) continue;
                 // Some only hop aside.
                 if (b.Window == IntPtr.Zero && b.Leader == null && b.Kind.Flies && rnd.NextDouble() < 0.35) b.RunFrom(Pointer.X, (40 + 50 * rnd.NextDouble()) * scale, this);
                 else b.Startle(Pointer.X, Pointer.Y, 0.05 + 0.25 * rnd.NextDouble(), 0);
             }
             if (!noticed || pointerPause > 0) return;
             pointerPause = 1;
-            usedToPointer = Math.Min(1, usedToPointer + 0.15);
+            usedToPointer = Math.Min(1, usedToPointer + 0.1);
+        }
+
+        bool IsNearPointer(Kind kind, double x, double y, double scale)
+        {
+            double dx = Pointer.X - x, dy = Pointer.Y - (y - 20 * scale), near = kind.Close * 1.25 * scale;
+            return dx * dx + dy * dy < near * near;
         }
 
         // Of a point from the way of the pointer.
@@ -69,12 +89,12 @@ namespace WindoX11Toys.XBirds
         /// <param name="wave">How many birds have passed on the alarm.</param>
         public void Scatter(Bird b, double fromX, double fromY, int wave)
         {
-            double scale = ScaleAt(b.X, b.Y), reach = 170 * scale;
+            double scale = ScaleAt(b.X, b.Y), reach = 200 * scale;
             foreach (Bird o in Birds)
             {
                 if (o == b || !o.Settled || o.Unmoved > 0) continue;
                 double far = Math.Sqrt((o.X - b.X) * (o.X - b.X) + (o.Y - b.Y) * (o.Y - b.Y));
-                if (far < reach && rnd.NextDouble() < 0.65 * (1 - far / reach) * Math.Pow(0.75, wave))
+                if (far < reach && rnd.NextDouble() < 0.8 * (1 - far / reach) * Math.Pow(0.75, wave))
                     o.Startle(fromX, fromY, 0.08 + 0.3 * far / reach + 0.1 * rnd.NextDouble(), wave + 1);
             }
             if (!b.Kind.Flies) { b.RunFrom(fromX, (150 + 150 * rnd.NextDouble()) * scale, this); return; }

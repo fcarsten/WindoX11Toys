@@ -64,6 +64,8 @@ namespace WindoX11Toys.XBirds
             {
                 if (b.Window != window) continue;
                 double most = 28 * ScaleAt(b.X, b.Y);
+                // One that is minimized goes far away in one jump. The birds stay and fly up.
+                if (!b.InAir && dx * dx + dy * dy > 100 * most * most) { Scatter(b, b.X, b.Y, 0); continue; }
                 b.Ride(dx, dy);
                 if (!b.InAir && dx * dx + dy * dy > most * most) Scatter(b, b.X, b.Y, 0);
             }
@@ -118,6 +120,7 @@ namespace WindoX11Toys.XBirds
 
         bool IsFree(Bird who, IntPtr window, double x, double y, double scale)
         {
+            if (IsNearPointer(who.Kind, x, y, scale)) return false;
             foreach (Bird b in Birds)
                 if (b != who && !b.Kind.Soars && b.Window == window && Math.Abs(b.PlaceY - y) < 40 * scale && Math.Abs(b.PlaceX - x) < (b.Kind.Room + who.Kind.Room) * scale) return false;
             return true;

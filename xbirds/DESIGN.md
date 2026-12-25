@@ -65,8 +65,8 @@ ground it is seen from the side.
 ### Watching the pointer
 
 A bird that stands turns its head to the pointer when it comes near: ahead, up, down, over the shoulder, or
-straight at the viewer. How near depends on the kind: about 95 pixels for a pigeon, 230 for a sparrow. Nearer
-than that, or fast, it becomes an alarm.
+straight at the viewer. How near depends on the kind: about 95 pixels for a pigeon, 230 for a sparrow. Very close,
+or fast, it becomes an alarm.
 
 ### Alarm, scatter, return
 
@@ -74,15 +74,17 @@ than that, or fast, it becomes an alarm.
 |---|---|---|
 | Hawk swoops | all in sight of it | strongest: the ground clears, the flock closes up, quail freeze |
 | Window opens, closes, moves | birds on it, then those near it | strong |
-| Pointer moves fast and close | birds within a distance that depends on the kind | medium: some only hop aside |
+| Pointer comes very close, at any speed | every bird, at 50 (pigeon) to 80 (sparrow) pixels | strong, and nobody gets used to it |
+| Pointer moves fast nearby | birds within a distance that depends on the kind, 85 (pigeon) to 170 (sparrow) pixels | medium: some only hop aside |
 | Another bird flees | neighbours, a moment later | weak, fades with the distance, so scatter spreads as a wave |
 
 - First a bird looks up (Alert), then it flees away from the cause to a place out of reach.
-- After a repeated alarm of the same sort, birds get used to it. Otherwise dragging a window or drawing
+- After a repeated alarm of the same sort, birds get used to it, except to a pointer that comes very close. Otherwise dragging a window or drawing
   with the mouse would keep the desktop empty.
 - After 5 to 20 calm seconds they return one by one, the boldest first, often to where they were. Some flee
   beyond the edge of the screen and come back from there. Quail run instead of flying, with the chicks behind.
-- A bird that has just landed takes no notice of the pointer and its neighbours for some seconds.
+- A bird that has just landed takes no notice of its neighbours and of a pointer that is not very close for some
+  seconds. No bird lands next to the pointer.
 
 ### Flock
 
