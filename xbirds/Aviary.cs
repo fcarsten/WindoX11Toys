@@ -61,6 +61,7 @@ namespace WindoX11Toys.XBirds
         readonly Stopwatch clock = Stopwatch.StartNew();
         List<DesktopIcon> knownIcons;
         Dictionary<IntPtr, Rectangle> bounds = new Dictionary<IntPtr, Rectangle>();      // of the windows with birds
+        Dictionary<IntPtr, Rectangle> knownApps;     // null before the first look
         bool populated;
 
         public Aviary(Options opt) : base(opt, 33) { this.opt = opt; }
@@ -73,8 +74,9 @@ namespace WindoX11Toys.XBirds
             world.SetFloors(Screens.Select(s => s.Floor).ToList(), Screens.Select(s => BirdView.DotOf(opt.Size, s.Dpi) / 2.0).ToList());
             icons.Refresh(clock.Elapsed.TotalMilliseconds);
             if (knownIcons != icons.Found) FindPlaces();
-            if (!populated) { populated = true; world.Populate(opt.Birds); }
+            if (!populated) { populated = true; world.Restart(opt.Birds); }
             if (Screens.All(s => s.Covered)) return;
+            world.MayLeave = !opt.Stay;
             if (!Still)
             {
                 Native.POINT p;
@@ -86,7 +88,21 @@ namespace WindoX11Toys.XBirds
 
         const double Room = 50;              // that a bird needs, at 100% scaling
 
-        protected override void Scanned() { if (Screens.Count > 0) { WindowsMoved(); FindPlaces(); } }
+        protected override void Scanned()
+        {
+            if (Screens.Count == 0) return;
+            WindowsMoved();
+            FindPlaces();
+            if (Desk.Watch.Previewing) return;
+            var apps = new Dictionary<IntPtr, Rectangle>();
+            foreach (AppWindow w in Desk.Apps) apps[w.Handle] = w.Bounds;
+            if (knownApps != null && !Still)
+            {
+                foreach (KeyValuePair<IntPtr, Rectangle> a in apps) if (!knownApps.ContainsKey(a.Key)) world.WindowAlarm(a.Value);
+                foreach (KeyValuePair<IntPtr, Rectangle> a in knownApps) if (!apps.ContainsKey(a.Key)) world.WindowAlarm(a.Value);
+            }
+            knownApps = apps;
+        }
 
         void FindPlaces()
         {
@@ -113,16 +129,17 @@ namespace WindoX11Toys.XBirds
             bounds = now;
         }
 
-        public override string Status { get { return DelayLeft > 0 ? "Starts in " + Math.Ceiling(DelayLeft / 60) + " min" : Paused ? "Paused" : world.Birds.Count + " birds"; } }
+        public override string Status { get { return DelayLeft > 0 ? "Starts in " + Math.Ceiling(DelayLeft / 60) + " min" : Paused ? "Paused" : world.Birds.Count(b => !b.IsAway) + " birds"; } }
 
         public override void BuildMenu(ToyMenu menu)
         {
             menu.Toggle("&Pause", () => Paused, on => Paused = on);
             menu.Command("&New birds", () => populated = false);
+            menu.Toggle("Birds can &leave", () => !opt.Stay, on => opt.Stay = !on);
             AddBehindIcons(menu);
         }
 
-        protected override string LogLine { get { return world.Birds.Count + " birds, " + world.Birds.Count(b => b.InAir) + " in the air, " + world.Birds.Count(b => !b.InAir && b.Window != IntPtr.Zero) + " on windows and icons"; } }
+        protected override string LogLine { get { return world.Birds.Count + " birds, " + world.Birds.Count(b => b.InAir) + " in the air, " + world.Birds.Count(b => !b.InAir && b.Window != IntPtr.Zero) + " on windows and icons, " + world.Birds.Count(b => b.IsAway) + " fled from the screen"; } }
 
         public override Bitmap IconImage()
         {

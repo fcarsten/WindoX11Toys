@@ -6,7 +6,7 @@ namespace WindoX11Toys.XBirds
     /// <summary>One bird: what it does, where it is and how it looks. Its place is that of its feet.</summary>
     internal sealed class Bird
     {
-        enum Doing { Stand, Walk, Peck, Preen, Sleep, Stretch, Settle, Leap, Fly, Soar }
+        enum Doing { Stand, Walk, Peck, Preen, Sleep, Stretch, Settle, Alert, Leap, Fly, Soar, Away }
 
         public readonly Kind Kind;
         public readonly Bird Leader;         // that it follows on foot, or null
@@ -21,12 +21,29 @@ namespace WindoX11Toys.XBirds
         bool Leaving { get { return doing == Doing.Leap || doing == Doing.Fly; } }
         public bool InAir { get { return doing == Doing.Fly || doing == Doing.Soar; } }
 
+        /// <summary>Those with the same number come and go together.</summary>
+        public int Group;
+        /// <summary>On its way out, for good.</summary>
+        public bool Departing { get; private set; }
+        /// <summary>Has left and can be forgotten.</summary>
+        public bool Gone;
+        /// <summary>Has fled from the screen and comes back.</summary>
+        public bool IsAway { get { return doing == Doing.Away; } }
+        /// <summary>Neither flying nor about to.</summary>
+        public bool Settled { get { return doing < Doing.Alert && !Departing; } }
+        /// <summary>Seconds for which it minds neither the pointer nor what its neighbours do.</summary>
+        public double Unmoved;
+        /// <summary>Where it was before it fled.</summary>
+        public Spot Home { get; private set; }
+
         readonly Random rnd;
         readonly double place;               // behind the leader
         Doing doing = Doing.Stand;
         double left, clock, vx, vy, goalX, goalY, beat, lookLeft;
         Look look;
-        bool fromPerch;
+        bool fromPerch, escaping;
+        double rush = 1, homeLeft, causeX, causeY;      // hurry, seconds until it returns, what it fled from
+        int step;                                       // of a wave of alarm
         int detour;                          // the side to which it flies first, or 0
         double centerX, centerY, turn;       // of the circle that it soars in
 
@@ -51,6 +68,7 @@ namespace WindoX11Toys.XBirds
             goalY = to.Y;
             bool perched = Window != IntPtr.Zero;
             Window = to.Window;
+            escaping = false;
             if (InAir || doing == Doing.Leap) return;
             FacesLeft = to.X < X;
             fromPerch = perched;
@@ -63,6 +81,70 @@ namespace WindoX11Toys.XBirds
         {
             if (Leaving) { goalX += dx; goalY += dy; }
             else { X += dx; Y += dy; goalX += dx; }
+            Unmoved = Math.Max(Unmoved, 0.7);          // the pointer that drags the window
+        }
+
+        // ---- Alarm ----
+
+        /// <summary>Makes it look up, and flee a moment later.</summary>
+        /// <param name="wave">How many birds have passed on the alarm.</param>
+        public void Startle(double fromX, double fromY, double delay, int wave)
+        {
+            if (Leader != null) { Leader.Startle(fromX, fromY, delay, wave); return; }
+            if (!Settled || Kind.Soars) return;
+            if (homeLeft <= 0) Home = new Spot { X = X, Y = Y, Window = Window };
+            causeX = fromX;
+            causeY = fromY;
+            step = wave;
+            doing = Doing.Alert;
+            left = delay;
+        }
+
+        /// <summary>Takes off at once, or changes its course, and comes back when it is calm.</summary>
+        /// <param name="outside">Whether the goal is off the screen.</param>
+        public void Flee(Spot to, bool outside)
+        {
+            if (homeLeft <= 0 && Settled) Home = new Spot { X = X, Y = Y, Window = Window };
+            FlyTo(to);
+            escaping = outside;
+            rush = 1.35;
+            // The boldest return first.
+            homeLeft = Between(4, 9) + Kind.Shy / 130 * Between(0, 11);
+        }
+
+        /// <summary>Runs or hops to one side.</summary>
+        public void RunFrom(double fromX, double far, World world)
+        {
+            double scale = world.ScaleAt(X, Y), side = X < fromX ? -1 : 1, to = world.KeepOnFloor(X + side * far, X, Y);
+            if (Math.Abs(to - X) < far * 0.3) to = world.KeepOnFloor(X - side * far, X, Y);
+            doing = Doing.Walk;
+            goalX = to;
+            rush = Kind.Flies ? 1.8 : 3.2;
+            left = 10;
+        }
+
+        // ---- Coming and going ----
+
+        /// <summary>Leaves for good.</summary>
+        /// <param name="exit">Beyond the edge of the screen.</param>
+        public void Depart(Spot exit)
+        {
+            Departing = true;
+            if (IsAway) { Gone = true; return; }
+            if (Leader != null) return;                // goes with it
+            if (Kind.Flies && !Kind.Soars) { FlyTo(exit); return; }
+            goalX = exit.X;
+            if (Kind.Soars) return;
+            doing = Doing.Walk;
+            left = 1000;
+        }
+
+        /// <summary>Starts it on foot.</summary>
+        public void WalkIn(double to)
+        {
+            doing = Doing.Walk;
+            goalX = to;
+            left = 60;
         }
 
         /// <summary>Starts it in the air.</summary>
@@ -77,6 +159,7 @@ namespace WindoX11Toys.XBirds
             centerX = X;
             centerY = Y;
             turn = rnd.NextDouble() * 6.28;
+            left = 30;
         }
 
         public void Update(double dt, World world)
@@ -84,6 +167,12 @@ namespace WindoX11Toys.XBirds
             double scale = world.ScaleAt(X, Y);
             clock += dt;
             left -= dt;
+            Unmoved -= dt;
+            if (doing == Doing.Away)
+            {
+                if ((homeLeft -= dt) <= 0) world.SendHome(this);
+                return;
+            }
             if (doing == Doing.Soar) { Soar(dt, scale, world); return; }
             if (doing == Doing.Fly) { Fly(dt, scale, world); return; }
             if (doing == Doing.Leap)
@@ -97,19 +186,30 @@ namespace WindoX11Toys.XBirds
                 beat = 0;
                 return;
             }
+            if (doing == Doing.Alert)
+            {
+                LookAt(causeX, causeY, scale);
+                Pose = new Pose(Window != IntPtr.Zero ? Act.Perch : Act.Stand, 0, look);
+                if (left > 0) return;
+                doing = Doing.Stand;
+                world.Scatter(this, causeX, causeY, step);
+                return;
+            }
+            if (homeLeft > 0 && !Departing && (homeLeft -= dt) <= 0) world.SendHome(this);
+            if (doing == Doing.Leap) return;
             if (Window != IntPtr.Zero) { Perch(dt, scale, world); return; }
             // The taskbar may come and go.
             double ground = world.GroundAt(X, Y), lift = 500 * scale * dt;
             Y = Math.Abs(ground - Y) < lift || Math.Abs(ground - Y) > 120 * scale ? ground : Y + Math.Sign(ground - Y) * lift;
-            if (Leader != null) Follow(scale);
+            if (Leader != null) Follow(scale, world);
             else if (left <= 0) Choose(world, scale);
             Glance(dt, scale, world);
             switch (doing)
             {
                 case Doing.Walk:
-                    double way = goalX - X, step = Kind.Pace * scale * dt;
+                    double way = goalX - X, pace = Kind.Pace * (Leader != null ? Leader.rush : rush), step = pace * scale * dt;
                     FacesLeft = way < 0;
-                    if (Math.Abs(way) <= step) { X = goalX; Rest(); break; }
+                    if (Math.Abs(way) <= step) { X = goalX; Gone = Departing && Leader == null; Rest(); break; }
                     // Pigeons and hopping birds do not move evenly.
                     if (Kind.Hops)
                     {
@@ -119,7 +219,7 @@ namespace WindoX11Toys.XBirds
                         break;
                     }
                     X += Math.Sign(way) * step;
-                    Pose = new Pose(Act.Walk, (int)(clock * Kind.Pace / 5.5) % BirdArt.Steps);
+                    Pose = new Pose(Act.Walk, (int)(clock * pace / 5.5) % BirdArt.Steps);
                     break;
                 case Doing.Peck: Pose = new Pose(Act.Peck, clock * 2.6 % 1 < 0.55 ? 0 : 1); break;
                 case Doing.Preen: Pose = new Pose(Act.Preen, clock * 2.2 % 1 < 0.5 ? 0 : 1); break;
@@ -130,6 +230,7 @@ namespace WindoX11Toys.XBirds
         void Rest()
         {
             doing = Doing.Stand;
+            rush = 1;
             left = Window != IntPtr.Zero ? Between(1.5, 7) : Between(0.8, 4);
             Pose = new Pose(Window != IntPtr.Zero ? Act.Perch : Act.Stand, 0, look);
         }
@@ -203,9 +304,12 @@ namespace WindoX11Toys.XBirds
             else Rest();
         }
 
-        void Follow(double scale)
+        void Follow(double scale, World world)
         {
-            double to = Leader.X + (Leader.FacesLeft ? 1 : -1) * place * scale, way = Math.Abs(to - X);
+            double behind = (Leader.FacesLeft ? 1 : -1) * place * scale, to = Leader.X + behind;
+            // Near the edge of the screen they gather on the other side of it, unless the family comes or goes.
+            if (!Leader.Departing && !world.IsOutside(Leader.X, Leader.Y - 40 * scale, -20 * scale) && world.IsOutside(to, Leader.Y - 40 * scale, 0)) to = Leader.X - behind;
+            double way = Math.Abs(to - X);
             if (way > (doing == Doing.Walk ? 3 : 16) * scale) { doing = Doing.Walk; goalX = to; }
             else if (doing == Doing.Walk) Rest();
             else if (left <= 0)
@@ -222,20 +326,7 @@ namespace WindoX11Toys.XBirds
             double dx = world.Pointer.X - X, dy = world.Pointer.Y - (Y - 20 * scale), far = Math.Sqrt(dx * dx + dy * dy);
             bool near = far < Kind.Notice * scale;
             if (near && doing == Doing.Sleep) Rest();
-            if (near && doing == Doing.Stand && Window != IntPtr.Zero)
-            {
-                look = -dy > Math.Abs(dx) * 0.6 ? Look.Up : Math.Abs(dx) < 16 * scale ? Look.Front : dy > Math.Abs(dx) * 0.6 ? Look.Down : Look.Ahead;
-                FacesLeft = dx < 0;
-                lookLeft = 0.5;
-                return;
-            }
-            if (near && doing == Doing.Stand)
-            {
-                bool behind = dx < 0 != FacesLeft, up = -dy > Math.Abs(dx) * 0.45, down = dy > Math.Abs(dx) * 0.45;
-                look = Math.Abs(dx) < 12 * scale ? (up ? Look.Up : Look.Front) : behind ? (up ? Look.BackUp : Look.Back) : up ? Look.Up : down ? Look.Down : Look.Ahead;
-                lookLeft = 0.5;
-                return;
-            }
+            if (near && doing == Doing.Stand) { LookAt(world.Pointer.X, world.Pointer.Y, scale); return; }
             if ((lookLeft -= dt) > 0) return;
             if (Window != IntPtr.Zero)
             {
@@ -248,14 +339,38 @@ namespace WindoX11Toys.XBirds
             lookLeft = Between(0.4, 2);
         }
 
+        void LookAt(double x, double y, double scale)
+        {
+            double dx = x - X, dy = y - (Y - 20 * scale);
+            lookLeft = 0.5;
+            if (Window != IntPtr.Zero)
+            {
+                look = -dy > Math.Abs(dx) * 0.6 ? Look.Up : Math.Abs(dx) < 16 * scale ? Look.Front : dy > Math.Abs(dx) * 0.6 ? Look.Down : Look.Ahead;
+                FacesLeft = dx < 0;
+                return;
+            }
+            bool behind = dx < 0 != FacesLeft, up = -dy > Math.Abs(dx) * 0.45, down = dy > Math.Abs(dx) * 0.45;
+            look = Math.Abs(dx) < 12 * scale ? (up ? Look.Up : Look.Front) : behind ? (up ? Look.BackUp : Look.Back) : up ? Look.Up : down ? Look.Down : Look.Ahead;
+        }
+
         void Fly(double dt, double scale, World world)
         {
-            double top = Kind.Speed * scale, dx = goalX - X, dy = goalY - Y, far = Math.Sqrt(dx * dx + dy * dy), near = 110 * scale;
+            if ((Departing || escaping) && world.IsOutside(X, Y, 60 * scale))
+            {
+                if (Departing) { Gone = true; return; }
+                doing = Doing.Away;
+                escaping = false;
+                rush = 1;
+                return;
+            }
+            double top = Kind.Speed * rush * scale, dx = goalX - X, dy = goalY - Y, far = Math.Sqrt(dx * dx + dy * dy), near = 110 * scale;
             if (far < 5 * scale || (far < 30 * scale && dy < 0 && vy > 0))
             {
                 X = goalX;
                 Y = goalY;
                 vx = vy = 0;
+                rush = 1;
+                Unmoved = Between(4, 8);               // it needs a rest
                 if (Window == IntPtr.Zero) Rest();
                 else { doing = Doing.Settle; left = 0.3; look = Look.Front; Pose = new Pose(Act.Flutter, 0, look); }
                 return;
@@ -283,7 +398,7 @@ namespace WindoX11Toys.XBirds
             double grip = 1 - Math.Exp(-dt * (far < near ? 7 : 2.4));
             vx += (ax / a * wish - vx) * grip;
             vy += (ay / a * wish - vy) * grip;
-            beat += dt * Kind.Beat;
+            beat += dt * Kind.Beat * rush;
             bool closed = Kind.Bounds && far > near * 1.6 && beat / BirdArt.Flaps * 1.4 % 2.6 > 1.7;
             if (closed) vy += 260 * scale * dt;
             X += vx * dt;
@@ -302,7 +417,8 @@ namespace WindoX11Toys.XBirds
             double radius = 260 * scale;
             turn += dt * Kind.Speed * scale / radius;
             Rectangle floor = world.FloorAt(X, Y);
-            if (left <= 0 || Math.Abs(centerX - goalX) < 5 * scale)
+            if (Departing) Gone = world.IsOutside(X, Y, 90 * scale) && world.IsOutside(centerX, centerY, radius);
+            else if (left <= 0 || Math.Abs(centerX - goalX) < 5 * scale)
             {
                 goalX = floor.Left + floor.Width * Between(0.2, 0.8);
                 goalY = floor.Top + floor.Height * Between(0.18, 0.4);

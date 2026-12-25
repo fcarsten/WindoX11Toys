@@ -14,7 +14,7 @@ namespace WindoX11Toys.XBirds
     }
 
     /// <summary>The birds and the places that they know. All screens together are one world.</summary>
-    internal sealed class World
+    internal sealed partial class World
     {
         public readonly List<Bird> Birds = new List<Bird>();
         public Point Pointer = new Point(int.MinValue / 2, 0);
@@ -49,7 +49,10 @@ namespace WindoX11Toys.XBirds
             tops = open.Where(l => !l.IsFloor).ToList();
             grounds = open.Where(l => l.IsFloor).ToList();
             foreach (Bird b in Birds)
-                if (b.Window != IntPtr.Zero && !tops.Any(l => Holds(l, b.Window, b.PlaceX, b.PlaceY))) b.FlyTo(FindSpot(b));
+            {
+                if (b.Window == IntPtr.Zero || tops.Any(l => Holds(l, b.Window, b.PlaceX, b.PlaceY))) continue;
+                if (b.InAir) b.FlyTo(FindSpot(b)); else Scatter(b, b.X, b.Y, 0);
+            }
         }
 
         static bool Holds(Ledge l, IntPtr window, double x, double y) { return l.Window == window && Math.Abs(l.Y - y) < 3 && x >= l.Left - 2 && x <= l.Right + 2; }
@@ -62,7 +65,7 @@ namespace WindoX11Toys.XBirds
                 if (b.Window != window) continue;
                 double most = 28 * ScaleAt(b.X, b.Y);
                 b.Ride(dx, dy);
-                if (!b.InAir && dx * dx + dy * dy > most * most) b.FlyTo(FindSpot(b, window));
+                if (!b.InAir && dx * dx + dy * dy > most * most) Scatter(b, b.X, b.Y, 0);
             }
             // Until the next look at all windows.
             foreach (Ledge l in tops) if (l.Window == window) { l.Left += dx; l.Right += dx; l.Y += dy; }
@@ -186,54 +189,19 @@ namespace WindoX11Toys.XBirds
             double around = SomewhereOn(to);
             foreach (Bird b in Birds)
             {
-                if (b != first && (b.Kind != first.Kind || b.InAir || b.Window != from || Math.Abs(b.X - x) > 200 * scale || Math.Abs(b.Y - y) > 40 * scale || rnd.Next(4) == 0)) continue;
+                if (b != first && (b.Kind != first.Kind || !b.Settled || b.Window != from || Math.Abs(b.X - x) > 200 * scale || Math.Abs(b.Y - y) > 40 * scale || rnd.Next(4) == 0)) continue;
                 Spot s;
                 b.FlyTo(TryPlace(b, to, around, out s) ? s : FindSpot(b, from));
-            }
-        }
-
-        // ---- The company ----
-
-        /// <summary>Makes a mixed company of about this many birds.</summary>
-        public void Populate(int count)
-        {
-            Birds.Clear();
-            if (floors.Count == 0) return;
-            foreach (Kind k in Kind.All.Where(k => k.Share == 1 && Birds.Count < count)) AddGroup(k);      // one of each of the special ones
-            Kind[] lots = Kind.All.Where(k => k.Share > 1).SelectMany(k => Enumerable.Repeat(k, k.Share)).ToArray();
-            while (Birds.Count < count) AddGroup(lots[rnd.Next(lots.Length)]);
-        }
-
-        void AddGroup(Kind kind)
-        {
-            Ledge to = PickLedge(kind, IntPtr.Zero);
-            double x = SomewhereOn(to), scale = ScaleAt(x, to.Y);
-            Rectangle f = FloorAt(x, to.Y);
-            if (!kind.Flies)
-            {
-                x = to.Clamp(x, 30 * scale);
-                var parent = new Bird(kind, x, to.Y, rnd);
-                Birds.Add(parent);
-                for (int i = 0; kind.Young != null && i < 4; i++) Birds.Add(new Bird(kind.Young, x, to.Y, rnd, parent, 34 + 17 * i));
-                return;
-            }
-            bool fromLeft = rnd.Next(2) == 0;
-            int size = rnd.Next(kind.GroupLeast, kind.GroupMost + 1);
-            for (int i = 0; i < size; i++)
-            {
-                double startX = kind.Soars ? x : fromLeft ? f.Left - (20 + 50 * i) * scale : f.Right + (20 + 50 * i) * scale;
-                var b = new Bird(kind, startX, f.Top + f.Height * (0.2 + 0.4 * rnd.NextDouble()), rnd);
-                Spot s = new Spot { X = x, Y = b.Y };
-                if (!kind.Soars && !TryPlace(b, to, x, out s)) s = FindSpot(b);
-                b.Enter(s, this);
-                Birds.Add(b);
             }
         }
 
         public void Update(double dt)
         {
             if (floors.Count == 0) return;
+            WatchPointer(dt);
+            ComeAndGo(dt);
             foreach (Bird b in Birds) b.Update(dt, this);
+            Birds.RemoveAll(b => b.Gone || (b.Leader != null && b.Leader.Gone));
         }
     }
 }

@@ -2,7 +2,7 @@
 
 Birds live on the desktop. They forage on the ground, perch and preen on windows, cling to window
 sides, flock, flee from a bird of prey and come back. Status: the design and
-the look are approved, see [sheet.png](sheet.png). Steps 1 and 2 of the plan are done.
+the look are approved, see [sheet.png](sheet.png). Steps 1 to 3 of the plan are done.
 
 Unlike the other toys this is not a remake of an X11 program, and the README has to say so.
 
@@ -80,7 +80,9 @@ than that, or fast, it becomes an alarm.
 - First a bird looks up (Alert), then it flees away from the cause to a place out of reach.
 - After a repeated alarm of the same sort, birds get used to it. Otherwise dragging a window or drawing
   with the mouse would keep the desktop empty.
-- After 5 to 20 calm seconds they return one by one, the boldest first, often to where they were.
+- After 5 to 20 calm seconds they return one by one, the boldest first, often to where they were. Some flee
+  beyond the edge of the screen and come back from there. Quail run instead of flying, with the chicks behind.
+- A bird that has just landed takes no notice of the pointer and its neighbours for some seconds.
 
 ### Flock
 
@@ -148,6 +150,7 @@ The birds still seem to stand on windows, since the desktop is visible above the
     xbirds/Kind.cs      the numbers and habits of each kind, as tables
     xbirds/Flock.cs     starlings
     xbirds/Hawk.cs      bird of prey
+    xbirds/Alarm.cs     what frightens birds, and how they get used to it
     xbirds/Visitors.cs  who comes and goes
     xbirds/Painter.cs, Figure.cs, BirdArt.cs      the drawings
     xbirds/Swoop.cs     the small window in front of the others
@@ -202,7 +205,8 @@ Each step ends with something to look at, and with checks that run without touch
    above, with half and fully closed wings and in every phase of a roll.
 2. **Life on edges.** Done: birds land and live on windows and icons, keep their distance, and ride along with
    a window. `Ledge` is now in `common`, and finds the same for xneko as before.
-3. **Alarm and return, coming and going**, `-stay`. Simulated day: number of birds always within limits.
+3. **Alarm and return, coming and going**, `-stay`. Done, except for the alarm by the hawk, which belongs to
+   step 5. In simulated days with 1 to 60 birds the number stayed within the limits.
 4. **Woodpecker and flock**, with murmuration.
 5. **Hawk**, with circling, gliding, swooping at the flock and at the pointer.
 6. **Finish.** Options, menu, icon, README, privacy policy, TESTING.md, build and package scripts, tests with
