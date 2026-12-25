@@ -1,0 +1,38 @@
+using System;
+
+namespace WindoX11Toys.XBirds
+{
+    /// <summary>What sets a kind of bird apart. Lengths are in pixels at 100% scaling, times in seconds.</summary>
+    internal sealed class Kind
+    {
+        public string Name;
+        public Func<Figure> Figure;
+        public double Speed = 330;           // in the air
+        public double Beat = 11;             // of the wings, per second
+        /// <summary>Flies in bounds: some beats, then a moment with closed wings.</summary>
+        public bool Bounds;
+        public double Pace = 34;             // on the ground
+        public bool Hops;
+        public double Notice = 170;          // how near the pointer has to be to get its attention
+        /// <summary>How likely it chooses a window or an icon to land on rather than the ground.</summary>
+        public double Perches;
+        public double Room = 13;             // that it takes up to each side
+        public int GroupLeast = 1, GroupMost = 1;
+        public bool Flies = true, Soars;
+        public int Share = 1;                // of the birds
+        /// <summary>The kind of the young that follow it, or null.</summary>
+        public Kind Young;
+
+        public static readonly Kind Chick = new Kind { Name = "chick", Figure = () => new Chick(), Pace = 60, Notice = 150, Room = 7, Flies = false };
+
+        public static readonly Kind[] All =
+        {
+            new Kind { Name = "sparrow", Figure = () => new Sparrow(), Speed = 330, Beat = 13, Bounds = true, Hops = true, Pace = 60, Notice = 230, Perches = 0.55, GroupLeast = 3, GroupMost = 5, Share = 4 },
+            new Kind { Name = "robin", Figure = () => new Robin(), Speed = 300, Beat = 12, Pace = 85, Notice = 200, Perches = 0.45, Share = 2 },
+            new Kind { Name = "pigeon", Figure = () => new Pigeon(), Speed = 380, Beat = 7, Pace = 30, Notice = 95, Perches = 0.6, Room = 18, GroupLeast = 2, GroupMost = 3, Share = 3 },
+            new Kind { Name = "starling", Figure = () => new Starling(), Speed = 400, Beat = 11, Pace = 48, Notice = 210, Perches = 0.75, Room = 12, GroupLeast = 2, GroupMost = 4, Share = 2 },
+            new Kind { Name = "quail", Figure = () => new Quail(), Pace = 44, Notice = 190, Room = 18, Flies = false, Young = Chick },
+            new Kind { Name = "hawk", Figure = () => new Hawk(), Speed = 150, Soars = true },
+        };
+    }
+}

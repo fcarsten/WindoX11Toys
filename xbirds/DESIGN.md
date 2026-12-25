@@ -1,0 +1,212 @@
+# xbirds: design and plan
+
+Birds live on the desktop. They forage on the ground, perch and preen on windows, cling to window
+sides, flock, flee from a bird of prey and come back. Status: the design and
+the look are approved, see [sheet.png](sheet.png). Steps 1 and 2 of the plan are done.
+
+Unlike the other toys this is not a remake of an X11 program, and the README has to say so.
+
+## Principles
+
+- **Never in the way.** Clicks go through. Birds do not cover what someone is working on. No sound.
+- **Calm by default.** Most of the time most birds sit, walk or preen. Flocks and hunts are events.
+- **Believable, not exact.** Each kind is recognizable by how it moves, not only by its colours.
+- **Cheap.** About the cost of xsnow, and nearly nothing while windows cover the desktop.
+- Everything the toys already do applies: energy saver, locked PC, several screens, scaling, saved
+  settings, `-delay`, `-exit`, starting at sign-in, drawing behind the desktop icons.
+
+## The birds
+
+| Kind | Company | Where | What sets it apart | Version |
+|---|---|---|---|---|
+| Sparrow | 3 to 6 | ground, window tops, icons | hops, never walks; restless; the first to flee and to return | 1 |
+| Robin | alone | ground, window tops | runs, stops, listens, pulls a worm; chases off other robins | 1 |
+| Pigeon | 2 to 4 | ground, window tops | walks and nods; hard to impress; flies up late, with a clatter of wings | 1 |
+| Quail | mother and chicks | ground only | chicks follow in a line; runs instead of flying, freezes when a hawk is near | 1 |
+| Woodpecker | alone | window sides | lands on a side edge, hitches upward, drums, looks around the corner | 1 |
+| Starling | 25 to 60 | air, rests in a row on a window top | flocking and murmuration | 1 |
+| Hawk | alone, at most one | air, highest window top | circles, soars, glides, swoops | 1 |
+| Owl, crow, swallows, geese in a V | | | the owl at night, by the clock of the PC | later |
+
+Seven kinds instead of more, because every kind needs its own drawings and habits to be worth it.
+
+## Behaviour
+
+### One bird
+
+Each bird is in one state, with a few numbers for its temper (boldness, energy, sociability).
+
+    Perched or on the ground:  Stand, LookAround, Preen, Forage, Walk or Hop, Sleep, Cling, Drum
+    In the air:                TakeOff, Fly (to a place), Flock, Circle, Glide, Swoop, Land
+    Alarmed:                   Alert, Flee, Freeze (quail)
+
+- What comes next is drawn by lot from a table for the kind and the place. Foraging looks different
+  on the ground (peck, pull) and on a window top (peck along the edge); a woodpecker drums instead.
+- A bird turns into the wind of its flight: it flaps when climbing, glides when descending, and brakes
+  with raised wings before landing. Small birds bound: some flaps, then wings closed.
+- Birds on the same edge keep a distance. A bird that finds its place taken looks for another one.
+
+### Places
+
+A place is part of an edge, found anew at every scan of the windows:
+
+- **Ground**: the bottom of each screen, or the top of the taskbar.
+- **Window and icon tops**: the visible part, as for xneko.
+- **Window sides**: the visible part of the left and right edge, with enough free desktop next to it.
+
+A place counts only if the bird on it would be seen, so nobody perches behind another window. The birds are
+drawn below all windows, so windows further back count as well: what matters is that nothing covers the room
+above the edge. If a window slowly moves, birds on it ride along; if it jumps or disappears, they fly up.
+
+On a window or an icon a bird sits like on a thin branch or a wire: it faces the viewer, with its tail hanging
+down behind the edge. There it looks around, preens, dozes, stretches its wings and shuffles sideways. On the
+ground it is seen from the side.
+
+### Watching the pointer
+
+A bird that stands turns its head to the pointer when it comes near: ahead, up, down, over the shoulder, or
+straight at the viewer. How near depends on the kind: about 95 pixels for a pigeon, 230 for a sparrow. Nearer
+than that, or fast, it becomes an alarm.
+
+### Alarm, scatter, return
+
+| Cause | Who | How strong |
+|---|---|---|
+| Hawk swoops | all in sight of it | strongest: the ground clears, the flock closes up, quail freeze |
+| Window opens, closes, moves | birds on it, then those near it | strong |
+| Pointer moves fast and close | birds within a distance that depends on the kind | medium: some only hop aside |
+| Another bird flees | neighbours, a moment later | weak, fades with the distance, so scatter spreads as a wave |
+
+- First a bird looks up (Alert), then it flees away from the cause to a place out of reach.
+- After a repeated alarm of the same sort, birds get used to it. Otherwise dragging a window or drawing
+  with the mouse would keep the desktop empty.
+- After 5 to 20 calm seconds they return one by one, the boldest first, often to where they were.
+
+### Flock
+
+Starlings follow their six or seven nearest neighbours (align, stay together, keep apart) and a slowly
+wandering goal, inside a soft boundary. In a murmuration the goal moves faster and the spacing pulses, so
+the flock stretches, folds and thickens. It happens now and then, lasts one to two minutes, and
+ends with the flock settling in a row on a window top, or leaving. A hawk splits the flock, and it closes again.
+
+### Bird of prey
+
+1. **Circle and climb** in a slowly drifting thermal, hardly flapping, seen from below. It can roll
+   from there until its back shows.
+2. **Glide** to the next thermal, losing height.
+3. **Perch** on the highest window top for a while.
+4. **Swoop**, rarely, at a pointer that lies still or at the flock (which always gets away).
+
+The swoop at the pointer needs all of this: the pointer is visible, neither mouse nor keyboard has been used
+for 20 seconds, no application has the screen to itself, and the last swoop was some minutes ago. The hawk
+may swoop wherever the pointer is, also over windows. It
+hovers, folds its wings, dives, and strikes just past the pointer. If the pointer moves in time, it pulls
+up and leaves; otherwise it flies off with a small drawn mouse in its claws. In the dive it is
+seen from above. On the way there it rolls, so that both its lower side and its back show. **The real pointer is
+never moved, hidden or clicked.**
+
+### Coming and going
+
+By default birds can leave and enter at the outer edges of the screens, but not between two screens.
+With `-stay` they turn round before the edge, and the birds present at the start remain.
+
+- There is a wanted number of birds (`-birds`, usual 15). The flock counts separately, as one guest.
+- The fewer birds there are, the sooner the next ones come and the later any leave, and the reverse.
+  Fixed limits on top: never fewer than a third of the wanted number, never more than one and a half times.
+- Family and company come and go together. At most one hawk, one flock and one quail family at a time.
+- Who comes next is drawn by lot, favouring kinds that are not there.
+- At the start the first birds come within two seconds, the rest during half a minute.
+- Fleeing birds may leave the screen. They count as present until they are back or replaced.
+
+## Drawing
+
+- **Pixel art made by the program** from a jointed model: body, neck, head, wings, tail and legs are shapes that
+  are reduced to dots, with five shades per colour, light from the upper left and a dark outline so that birds
+  show up on any background (`Painter.cs`). Every kind only has its build, colours and marks (`Figure.cs`), and
+  any pose can be drawn, such as another turn of the head. Nothing is copied from elsewhere.
+- One dot is 2 screen pixels at 100% scaling and always a whole number of pixels, so it stays crisp. A sparrow
+  is about 22 dots long, a pigeon 34, a hawk 75 wide with open wings.
+- About 10 to 16 pictures per kind: stand, look, two of preening, two of foraging, two of walking, four of
+  flapping, glide, brake. The hawk also has circling (eight directions) and swooping.
+
+### Which layer
+
+| | Below the windows (as xsnow) | In front (as xneko) |
+|---|---|---|
+| Used for | everything except the swoop | only the hawk, only during a swoop at the pointer |
+| Why | flying birds pass behind windows; nobody is disturbed; one layer for any number of birds | the pointer is usually over a window |
+
+The birds still seem to stand on windows, since the desktop is visible above the edge.
+
+## Structure
+
+    common/Ledge.cs     moved from xneko, shared by both; window sides are still to come
+    xbirds/Program.cs, Options.cs
+    xbirds/Aviary.cs    the toy: LayerToy, one world for all screens, tray menu
+    xbirds/World.cs     places, birds, alarm; knows nothing about Windows or drawing
+    xbirds/Bird.cs      states and flight of one bird
+    xbirds/Kind.cs      the numbers and habits of each kind, as tables
+    xbirds/Flock.cs     starlings
+    xbirds/Hawk.cs      bird of prey
+    xbirds/Visitors.cs  who comes and goes
+    xbirds/Painter.cs, Figure.cs, BirdArt.cs      the drawings
+    xbirds/Swoop.cs     the small window in front of the others
+
+- `World` gets the time step, the random numbers, the windows and the pointer from outside. So hours can
+  be simulated in seconds in tests, with the same result every time.
+- `common/LayerToy.cs` gets a way to draw less often, for when no bird is flying.
+- Code from xsnow is not reused, because it is under the GPL and xbirds is to be under the MIT License.
+
+## Options and menu
+
+| Option | Meaning | Usual |
+|---|---|---|
+| `-birds n` | wanted number, without the flock | 15 |
+| `-stay` | birds neither leave nor enter | off |
+| `-kinds list` | for example `sparrow,robin,hawk` | all |
+| `-flock n` | size of the flock, 0 for none | 40 |
+| `-size x` | 1 is the usual size | 1 |
+| `-nohunt` | the hawk leaves the pointer alone | off |
+| `-noalarm` | birds ignore the mouse and the windows | off |
+
+Tray menu: pause; number (few, some, many); each kind on or off; "Birds can leave"; "Hawk hunts the
+pointer"; "Afraid of mouse and windows"; "Behind the desktop icons"; "Send in the hawk" and "Start a
+murmuration" to see them without waiting.
+
+## Risks
+
+| Risk | Answer |
+|---|---|
+| The drawings are the largest part and decide whether people like it | drawings first, on one sheet, approved before the behaviour is built |
+| Birds scattered over a large screen mean redrawing much of it | measured on two screens of 2560 x 1440: 15 birds take 4% of one processor core, 60 birds 10%, xsnow 8% |
+| Constant alarm while someone works | birds get used to it; `-noalarm` |
+| The swoop annoys | needs 20 idle seconds, rare, `-nohunt`, one click in the menu |
+| Several rules together lead to an empty or a crowded desktop | simulate a day in the test and check the numbers |
+
+`PRIVACY.md` must mention that xbirds looks at where the pointer is and how long ago the last input was, not
+what it was.
+
+## Ideas for later
+
+- **Nests.** Ground birds such as the quail build a nest on the ground, lay eggs and raise their young. They do not
+  leave the screen until the young have left the nest. Only on the ground, never on windows, so that nobody
+  destroys a nest by closing a window. The hawk leaves nests alone.
+- Owl at night, crows, swallows, geese flying in a V. The selection of birds may change as we go.
+
+## Plan
+
+Each step ends with something to look at, and with checks that run without touching the desktop.
+
+1. **Drawings and technique.** Done: sheet with all kinds and pictures, and a first version with birds that
+   arrive, fly, land, walk, peck, preen and watch the pointer, all on the ground. Added after the review: birds on an edge seen from the front, and the hawk from
+   above, with half and fully closed wings and in every phase of a roll.
+2. **Life on edges.** Done: birds land and live on windows and icons, keep their distance, and ride along with
+   a window. `Ledge` is now in `common`, and finds the same for xneko as before.
+3. **Alarm and return, coming and going**, `-stay`. Simulated day: number of birds always within limits.
+4. **Woodpecker and flock**, with murmuration.
+5. **Hawk**, with circling, gliding, swooping at the flock and at the pointer.
+6. **Finish.** Options, menu, icon, README, privacy policy, TESTING.md, build and package scripts, tests with
+   several screens and scalings.
+
+The branch `feature/xbirds` stays separate until the Store has decided on version 1.1.0, because that
+also decides whether the package may contain a sixth program. xbirds would then be version 1.2.0.

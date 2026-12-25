@@ -4,9 +4,9 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace WindoX11Toys.XNeko
+namespace WindoX11Toys
 {
-    /// <summary>Something that a cat can stand on: the bottom of a screen, or a visible part of the top of a
+    /// <summary>Something that an animal can stand on: the bottom of a screen, or a visible part of the top of a
     /// window or of a desktop icon.</summary>
     internal sealed class Ledge
     {
@@ -23,7 +23,7 @@ namespace WindoX11Toys.XNeko
         }
 
         /// <summary>Finds all of them.</summary>
-        /// <param name="size">Of the cat in pixels. It needs that much room, also below the top of the screen.</param>
+        /// <param name="size">Of the animal in pixels. It needs that much room, also below the top of the screen.</param>
         public static List<Ledge> Find(Desktop desk, List<Rectangle> icons, double size)
         {
             var found = new List<Ledge>();
@@ -43,7 +43,7 @@ namespace WindoX11Toys.XNeko
             }
             foreach (Rectangle r in icons)
             {
-                // A large cat gets a bit more to stand on than the picture.
+                // A large animal gets a bit more to stand on than the picture.
                 int width = Math.Max(r.Width, (int)Math.Ceiling(size * 0.8)), left = r.Left + (r.Width - width) / 2;
                 if (!Screen.AllScreens.Any(s => s.WorkingArea.Contains(r.Left + r.Width / 2, r.Top) && r.Top - size >= s.Bounds.Top)) continue;
                 var parts = new List<Ledge> { new Ledge { Window = (IntPtr)(-1 - ((r.Top & 0x7FFF) << 15 | r.Left & 0x7FFF)), IsIcon = true,
@@ -75,10 +75,32 @@ namespace WindoX11Toys.XNeko
                 Ledge p = parts[i];
                 if (p.Y < cover.Top || p.Y >= cover.Bottom || p.Right <= cover.Left || p.Left >= cover.Right) continue;
                 parts.RemoveAt(i);
-                if (p.Left < cover.Left) parts.Add(new Ledge { Window = p.Window, IsIcon = p.IsIcon, Y = p.Y, Corner = p.Corner, Left = p.Left, Right = cover.Left });
-                if (p.Right > cover.Right) parts.Add(new Ledge { Window = p.Window, IsIcon = p.IsIcon, Y = p.Y, Corner = p.Corner, Left = cover.Right, Right = p.Right });
+                if (p.Left < cover.Left) parts.Add(p.Piece(p.Left, cover.Left));
+                if (p.Right > cover.Right) parts.Add(p.Piece(cover.Right, p.Right));
             }
         }
+
+        /// <summary>
+        /// For animals that are drawn below all windows: the pieces above which no window hides them.
+        /// </summary>
+        /// <param name="room">The height that has to be free, in pixels.</param>
+        /// <param name="least">Shorter pieces are left out.</param>
+        public static List<Ledge> Open(List<Ledge> ledges, List<Rectangle> covers, double room, double least)
+        {
+            var parts = new List<Ledge>(ledges);
+            foreach (Rectangle c in covers)
+                for (int i = parts.Count - 1; i >= 0; i--)
+                {
+                    Ledge p = parts[i];
+                    if (c.Bottom <= p.Y - room || c.Top >= p.Y || p.Right <= c.Left || p.Left >= c.Right) continue;
+                    parts.RemoveAt(i);
+                    if (p.Left < c.Left) parts.Add(p.Piece(p.Left, c.Left));
+                    if (p.Right > c.Right) parts.Add(p.Piece(c.Right, p.Right));
+                }
+            return parts.Where(p => p.Right - p.Left >= least).ToList();
+        }
+
+        Ledge Piece(double left, double right) { return new Ledge { Window = Window, IsIcon = IsIcon, Y = Y, Corner = Corner, Left = left, Right = right }; }
 
         // Pieces that continue on the next screen.
         static List<Ledge> Join(List<Ledge> all)
