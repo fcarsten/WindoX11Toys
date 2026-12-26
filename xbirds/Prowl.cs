@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 
@@ -33,8 +34,10 @@ namespace WindoX11Toys.XBirds
         public void SendHawk()
         {
             if (floors.Count == 0) return;
-            if (Hawk == null) AddGroup(Kind.All.First(k => k.Soars), 1);
+            List<Kind> can = Kinds.Where(k => k.Soars).ToList();
+            if (Hawk == null && can.Count > 0) AddGroup(can[rnd.Next(can.Count)], 1);
             Bird h = Hawk;
+            if (h == null) return;                     // no such bird in this theme
             h.Hunter.Send();
             h.HurryBack();
             if (h.Settled) h.Soar();

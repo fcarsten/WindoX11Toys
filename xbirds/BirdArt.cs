@@ -18,13 +18,22 @@ namespace WindoX11Toys.XBirds
     internal struct Pose : IEquatable<Pose>
     {
         public Act Act;
-        /// <summary>Of a movement. From below or above: how far it has rolled, see <see cref="BirdArt.Rolls"/>.</summary>
+        /// <summary>Of a movement. Some of them go round, and then this is a part of <see cref="FullCycle"/>. From below or above: how far it has rolled, see <see cref="BirdArt.Rolls"/>.</summary>
         public int Frame;
         public Look Look;
         /// <summary>In flight: how much it climbs, in degrees. From below or above: the heading, counterclockwise from the right.</summary>
         public int Angle;
 
         public Pose(Act act, int frame = 0, Look look = Look.Ahead, int angle = 0) { Act = act; Frame = frame; Look = look; Angle = angle; }
+
+        /// <summary>Can be divided by most numbers of frames.</summary>
+        public const int FullCycle = 240;
+
+        /// <summary>A movement that goes round and round.</summary>
+        /// <param name="turns">How often it has gone round.</param>
+        public static Pose Cycle(Act act, double turns, int angle = 0) { return new Pose(act, (int)(turns * FullCycle) % FullCycle, Look.Ahead, angle); }
+
+        public bool IsCycle { get { return Act == Act.Walk || Act == Act.Fly || Act == Act.Preen || Act == Act.Groom; } }
 
         public bool Equals(Pose o) { return Act == o.Act && Frame == o.Frame && Look == o.Look && Angle == o.Angle; }
         public override bool Equals(object o) { return o is Pose && Equals((Pose)o); }
@@ -67,7 +76,7 @@ namespace WindoX11Toys.XBirds
     }
 
     /// <summary>Draws a kind of bird in all its poses, when they are needed.</summary>
-    internal sealed class BirdArt
+    internal sealed class BirdArt : IBirdArt
     {
         public const int Flaps = 6, Steps = 4, Headings = 16;
         /// <summary>Steps of a full roll. The first shows the lower side, the one in the middle the back.</summary>
@@ -90,6 +99,7 @@ namespace WindoX11Toys.XBirds
 
         public Picture Get(Pose pose)
         {
+            if (pose.IsCycle) pose.Frame = pose.Frame * (pose.Act == Act.Fly ? Flaps : pose.Act == Act.Walk ? Steps : 2) / Pose.FullCycle;
             Picture pic;
             if (known.TryGetValue(pose, out pic)) return pic;
             int room = (int)(fig.Span * 1.3 + fig.Long * 2 + fig.Tail + 6);

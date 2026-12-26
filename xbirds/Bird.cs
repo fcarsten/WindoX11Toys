@@ -193,7 +193,7 @@ namespace WindoX11Toys.XBirds
             beat += dt * Kind.Beat * (vy < 0 ? 1.25 : 0.9);
             double climb = Math.Atan2(-vy, Math.Sqrt(vx * vx + speedZ * speedZ * 0.3) + 1) * 180 / Math.PI;
             int angle = (int)Math.Round(Math.Max(-45, Math.Min(45, climb * 0.8)) / 15) * 15;
-            Pose = climb < -25 && beat / BirdArt.Flaps % 1 < 0.35 ? new Pose(Act.Glide, 0, Look.Ahead, angle) : new Pose(Act.Fly, (int)(beat * BirdArt.Flaps) % BirdArt.Flaps, Look.Ahead, angle);
+            Pose = climb < -25 && beat / BirdArt.Flaps % 1 < 0.35 ? new Pose(Act.Glide, 0, Look.Ahead, angle) : Pose.Cycle(Act.Fly, beat, angle);
         }
 
         /// <summary>Its window has moved, and it goes along.</summary>
@@ -345,10 +345,10 @@ namespace WindoX11Toys.XBirds
                         break;
                     }
                     X += Math.Sign(way) * step;
-                    Pose = new Pose(Act.Walk, (int)(clock * pace / 5.5) % BirdArt.Steps);
+                    Pose = Pose.Cycle(Act.Walk, clock * pace / Kind.Stride);
                     break;
                 case Doing.Peck: Pose = new Pose(Act.Peck, clock * 2.6 % 1 < 0.55 ? 0 : 1); break;
-                case Doing.Preen: Pose = new Pose(Act.Preen, clock * 2.2 % 1 < 0.5 ? 0 : 1); break;
+                case Doing.Preen: Pose = Pose.Cycle(Act.Preen, clock * 2.2); break;
                 default: Pose = new Pose(Act.Stand, 0, look); break;
             }
         }
@@ -400,7 +400,7 @@ namespace WindoX11Toys.XBirds
                     if (clock * 4 % 1 < 0.5) X += Math.Sign(way) * step * 2;
                     Pose = new Pose(Act.Shuffle, (int)(clock * 8) % 2, Look.Ahead);
                     break;
-                case Doing.Preen: Pose = new Pose(Act.Groom, clock * 2.2 % 1 < 0.5 ? 0 : 1); break;
+                case Doing.Preen: Pose = Pose.Cycle(Act.Groom, clock * 2.2); break;
                 case Doing.Sleep: Pose = new Pose(Act.Doze); break;
                 case Doing.Stretch: Pose = new Pose(Act.Flutter, left > 0.9 || left < 0.2 ? 1 : 0, Look.Front); break;
                 case Doing.Settle: Pose = new Pose(Act.Flutter, left > 0.16 ? 0 : 1, Look.Front); break;
@@ -595,11 +595,10 @@ namespace WindoX11Toys.XBirds
             X += vx * dt;
             Y += vy * dt;
             if (Math.Abs(vx) > 12 * scale) FacesLeft = vx < 0;
-            int frame = (int)(beat * BirdArt.Flaps) % BirdArt.Flaps;
             double climb = Math.Atan2(-vy, Math.Abs(vx) + 1) * 180 / Math.PI;
             int angle = (int)Math.Round(Math.Max(-30, Math.Min(45, climb * 0.7)) / 15) * 15;
             Pose = far < near * 0.55 ? new Pose(Act.Brake, (int)(beat * 2) % 2) : closed ? new Pose(Act.Bound, 0, Look.Ahead, angle) :
-                climb < -14 && far > near ? new Pose(Act.Glide, 0, Look.Ahead, angle) : new Pose(Act.Fly, frame, Look.Ahead, angle);
+                climb < -14 && far > near ? new Pose(Act.Glide, 0, Look.Ahead, angle) : Pose.Cycle(Act.Fly, beat, angle);
         }
     }
 }

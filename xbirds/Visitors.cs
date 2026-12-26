@@ -31,8 +31,8 @@ namespace WindoX11Toys.XBirds
             {
                 if ((nextArrival -= dt) > 0) return;
                 nextArrival = Math.Min(6, 30 * 2.2 / wanted) * (0.5 + rnd.NextDouble());
-                Come(Math.Max(1, (int)(wanted * 1.1)) - now);
-                arriving = Birds.Count(b => !b.OfFlock) < wanted;
+                // Some themes only have birds of which there is just one.
+                arriving = Come(Math.Max(1, (int)(wanted * 1.1)) - now) && Birds.Count(b => !b.OfFlock) < wanted;
                 return;
             }
             if (!MayLeave) return;
@@ -42,21 +42,20 @@ namespace WindoX11Toys.XBirds
             else if (rnd.NextDouble() < rate * Math.Max(0, full - 1 / 3.0) * 1.5) Leave(now - (int)Math.Ceiling(wanted / 3.0));
         }
 
-        static int SizeOf(Kind k) { return k.Young != null ? 1 + Young : k.GroupLeast; }
-        const int Young = 4;
-
-        void Come(int most)
+        // Returns false if there is nobody who could come.
+        bool Come(int most)
         {
             // Kinds that are not there are more likely, and of some there is only one group.
             var from = new List<KeyValuePair<Kind, double>>();
-            foreach (Kind k in Kind.All)
+            foreach (Kind k in Kinds)
             {
                 bool there = Birds.Any(b => b.Kind == k && !b.OfFlock);
-                if (SizeOf(k) > most || (there && k.Share == 1)) continue;
-                from.Add(new KeyValuePair<Kind, double>(k, k.Share * (there ? 1 : arriving && k.Share == 1 ? 6 : 3)));
+                if (k.Least > most || k.Share <= 0 || (there && k.Single) || (k.Soars && Birds.Any(b => b.Kind.Soars))) continue;
+                from.Add(new KeyValuePair<Kind, double>(k, k.Share * (there ? 1 : arriving && k.Single ? 6 : 3)));
             }
             double dice = rnd.NextDouble() * from.Sum(p => p.Value);
-            foreach (KeyValuePair<Kind, double> p in from) if ((dice -= p.Value) <= 0) { AddGroup(p.Key, most); return; }
+            foreach (KeyValuePair<Kind, double> p in from) if ((dice -= p.Value) <= 0) { AddGroup(p.Key, most); return true; }
+            return false;
         }
 
         void AddGroup(Kind kind, int most)
@@ -66,12 +65,21 @@ namespace WindoX11Toys.XBirds
             int size = Math.Min(most, rnd.Next(kind.GroupLeast, kind.GroupMost + 1)), side, number = ++groups;
             if (!kind.Flies)
             {
-                // They walk in.
+                // They walk in, the young in a line behind the first.
                 Spot door = Gate(x, to.Y, true, out side);
-                var parent = new Bird(kind, door.X + side * 40 * scale, door.Y, rnd) { Group = number };
-                parent.WalkIn(NearestSeen(door.X - side * (100 + 300 * rnd.NextDouble()) * scale, door.Y));
-                Birds.Add(parent);
-                for (int i = 0; kind.Young != null && i < Young; i++) Birds.Add(new Bird(kind.Young, parent.X + side * (34 + 17 * i) * scale, door.Y, rnd, parent, 34 + 17 * i) { Group = number });
+                double goal = door.X - side * (100 + 300 * rnd.NextDouble()) * scale, behind = 2 * kind.Room + 4;
+                if (kind.Young != null) size = Math.Max(1, Math.Min(size, most - kind.Chicks));
+                for (int n = 0; n < size; n++)
+                {
+                    var b = new Bird(kind, door.X + side * (behind + n * (behind + 10)) * scale, door.Y, rnd) { Group = number };
+                    b.WalkIn(NearestSeen(goal + side * n * (behind + 10) * scale, door.Y));
+                    Birds.Add(b);
+                    for (int i = 0; n == 0 && kind.Young != null && i < kind.Chicks; i++)
+                    {
+                        double place = kind.Room + kind.Young.Room + 9 + (2 * kind.Young.Room + 3) * i;
+                        Birds.Add(new Bird(kind.Young, b.X + side * place * scale, door.Y, rnd, b, place) { Group = number });
+                    }
+                }
                 return;
             }
             Spot gate = Gate(x, to.Y, false, out side);
@@ -96,7 +104,7 @@ namespace WindoX11Toys.XBirds
 
         void Leave(int most)
         {
-            List<Bird[]> can = Birds.Where(b => !b.Departing && !b.OfFlock).GroupBy(b => b.Group).Select(g => g.ToArray()).Where(g => g.Length <= most).ToList();
+            List<Bird[]> can = Birds.Where(b => !b.Departing && !b.OfFlock && !(b.Kind.Soars && (b.Hunter.Sent || b.Hunter.Hunting))).GroupBy(b => b.Group).Select(g => g.ToArray()).Where(g => g.Length <= most).ToList();
             if (can.Count == 0) return;
             foreach (Bird b in can[rnd.Next(can.Count)]) b.Depart(ExitFor(b));
         }
@@ -156,9 +164,16 @@ namespace WindoX11Toys.XBirds
             return side;
         }
 
-        public Bird AddStarling(double x, double y)
+        /// <summary>A kind that comes as a large flock, or null.</summary>
+        public Kind PickFlockKind()
         {
-            var b = new Bird(Kind.All.First(k => k.Name == "starling"), x, y, rnd) { Group = -1 };
+            List<Kind> can = Kinds.Where(k => k.Flocks).ToList();
+            return can.Count == 0 ? null : can[rnd.Next(can.Count)];
+        }
+
+        public Bird AddToFlock(Kind kind, double x, double y)
+        {
+            var b = new Bird(kind, x, y, rnd) { Group = -1 };
             b.StartInFlock();
             Birds.Add(b);
             return b;

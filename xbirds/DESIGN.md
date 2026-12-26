@@ -161,6 +161,8 @@ The birds still seem to stand on windows, since the desktop is visible above the
     xbirds/Alarm.cs     what frightens birds, and how they get used to it
     xbirds/Visitors.cs  who comes and goes
     xbirds/Painter.cs, Figure.cs, BirdArt.cs      the drawings
+    xbirds/SheetArt.cs  drawings from a file
+    xbirds/Theme.cs, ThemeExport.cs      reads and writes themes
     xbirds/Swoop.cs     the small window in front of the others
 
 - `World` gets the time step, the random numbers, the windows and the pointer from outside. So hours can
@@ -176,6 +178,8 @@ The birds still seem to stand on windows, since the desktop is visible above the
 | `-stay` | birds neither leave nor enter | off |
 | `-kinds list` | for example `sparrow,robin,hawk` | all |
 | `-flock n` | size of the flock, 0 for none | 40 |
+| `-theme folder` | other birds, see [GRAPHICS.md](GRAPHICS.md) | the built-in ones |
+| `-exporttheme folder` | save the built-in birds as a theme | |
 | `-size x` | 1 is the usual size | 1 |
 | `-noswoop` | the hawk does not swoop at the mouse pointer | off |
 | `-noflockswoop` | the hawk does not swoop at the flock | off |
@@ -220,6 +224,7 @@ Each step ends with something to look at, and with checks that run without touch
    hawk splitting the flock belongs to step 5.
 5. **Hawk**, with circling, gliding, perching, swooping at the flock and at the pointer. Done, with `-noswoop`,
    `-noflockswoop`, and "Send in the hawk", "Hawk swoops mouse pointer" and "Hawk swoops starlings" in the menu.
+   Added after it: themes, which add, replace and remove species, see [GRAPHICS.md](GRAPHICS.md).
 6. **Finish.** Options, menu, icon, README, privacy policy, TESTING.md, build and package scripts, tests with
    several screens and scalings.
 

@@ -136,14 +136,15 @@ namespace WindoX11Toys.XBirds
 
         void Arrive()
         {
-            if (Size == 0 || !PickMiddle()) { left = 20; return; }        // windows cover everything
+            Kind kind = world.PickFlockKind();
+            if (Size == 0 || kind == null || !PickMiddle()) { left = 20; return; }        // windows cover everything
             double x, y, side = world.Way(middleX, middleY, out x, out y);
             scale = world.ScaleAt(x, y);
             for (int i = 0; i < Size; i++)
             {
                 double a = rnd.NextDouble() * 6.28, r = Math.Sqrt(rnd.NextDouble());
                 var m = new Member { X = x + side * (260 + 200 * r * Math.Cos(a)) * scale, Y = y + 90 * r * Math.Sin(a) * scale, Z = Between(-60, 60) * scale, VX = -side * 220 * scale, Flies = true };
-                m.Bird = world.AddStarling(m.X, m.Y);
+                m.Bird = world.AddToFlock(kind, m.X, m.Y);
                 members.Add(m);
             }
             leaveNext = false;

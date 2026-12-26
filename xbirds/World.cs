@@ -30,6 +30,8 @@ namespace WindoX11Toys.XBirds
         List<Rectangle> covers = new List<Rectangle>();
 
         public readonly Flock Flock;
+        /// <summary>That may come.</summary>
+        public List<Kind> Kinds = Kind.All.ToList();
 
         public World(Random rnd)
         {

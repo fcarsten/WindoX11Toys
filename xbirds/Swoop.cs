@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 
@@ -14,7 +13,6 @@ namespace WindoX11Toys.XBirds
         const int Side = 116;                // in dots, enough for open wings in any direction
 
         readonly Func<double, double, int> dotAt;
-        readonly Dictionary<int, BirdArt> art = new Dictionary<int, BirdArt>();      // by size
         Layer window;
         bool shown;
         Picture lastPicture;
@@ -30,9 +28,7 @@ namespace WindoX11Toys.XBirds
             Bird b = world.Birds.FirstOrDefault(x => x.InFront && !x.IsAway);
             if (b == null) { Hide(); return; }
             int dot = dotAt(b.X, b.Y), size = Side * dot;
-            BirdArt a;
-            if (!art.TryGetValue(dot, out a)) art.Add(dot, a = new BirdArt(b.Kind.Figure(), dot));
-            Picture p = a.Get(b.Pose);
+            Picture p = b.Kind.ArtAt(dot).Get(b.Pose);
             var area = new Rectangle((int)Math.Round(b.X) - size / 2, (int)Math.Round(b.Y) - size / 2, size, size);
             if (shown && p == lastPicture && area == lastArea && b.FacesLeft == lastMirror && b.Carries == lastCarries) return;
             if (window == null) window = new Layer("xbirds swoop", area);

@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Windows.Forms;
 
 namespace WindoX11Toys.XBirds
 {
@@ -12,7 +13,6 @@ namespace WindoX11Toys.XBirds
     {
         struct Item { public Picture Picture; public int X, Y; public bool Mirror; }
 
-        readonly Dictionary<Tuple<Kind, int>, BirdArt> art = new Dictionary<Tuple<Kind, int>, BirdArt>();      // by size, too
         readonly int dot;
         List<Item> shown = new List<Item>();
 
@@ -31,12 +31,9 @@ namespace WindoX11Toys.XBirds
             var now = new List<Item>();
             foreach (Bird b in world.Birds)
             {
-                BirdArt a;
                 int size = Math.Max(1, (int)Math.Round(dot * b.Near));
-                Tuple<Kind, int> key = Tuple.Create(b.Kind, size);
                 if (b.InFront || b.IsAway) continue;      // see Swoop
-                if (!art.TryGetValue(key, out a)) art.Add(key, a = new BirdArt(b.Kind.Figure(), size));
-                Picture p = a.Get(b.Pose);
+                Picture p = b.Kind.ArtAt(size).Get(b.Pose);
                 if (b.Carries) Add(now, Lure.Get(size, b.Pose.Act), b);
                 Add(now, p, b);
             }
@@ -75,11 +72,51 @@ namespace WindoX11Toys.XBirds
         readonly Swoop swoop;
         double lastLook = -1e9;              // for full-screen programs
         bool busy;
+        Theme theme;
 
         public Aviary(Options opt) : base(opt, 33)
         {
             this.opt = opt;
+            UseTheme(opt.Theme);
             swoop = new Swoop((x, y) => (int)Math.Round(world.ScaleAt(x, y) * 2));
+        }
+
+        // ---- The theme ----
+
+        public override string Problem
+        {
+            get { return base.Problem ?? (theme.Problems.Count == 0 ? null : "Theme: " + theme.Problems[0] + (theme.Problems.Count > 1 ? " (and " + (theme.Problems.Count - 1) + " more)" : "")); }
+        }
+
+        /// <param name="folder">Null for the built-in birds.</param>
+        void UseTheme(string folder)
+        {
+            opt.Theme = folder;
+            theme = new Theme(folder);
+            world.Kinds = theme.Kinds;
+            populated = false;
+        }
+
+        // The user wants to see it now, so also what is wrong with it.
+        void ShowTheme(string folder)
+        {
+            UseTheme(folder);
+            if (theme.Problems.Count > 0) MessageBox.Show("Some of this theme cannot be used:\n\n" + string.Join("\n", theme.Problems.Take(15)), "xbirds", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
+        static void AskForFolder(string text, string start, Action<string> use)
+        {
+            using (var ask = new FolderBrowserDialog { Description = text, SelectedPath = start ?? "", ShowNewFolderButton = true })
+                if (ask.ShowDialog() == DialogResult.OK) use(ask.SelectedPath);
+        }
+
+        void AddThemes(ToyMenu menu)
+        {
+            menu.Submenu("Bird them&e",
+                Tuple.Create<string, Func<bool>, Action>("&Built-in birds", () => opt.Theme == null, () => ShowTheme(null)),
+                Tuple.Create<string, Func<bool>, Action>("&From a folder...", () => opt.Theme != null, () => AskForFolder("The folder with the theme", opt.Theme, ShowTheme)),
+                Tuple.Create<string, Func<bool>, Action>("&Reload", () => false, () => ShowTheme(opt.Theme)),
+                Tuple.Create<string, Func<bool>, Action>("&Save the built-in birds as a theme...", () => false, () => AskForFolder("An empty folder for the theme", null, f => Program.Export(f))));
         }
 
         public override void Dispose()
@@ -187,6 +224,7 @@ namespace WindoX11Toys.XBirds
             menu.Toggle("Hawk swoops mouse p&ointer", () => !opt.NoSwoop, on => opt.NoSwoop = !on);
             menu.Toggle("Hawk swoops s&tarlings", () => !opt.NoFlockSwoop, on => opt.NoFlockSwoop = !on);
             menu.Toggle("Birds can &leave", () => !opt.Stay, on => opt.Stay = !on);
+            AddThemes(menu);
             AddBehindIcons(menu);
         }
 

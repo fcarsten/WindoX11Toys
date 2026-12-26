@@ -1,4 +1,6 @@
+using System;
 using System.Globalization;
+using System.IO;
 
 namespace WindoX11Toys.XBirds
 {
@@ -8,6 +10,10 @@ namespace WindoX11Toys.XBirds
         public double Size = 1;
         public bool Stay, NoSwoop, NoFlockSwoop;
         public int Flock = 40;
+        /// <summary>A folder with other birds, or null.</summary>
+        public string Theme;
+        /// <summary>A folder to write the built-in birds to, or null. Not a setting.</summary>
+        public string ExportTo;
 
         public override double AutostartDelay { get { return 0; } }
         protected override bool CanGoBehindIcons { get { return true; } }
@@ -21,7 +27,9 @@ namespace WindoX11Toys.XBirds
                     "-flock n\tbirds in the flock of starlings (default 40, max 200, 0 for none)\n" +
                     "-noswoop\tthe hawk does not swoop at the mouse pointer\n" +
                     "-noflockswoop\tthe hawk does not swoop at the flock of starlings\n" +
-                    "-size x\t\tscale of everything (default 1.0)\n";
+                    "-size x\t\tscale of everything (default 1.0)\n" +
+                    "-theme folder\tother birds, from a folder\n" +
+                    "-exporttheme folder\tsave the built-in birds there, to draw others\n";
             }
         }
 
@@ -34,16 +42,25 @@ namespace WindoX11Toys.XBirds
                 case "-flock": Flock = (int)args.Number(0, 200, true); return true;
                 case "-noswoop": NoSwoop = true; return true;
                 case "-noflockswoop": NoFlockSwoop = true; return true;
+                case "-theme": Theme = Folder(name, args); return true;
+                case "-exporttheme": ExportTo = Folder(name, args); return true;
                 case "-size": Size = args.Number(0.5, 4, false); return true;
             }
             return false;
+        }
+
+        static string Folder(string name, ArgReader args)
+        {
+            string folder = args.Value();
+            try { return Path.GetFullPath(folder); }
+            catch (Exception) { throw new ArgumentException(name + ": cannot use the folder name '" + folder + "'"); }
         }
 
         protected override string OwnArguments()
         {
             var d = new Options();
             var c = CultureInfo.InvariantCulture;
-            return (Birds != d.Birds ? " -birds " + Birds.ToString(c) : "") + (Stay ? " -stay" : "") + (Flock != d.Flock ? " -flock " + Flock.ToString(c) : "") + (NoSwoop ? " -noswoop" : "") + (NoFlockSwoop ? " -noflockswoop" : "") + (Size != d.Size ? " -size " + Size.ToString(c) : "");
+            return (Birds != d.Birds ? " -birds " + Birds.ToString(c) : "") + (Stay ? " -stay" : "") + (Flock != d.Flock ? " -flock " + Flock.ToString(c) : "") + (NoSwoop ? " -noswoop" : "") + (NoFlockSwoop ? " -noflockswoop" : "") + (Size != d.Size ? " -size " + Size.ToString(c) : "") + (Theme != null ? " -theme \"" + Theme + "\"" : "");
         }
     }
 }

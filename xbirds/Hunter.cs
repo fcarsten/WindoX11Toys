@@ -321,7 +321,7 @@ namespace WindoX11Toys.XBirds
             vx *= stop;
             vy = vy * stop + Math.Sin(clock * 5) * 30 * scale * dt;
             Move(dt);
-            bird.Show(new Pose(Act.Fly, (int)(clock * 5.5 * BirdArt.Flaps) % BirdArt.Flaps, Look.Ahead, 30), aimX < bird.X);
+            bird.Show(Pose.Cycle(Act.Fly, clock * 5.5, 30), aimX < bird.X);
             if (left <= 0) BeginDive();
         }
 
@@ -392,7 +392,7 @@ namespace WindoX11Toys.XBirds
             bird.Y += vy * dt;
         }
 
-        Pose Beating(int angle) { return new Pose(Act.Fly, (int)(clock * 2.6 * BirdArt.Flaps) % BirdArt.Flaps, Look.Ahead, angle); }
+        Pose Beating(int angle) { return Pose.Cycle(Act.Fly, clock * 2.6, angle); }
 
         // While it is still fast from a dive it is seen from above, like before.
         void ShowFlight()
