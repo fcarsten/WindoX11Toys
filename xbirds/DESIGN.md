@@ -226,7 +226,7 @@ murmuration" to see them without waiting.
 | Risk | Answer |
 |---|---|
 | The drawings are the largest part and decide whether people like it | drawings first, on one sheet, approved before the behaviour is built |
-| Birds scattered over a large screen mean redrawing much of it | only the changed places are drawn and sent, as a few small rectangles (`common/Patches.cs`). One rectangle around all birds took up to 640 MB, because the graphics driver keeps copies. Now, on two screens of 2560 x 1440: about 140 MB, and about 5% of one processor core |
+| Birds scattered over a large screen mean redrawing much of it | only the changed places are drawn and sent, as small rectangles (`common/Patches.cs`), to a picture on the graphics card, which copies the area around them to the window (`common/Compositor.cs`). Sending one rectangle around all birds took up to 640 MB, because the graphics driver keeps copies. Now, on two screens of 2560 x 1440: about 150 MB and 2% of one processor core, and xsnow 170 MB and 4%. Count processor cycles to measure this: the usual processor time is several times too high for a program that wakes with the timer |
 | Constant alarm while someone works | birds get used to it; `-noalarm` |
 | The swoop annoys | needs 20 idle seconds, rare, `-noswoop`, one click in the menu |
 | Several rules together lead to an empty or a crowded desktop | simulate a day in the test and check the numbers |

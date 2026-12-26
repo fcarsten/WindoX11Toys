@@ -526,8 +526,8 @@ namespace WindoX11Toys.XSnow
 
         // ---- Drawing ----
 
-        /// <summary>Brings the front canvas up to date and returns the area that changed.</summary>
-        public Rectangle Render()
+        /// <summary>Brings the front canvas up to date and returns the areas that changed.</summary>
+        public List<Rectangle> Render()
         {
             foreach (Pile p in piles)
             {
@@ -543,12 +543,8 @@ namespace WindoX11Toys.XSnow
                     if (!(aside && p.IsWindow) && p.Bounds.IntersectsWith(r)) p.Draw(still, r, opt.SnowColor);
             }
 
-            Rectangle changed = Rectangle.Empty;
-            foreach (Rectangle r in drawn.Concat(stale))
-            {
-                front.CopyFrom(still, r);
-                changed = Union(changed, r);
-            }
+            List<Rectangle> changed = drawn.Concat(stale).ToList();
+            foreach (Rectangle r in changed) front.CopyFrom(still, r);
             drawn.Clear();
             stale.Clear();
 
@@ -573,9 +569,8 @@ namespace WindoX11Toys.XSnow
                 Falling.Draw(graphics ?? (graphics = makeGraphics()), drawn);
                 graphics.Flush(System.Drawing.Drawing2D.FlushIntention.Sync);
             }
-            foreach (Rectangle r in drawn) changed = Union(changed, r);
-            changed.Intersect(front.Area);
-            return changed;
+            changed.AddRange(drawn);
+            return Patches.Join(changed, front.Area);
         }
 
         void Put(Sprite s, int x, int y, bool mirror = false, bool under = false)
@@ -583,7 +578,5 @@ namespace WindoX11Toys.XSnow
             front.Draw(s, x, y, front.Area, mirror, under);
             drawn.Add(new Rectangle(x, y, s.Width, s.Height));
         }
-
-        static Rectangle Union(Rectangle a, Rectangle b) { return a.IsEmpty ? b : Rectangle.Union(a, b); }
     }
 }

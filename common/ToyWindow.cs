@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
@@ -68,7 +69,7 @@ namespace WindoX11Toys
         IntPtr Pixels { get; }
         /// <summary>Puts the changed part of the pixels on the screen.</summary>
         void Present(Rectangle changed);
-        /// <summary>The same for several parts, at the same time if that is possible.</summary>
+        /// <summary>The same for several parts, at the same time.</summary>
         void Present(List<Rectangle> changed);
         void Show();
     }
@@ -152,7 +153,11 @@ namespace WindoX11Toys
             drawn = Native.UpdateLayeredWindowIndirect(Handle, ref info);   // all of it next time if this fails
         }
 
-        public void Present(List<Rectangle> changed) { foreach (Rectangle r in changed) Present(r); }
+        // Windows takes only one rectangle at a time, and needs long for each.
+        public void Present(List<Rectangle> changed)
+        {
+            if (changed.Count > 0) Present(changed.Aggregate(Rectangle.Union));
+        }
 
         public void Dispose()
         {
