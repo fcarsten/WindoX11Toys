@@ -137,7 +137,7 @@ GitHub then builds the programs from that tag, packs them with `package.ps1` and
 ### Microsoft Store
 
 `package-store.ps1` makes two packages for the Store: Retro X11 Desktop Toys with the five remakes, and
-xbirds, which is a product of its own there. It needs the Windows SDK. GitHub runs it as well: the results
+xbirds, which is a product of its own there, called Desktop Birds. It needs the Windows SDK. GitHub runs it as well: the results
 are in `StorePackage` under the artifacts of each build. Upload each `.msix` file to its product in Partner
 Center, with a higher version than last time. The Store signs them, so they cannot be installed directly
 before that. The texts for the Store pages are in [store/listing.md](store/listing.md) and

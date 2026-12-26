@@ -1,5 +1,5 @@
 # Packs the programs in bin\ into dist\ as packages for the Microsoft Store: one with the remakes of
-# X11 programs, and one with xbirds. Run build.ps1 first.
+# X11 programs, and one with xbirds, called Desktop Birds. Run build.ps1 first.
 # Needs the Windows SDK. The packages are not signed, because the Store does that.
 $ErrorActionPreference = 'Stop'
 # The names and identities have to be the same as in Partner Center.
@@ -15,10 +15,9 @@ $products = [ordered]@{
             xantfarm = 'Ants that dig tunnels on your desktop'
         }
     }
-    xbirds = @{
-        Name = 'xbirds'
-        Identity = 'Carsten.xbirds'
-        Provisional = $true              # remove this line when both are from Partner Center
+    DesktopBirds = @{
+        Name = 'Desktop Birds'
+        Identity = 'Carsten.DesktopBirds'
         Programs = [ordered]@{ xbirds = 'Birds that live on your desktop and your windows' }
     }
 }
@@ -46,14 +45,16 @@ try {
             Copy-Item "bin\$p.exe" $layout
             # A folder in the Start menu, if there is more than one program.
             $group = if ($product.Programs.Count -gt 1) { " VisualGroup=`"$($product.Name)`"" }
-            # The startup task needs the name of the program, see StorePackage.cs.
+            # The only program has the name of the product.
+            $shown = if ($product.Programs.Count -gt 1) { $p } else { $product.Name }
+            # The startup task needs the name of the program as its TaskId, see StorePackage.cs.
             @"
     <Application Id="$p" Executable="$p.exe" EntryPoint="Windows.FullTrustApplication">
-      <uap3:VisualElements DisplayName="$p" Description="$($product.Programs[$p])" BackgroundColor="transparent"
+      <uap3:VisualElements DisplayName="$shown" Description="$($product.Programs[$p])" BackgroundColor="transparent"
         Square150x150Logo="Assets\$p-150.png" Square44x44Logo="Assets\$p-44.png"$group />
       <Extensions>
         <desktop:Extension Category="windows.startupTask" Executable="$p.exe" EntryPoint="Windows.FullTrustApplication">
-          <desktop:StartupTask TaskId="$p" Enabled="false" DisplayName="$p" />
+          <desktop:StartupTask TaskId="$p" Enabled="false" DisplayName="$shown" />
         </desktop:Extension>
         <uap3:Extension Category="windows.appExecutionAlias" Executable="$p.exe" EntryPoint="Windows.FullTrustApplication">
           <uap3:AppExecutionAlias><desktop:ExecutionAlias Alias="$p.exe" /></uap3:AppExecutionAlias>
@@ -80,6 +81,5 @@ try {
         Invoke-Tool makeappx.exe @('pack', '/d', $layout, '/p', $package, '/o')
         Remove-Item $config
         Write-Host "Packed $package"
-        if ($product.Provisional) { Write-Warning "$($product.Identity) is only a guess. Reserve the name in Partner Center, and enter the name and identity from there in package-store.ps1." }
     }
 } finally { Pop-Location }

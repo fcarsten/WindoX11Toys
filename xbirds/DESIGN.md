@@ -262,4 +262,4 @@ Each step ends with something to look at, and with checks that run without touch
 6. **Finish.** Done. Options, menu, icon, README, privacy policy, TESTING.md, build and package scripts, tests with
    several screens and scalings.
 
-xbirds is part of version 1.2.0. In the Microsoft Store it is a product of its own, because it is not a remake.
+xbirds is part of version 1.2.0. In the Microsoft Store it is a product of its own, Desktop Birds, because it is not a remake.

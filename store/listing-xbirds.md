@@ -1,6 +1,7 @@
-# Store page for xbirds
+# Store page for Desktop Birds
 
-What to enter in Partner Center for xbirds. The remakes of X11 programs have a [page of their own](listing.md).
+What to enter in Partner Center for Desktop Birds, which is the name of xbirds in the Store. The Store ID is
+9N41VZJD72HV. The remakes of X11 programs have a [page of their own](listing.md).
 
 | Field | Value |
 |---|---|
@@ -40,13 +41,13 @@ more, with a flock of budgerigars and a wedge-tailed eagle.
 You decide how many birds come, which kinds, and how large they are. You can also draw birds of your own and
 load them from a folder.
 
-xbirds stays out of your way. The birds are on the desktop, below your windows, and clicks go through them.
+Desktop Birds stays out of your way. The birds are on the desktop, below your windows, and clicks go through them.
 Only a swooping bird comes in front of your windows for some seconds, and only when neither mouse nor keyboard
 has been used for a while and no program has the screen to itself. It never touches the real pointer, and you
 can switch it off. The birds rest while energy saver is on.
 
-xbirds has no main window. Its icon is in the notification area, possibly behind the ^ arrow, with a menu for
-the settings and to exit.
+There is no main window. The icon, a robin, is in the notification area, possibly behind the ^ arrow, with a menu
+for the settings and to exit. There the program goes by its short name, xbirds.
 
 No ads, no accounts, no internet connection. The source code is public:
 https://github.com/fcarsten/WindoX11Toys
@@ -86,8 +87,8 @@ rights and does not use the internet.
 
 ## Notes for certification
 
-xbirds has no main window. Look at the desktop, and for the icon in the notification area, possibly behind the
-^ arrow. Its menu has the settings and Exit.
+Desktop Birds has no main window. Look at the desktop, and for the icon in the notification area, a robin, possibly
+behind the ^ arrow. Its menu has the settings and Exit. There and in messages the program goes by its short name, xbirds.
 
 - The birds are on the desktop, below all windows. If all screens are covered by maximized windows, there is
   nothing to see.
@@ -95,7 +96,7 @@ xbirds has no main window. Look at the desktop, and for the icon in the notifica
   and no program is in full screen. To see it, choose "Send in the buzzard" in the menu and leave the mouse alone.
   It is only a picture: clicks go through it, and it does not move the pointer.
 - "Start when I sign in" in the menu is off at first. It uses the startup task of the package.
-- To draw behind the desktop icons, xbirds places a child window in the desktop window, which is not documented.
+- To draw behind the desktop icons, the program places a child window in the desktop window, which is not documented.
   If Explorer has no separate window for the wallpaper yet, it first asks it to make one, with a message that is
   not documented either (0x052C). That window stays until Explorer restarts. Nothing else stays, no settings are
   changed, and the program checks that it works and otherwise draws in front of the icons. "Behind the desktop

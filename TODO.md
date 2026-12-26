@@ -29,11 +29,8 @@ The package was installed on a second PC and works in general. Before submitting
 - Make sure that the reserved name is exactly "Retro X11 Desktop Toys", as in
   `package-store.ps1`.
 - Version 1.1.0 with five programs is submitted, and its certification is not finished.
-- xbirds becomes a product of its own, and does not have to wait for that:
-  1. Reserve a name in Partner Center. Enter the name and the identity (Product identity,
-     Package/Identity/Name) in `package-store.ps1`, and remove `Provisional` there. If the name is not
-     "xbirds", also change it in PRIVACY.md.
-  2. Merge `feature/xbirds` into `main`, because the Store page links to the privacy policy there.
-  3. Take screenshots, see [store/listing-xbirds.md](store/listing-xbirds.md).
-  4. Build, run `package-store.ps1`, test the package, and submit `dist/xbirds-1.2.0.msix`.
+- xbirds is a product of its own, Desktop Birds, and does not have to wait for that. The name is reserved:
+  1. Merge `feature/xbirds` into `main`, because the Store page links to the privacy policy there.
+  2. Take screenshots, see [store/listing-xbirds.md](store/listing-xbirds.md).
+  3. Build, run `package-store.ps1`, test the package, and submit `dist/DesktopBirds-1.2.0.msix`.
 - Policy 10.2.8 could rule out drawing behind the icons. If so, make `-infront` the default in the package.

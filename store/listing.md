@@ -1,6 +1,6 @@
 # Store page
 
-What to enter in Partner Center for Retro X11 Desktop Toys. xbirds has a [page of its own](listing-xbirds.md).
+What to enter in Partner Center for Retro X11 Desktop Toys. Desktop Birds (xbirds) has a [page of its own](listing-xbirds.md).
 
 | Field | Value |
 |---|---|

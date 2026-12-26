@@ -147,7 +147,7 @@ Add-AppxPackage -Register AppxManifest.xml
 ```
 
 - [ ] The five remakes are in the Start menu, in a folder "Retro X11 Desktop Toys", and xbirds is there on its
-      own. All have sharp icons and run as in the first part. Searching for `xneko` finds it.
+      own as "Desktop Birds". All have sharp icons and run as in the first part. Searching for `xneko` finds it.
 - [ ] Tick "Start when I sign in" in xsnow and xroach. Both are listed as on in Settings, Apps, Startup.
       Sign out and in: xsnow starts right away, xroach about 5 minutes later.
 - [ ] Switch xsnow off in Settings, Apps, Startup. The item in its tray menu is no longer ticked. Tick it:
@@ -155,7 +155,7 @@ Add-AppxPackage -Register AppxManifest.xml
 - [ ] Change something in a tray menu, exit the toy and start it again: the change is still there.
 - [ ] `xsnow -snowflakes 500` in a new command prompt starts xsnow with more snow.
 - [ ] `Get-AppxPackage Carsten.RetroX11DesktopToys | Remove-AppxPackage` removes the five remakes, also from the
-      Start menu, but not xbirds. The same with the identity of xbirds in `package-store.ps1` removes xbirds.
+      Start menu, but not xbirds. The same with `Carsten.DesktopBirds` removes xbirds.
 
 Switch Developer Mode off again afterwards.
 
