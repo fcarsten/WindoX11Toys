@@ -122,6 +122,8 @@ namespace WindoX11Toys.XBirds
             bool open = act == Act.Fly || act == Act.Glide || act == Act.Brake || act == Act.Strike;
             double angle = act == Act.Peck ? -14 - 12 * pose.Frame : act == Act.Cling ? 74 : act == Act.Brake ? 48 : act == Act.Strike ? 30 :
                 act == Act.Crouch || act == Act.Sleep ? 6 : air ? pose.Angle : act == Act.Walk ? fig.Stance - 4 : fig.Stance;
+            double bend = 0;
+            if ((act == Act.Stand || act == Act.Walk || act == Act.Preen) && !fig.Upright && fig.Cocked == 0) angle = OnGround(angle, l, h, out bend);
             double leg = act == Act.Crouch || act == Act.Sleep ? fig.Leg * 0.35 : fig.Leg;
             double turn = angle * Math.PI / 180;
             double below = Math.Sqrt(Math.Pow(h * Math.Cos(turn), 2) + Math.Pow(l * 0.55 * Math.Sin(turn), 2));      // down to the lower side of the body
@@ -133,13 +135,15 @@ namespace WindoX11Toys.XBirds
             WingShape near = null, far = null;
             if (open)
             {
-                double up, reach = 1, sweep = 0.30;
+                double up, reach = 1, sweep = 0.30, down = 0;
                 if (act == Act.Fly) { up = flapAngle[pose.Frame]; reach = flapReach[pose.Frame]; sweep = 0.22 + (reach < 0.8 ? 0.35 : 0.1); }
-                else if (act == Act.Glide) up = 27;
+                else if (act == Act.Glide) { up = 22; down = 0.66; }
                 else if (act == Act.Brake) { up = pose.Frame == 0 ? 58 : 34; sweep = -0.05; }
                 else { up = 56; sweep = 0.05; }
                 double rise = Math.Sin(up * Math.PI / 180) * fig.Span * reach, side = Math.Cos(up * Math.PI / 180) * fig.Span * reach;
-                near = new WingShape(0.42 * l, -0.45 * h, -sweep * fig.Span, -rise * 0.95 + side * 0.30, -fig.Chord, 0.10 * fig.Chord);
+                // Seen a little from above. The near wing shows its upper side, also when it is level.
+                double tip = -rise * 0.95 + side * (0.30 + down), flat = Math.Max(0, 1 - Math.Abs(tip) / (0.45 * fig.Span));
+                near = new WingShape(0.42 * l, -0.45 * h, -sweep * fig.Span, tip, -fig.Chord, (0.10 + 0.4 * flat) * fig.Chord);
                 far = new WingShape(0.62 * l, (up > 20 ? -0.50 : -0.1) * h, -sweep * fig.Span + fig.Span * 0.34, -rise * 0.88 - side * 0.20, -fig.Chord * 0.85, 0);
             }
 
@@ -148,16 +152,24 @@ namespace WindoX11Toys.XBirds
 
             if (fig.Tail > 0)
             {
-                double end = act == Act.Brake || act == Act.Strike ? fig.TailEnd * 2 : fig.TailEnd, lift = act == Act.Cling ? -h * 0.35 : 0;
+                // Seen from its edge in level flight.
+                double thin = air ? 1 - 0.4 * fig.Sleek : 1, wide = fig.TailWidth * thin;
+                double end = act == Act.Brake || act == Act.Strike ? fig.TailEnd * 2 : fig.TailEnd * thin, lift = act == Act.Cling ? -h * 0.35 : 0;
                 double a = (act == Act.Brake ? -25 : act == Act.Cling ? -14 : fig.TailAngle) * Math.PI / 180, x0 = -0.72 * l, y0 = -0.18 * h, x1 = -0.8 * l - fig.Tail;
                 double drop = -Math.Tan(a) * fig.Tail - lift * 0;
+                if (bend > 0)
+                {
+                    double[] root = p.At(x0, y0);
+                    double less = (angle - bend) * Math.PI / 180;
+                    p.SetFrame(root[0] - x0 * Math.Cos(less) - y0 * Math.Sin(less), root[1] + x0 * Math.Sin(less) - y0 * Math.Cos(less), angle - bend);
+                }
                 if (fig.Cocked > 0 && !air && act != Act.Cling)
                 {
                     double[] root = p.At(-0.78 * l, -0.25 * h);
                     p.SetFrame(root[0] - x0 * Math.Cos(turn - fig.Cocked * Math.PI / 180), root[1] + x0 * Math.Sin(turn - fig.Cocked * Math.PI / 180), angle - fig.Cocked);
                     y0 = drop = 0;
                 }
-                int tail = p.Add(fig.TailColor, new[] { x0, y0 - fig.TailWidth / 2, x1 + (fig.Wedge ? fig.Tail * 0.3 : 0), y0 + drop - end / 2, x1 - 0.7, y0 + drop, x1 + (fig.Wedge ? fig.Tail * 0.3 : 0), y0 + drop + end / 2, x0, y0 + fig.TailWidth / 2 }, false);
+                int tail = p.Add(fig.TailColor, new[] { x0, y0 - wide / 2, x1 + (fig.Wedge ? fig.Tail * 0.3 : 0), y0 + drop - end / 2, x1 - 0.7, y0 + drop, x1 + (fig.Wedge ? fig.Tail * 0.3 : 0), y0 + drop + end / 2, x0, y0 + wide / 2 }, false);
                 fig.MarkTail(p, tail);
                 p.SetFrame(bx, by, angle);
             }
@@ -170,7 +182,7 @@ namespace WindoX11Toys.XBirds
             else if (act == Act.Peck)
             {
                 double[] q = p.At(l, 0);
-                hx = q[0] + r * (pose.Frame == 0 ? 1.0 : 0.75);
+                hx = q[0] + r * (pose.Frame == 0 ? 1.15 : 0.95);
                 hy = pose.Frame == 0 ? Math.Min(q[1] - r * 0.3, -r * 1.9) : -r * 0.8 - fig.Beak * 0.75;
                 tilt = pose.Frame == 0 ? -30 : -58;
                 // A long neck reaches out.
@@ -179,9 +191,10 @@ namespace WindoX11Toys.XBirds
             else if (act == Act.Preen)
             {
                 double[] q = pose.Frame == 0 ? p.At(0.42 * l, -1.12 * h) : p.At(0.30 * l, -0.98 * h);
+                if (fig.LongNeck != null) q = pose.Frame == 0 ? p.At(0.30 * l, -1.30 * h - r) : p.At(0.22 * l, -1.05 * h - r);
                 hx = q[0]; hy = q[1]; f = -1; tilt = pose.Frame == 0 ? -38 : -62;
             }
-            else if (act == Act.Sleep) { double[] q = p.At(0.45 * l, -0.95 * h); hx = q[0]; hy = q[1]; f = -1; tilt = -24; }
+            else if (act == Act.Sleep) { double[] q = fig.LongNeck != null ? p.At(0.25 * l, -0.85 * h - 0.6 * r) : p.At(0.45 * l, -0.95 * h); hx = q[0]; hy = q[1]; f = -1; tilt = -24; }
             else if (act == Act.Cling)
             {
                 double[] q = p.At(0.98 * l, 0.05 * h);
@@ -211,6 +224,7 @@ namespace WindoX11Toys.XBirds
             if (!(act == Act.Preen || act == Act.Sleep)) { if (fig.NeckBent) BentNeck(p, c[0], c[1], l, h, r, angle); else NeckShape(p, c[0], c[1], l, h, r); }
             else p.Patch(body, fig.Body, new double[] { 0, 0, 0, 0, 0, 0 }, false);
             fig.MarkBody(p, body);
+            if (fig.LongNeck != null && (act == Act.Preen || act == Act.Sleep)) NeckLaidBack(p, body, c[0], c[1], l, h, r);
 
             int wing = 0;
             if (!open)
@@ -219,7 +233,7 @@ namespace WindoX11Toys.XBirds
                 fig.MarkWing(p, wing);
             }
 
-            int head = AddHead(p, hx, hy, tilt, f, r, look, act == Act.Preen || act == Act.Sleep || f < 0);
+            int head = AddHead(p, hx, hy, tilt, f, r, look, act == Act.Peck || act == Act.Preen || act == Act.Sleep || f < 0);
 
             if (near != null)
             {
@@ -234,6 +248,23 @@ namespace WindoX11Toys.XBirds
             p.Surround();
             DrawEyes(p, hx, hy, tilt * f, r, f, look, act == Act.Sleep, head);
             DrawLegs(p, pose, bx, by, angle, leg, h);
+        }
+
+        // Leans forward, and bends the tail up a little, until that does not reach into the ground.
+        double OnGround(double angle, double l, double h, out double bend)
+        {
+            for (bend = 0; angle > 8; angle--)
+            {
+                double a = angle * Math.PI / 180, by = -fig.Leg - Math.Sqrt(Math.Pow(h * Math.Cos(a), 2) + Math.Pow(l * 0.55 * Math.Sin(a), 2)) + 0.6;
+                double root = by + 0.72 * l * Math.Sin(a) - 0.18 * h * Math.Cos(a);
+                for (bend = 0; bend <= Math.Min(16, angle); bend += 4)
+                {
+                    double b = (angle - bend) * Math.PI / 180;
+                    if (root + (0.08 * l + fig.Tail) * Math.Sin(b) + fig.TailEnd / 2 * Math.Cos(b) < 0) return angle;
+                }
+            }
+            bend = 0;
+            return angle;
         }
 
         int AddHead(Painter p, double hx, double hy, double tilt, double f, double r, Look look, bool edge)
@@ -303,7 +334,32 @@ namespace WindoX11Toys.XBirds
                 shape[4 * parts + 2 - 2 * i] = x + sy / d * w;
                 shape[4 * parts + 3 - 2 * i] = y - sx / d * w;
             }
+            // Its light would end where the body starts.
+            p.Extend(fig.Body, shape, cy > 0 ? -0.2 : 0);
+        }
+
+        // Up from the breast, and in a bow back to the head.
+        void NeckLaidBack(Painter p, int body, double cx, double cy, double l, double h, double r)
+        {
+            const int parts = 12;
+            double x0 = 0.62 * l, y0 = -0.2 * h, x1 = 1.35 * l, y1 = -1.0 * h, x2 = 0.95 * l, y2 = cy - 2.6 * r;
+            var shape = new double[4 * parts + 4];
+            for (int i = 0; i <= parts; i++)
+            {
+                double t = (double)i / parts, u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+                double sx = u * u * (x1 - x0) + 2 * u * t * (x2 - x1) + t * t * (cx - x2), sy = u * u * (y1 - y0) + 2 * u * t * (y2 - y1) + t * t * (cy - y2), s = Math.Max(0.1, Math.Sqrt(sx * sx + sy * sy));
+                double x = a * x0 + b * x1 + c * x2 + d * cx, y = a * y0 + b * y1 + c * y2 + d * cy, w = fig.Neck * r * (0.92 + 1.3 * u * u);
+                shape[2 * i] = x - sy / s * w;
+                shape[2 * i + 1] = y + sx / s * w;
+                shape[4 * parts + 2 - 2 * i] = x + sy / s * w;
+                shape[4 * parts + 3 - 2 * i] = y - sx / s * w;
+            }
             p.Extend(fig.Body, shape);
+            // The part next to the head.
+            int from = 7;
+            var upper = new double[4 * (parts - from) + 4];
+            Array.Copy(shape, 2 * from, upper, 0, upper.Length);
+            p.Patch(body, fig.LongNeck, upper);
         }
 
         int OpenWing(Painter p, WingShape w, bool behind)
@@ -336,7 +392,9 @@ namespace WindoX11Toys.XBirds
                 double x = Math.Max(1.4, 0.5 * r);
                 if (closed)
                 {
-                    for (int side = -1; side <= 1; side += 2) p.Line(side * x - 0.8, 0, side * x + 0.8, 0, Figure.Eye);
+                    int light = fig.Head.Colors[Ramp.Middle], lid = (light >> 16 & 255) + (light >> 8 & 255) + (light & 255) > 600 ? fig.Head.Colors[Ramp.Outline] : Figure.Eye;
+                    // High enough to stay clear of the beak.
+                    for (int side = -1; side <= 1; side += 2) p.Line(side * x - 0.8, -0.12 * r - 1, side * x + 0.8, -0.12 * r - 1, lid);
                     return;
                 }
                 Eye(p, -x, -0.12 * r, r, false);
@@ -374,6 +432,8 @@ namespace WindoX11Toys.XBirds
                     p.Line(ex - 1, ey, ex + 1, ey, fig.EyeColor);
                     p.Line(ex, ey - 1, ex, ey + 1, fig.EyeColor);
                     p.Dot(ex, ey, Figure.Eye);
+                    // Without the corners it would look like a flower.
+                    for (int i = 0; i < 4; i++) p.Tint(ex + (i % 2 * 2 - 1), ey + (i / 2 * 2 - 1), fig.EyeColor, 0.45);
                 }
                 else
                 {
@@ -460,6 +520,7 @@ namespace WindoX11Toys.XBirds
             {
                 double end = v + leg + fig.Tail * 0.62;
                 int tail = p.Add(fig.TailColor, new[] { -fig.TailWidth * 0.6, 0.4 * v, fig.TailWidth * 0.6, 0.4 * v, fig.TailEnd * 0.55, end, -fig.TailEnd * 0.55, end }, false);
+                fig.MarkTailFront(p, tail, end);
                 for (int i = 0; i < fig.TailBands && fig.TailBands > 1; i++) p.Patch(tail, fig.Tips, new[] { -12, end - 1.8 - 2.2 * i, 12, end - 1.8 - 2.2 * i, 12, end - 0.8 - 2.2 * i, -12, end - 0.8 - 2.2 * i }, false);
             }
             var wings = new WingShape[2];
@@ -526,7 +587,8 @@ namespace WindoX11Toys.XBirds
             // Seen at a slant, so the wings are shorter when it flies sideways.
             double lean = 0.80 + 0.20 * Math.Abs(Math.Sin(heading)), end = l * 0.85 + fig.Tail, fan = (dive ? 2.6 : tuck ? 4 : 6.5) * lean * Math.Max(0.3, Math.Abs(cos));
             p.Depth = 0.35;
-            int tail = p.Add(fig.TailColor, new[] { -0.6 * l, -2.2, -end + (fig.Wedge ? fig.Tail * 0.35 : 0), -fan, -end - 1.3, 0, -end + (fig.Wedge ? fig.Tail * 0.35 : 0), fan, -0.6 * l, 2.2 }, false);
+            double wedge = fig.Wedge ? fig.Tail * 0.7 : 0;
+            int tail = p.Add(fig.TailColor, new[] { -0.6 * l, -2.2, -end + wedge, -fan, -end - 1.3, 0, -end + wedge, fan, -0.6 * l, 2.2 }, false);
             for (int i = 0; i < fig.TailBands && !fig.Wedge; i++) p.Patch(tail, cos < 0 ? fig.Tips : fig.Bars, new[] { -end + 0.8 + 2.4 * i, -12, -end + 2.2 + 2.2 * i, -12, -end + 2.2 + 2.2 * i, 12, -end + 0.8 + 2.4 * i, 12.0 }, false);
             var wings = new List<KeyValuePair<WingShape, int>>();
             for (int side = -1; side <= 1; side += 2)
@@ -552,8 +614,13 @@ namespace WindoX11Toys.XBirds
             double from = (half + 1) * cos, to = Math.Sin(roll) >= 0 ? 20 : -20;       // the back, as far as it shows
             if (to < 0) from = -from;
             if (pose.Frame % Rolls != FromBelow) p.Patch(body, fig.Back, new[] { -2 * l, from, 2 * l, from, 2 * l, to, -2 * l, to }, false);
-            p.Add(fig.BeakColor, new[] { 1.35 * l, -1.2, 1.35 * l + Math.Max(2.6, fig.Beak * 0.7), 0, 1.35 * l, 1.2 }, false, false, false);
-            p.Add(fig.Head, Painter.Oval(1.1 * l, 0, fig.HeadSize * 0.85, fig.HeadSize * 0.75), true, cos < 0);
+            p.Add(fig.BeakColor, new[] { 1.25 * l, -1.6, 1.35 * l + 1, -1.3, 1.35 * l + Math.Max(2.6, fig.Beak * 0.7), -0.5, 1.35 * l + Math.Max(2.6, fig.Beak * 0.7), 0.5, 1.35 * l + 1, 1.3, 1.25 * l, 1.6 }, false, false, false);
+            int head = p.Add(fig.Head, Painter.Oval(1.1 * l, 0, fig.HeadSize * 0.85, fig.HeadSize * 0.75), true, cos < 0);
+            if (fig.Nape != null && cos < -0.4)
+            {
+                p.Patch(body, fig.Nape, new[] { 0.62 * l, -9, 2 * l, -9, 2 * l, 9, 0.62 * l, 9.0 }, false);
+                p.Patch(head, fig.Nape, new[] { 0.5 * l, -9, 1.1 * l, -9, 1.02 * l, 0, 1.1 * l, 9, 0.5 * l, 9.0 }, false);
+            }
             p.Reduce();
             p.SetFrame(0, 0, pose.Angle);
             foreach (KeyValuePair<WingShape, int> w in wings) if (w.Value > 0 && !dive) WingFeathers(p, w.Key, w.Value);

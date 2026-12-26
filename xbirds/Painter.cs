@@ -105,7 +105,7 @@ namespace WindoX11Toys.XBirds
         }
 
         /// <summary>Makes the last part larger.</summary>
-        public void Extend(Ramp color, double[] shape) { Fill(shape, true, edged.Count - 1, RampNumber(color), -1, 0); }
+        public void Extend(Ramp color, double[] shape, double brighter = 0) { Fill(shape, true, edged.Count - 1, RampNumber(color), -1, brighter); }
 
         /// <summary>Colours a region of a part.</summary>
         public void Patch(int of, Ramp color, double[] shape, bool smooth = true, double brighter = 0)
@@ -279,6 +279,9 @@ namespace WindoX11Toys.XBirds
         }
 
         public void Dot(double x, double y, int color, int of = -1) { Line(x, y, x, y, color, of); }
+
+        /// <summary>Mixes a colour into a dot of a part.</summary>
+        public void Tint(double x, double y, int color, double much) { Along(x, y, x, y, d => { if (colors[d] >= 0) colors[d] = Ramp.Mix(colors[d], color, much); }); }
 
         void Along(double x0, double y0, double x1, double y1, Action<int> each)
         {

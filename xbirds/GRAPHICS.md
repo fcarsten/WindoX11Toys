@@ -178,15 +178,15 @@ to draw birds that fit together.
 
 | Kind | Left | Right | Above | Below | A cell that fits | Its anchor |
 |---|---|---|---|---|---|---|
-| sparrow | 14 | 16 | 19 | 14 | 48 48 | 22 26 |
+| sparrow | 14 | 17 | 19 | 14 | 48 48 | 22 26 |
 | robin | 14 | 17 | 22 | 12 | 48 48 | 22 26 |
 | blackbird | 17 | 19 | 21 | 17 | 48 48 | 22 26 |
-| blue-tit | 13 | 15 | 18 | 11 | 48 48 | 22 26 |
-| starling | 14 | 16 | 20 | 13 | 48 48 | 22 26 |
-| woodpecker | 17 | 20 | 21 | 17 | 48 48 | 22 26 |
+| blue-tit | 13 | 16 | 18 | 11 | 48 48 | 22 26 |
+| starling | 14 | 17 | 20 | 13 | 48 48 | 22 26 |
+| woodpecker | 17 | 21 | 21 | 17 | 48 48 | 22 26 |
 | pigeon | 22 | 22 | 28 | 22 | 56 60 | 26 32 |
 | partridge | 13 | 18 | 23 | 0 | 48 48 | 22 36 |
-| chick | 6 | 11 | 14 | 1 | 32 32 | 12 20 |
+| chick | 6 | 12 | 14 | 1 | 32 32 | 12 20 |
 | buzzard | 29 | 29 | 37 | 30 | 72 80 | 34 42 |
 
 Birds of the large flock are half as large in the air. They should still look like birds then.

@@ -125,7 +125,7 @@ namespace WindoX11Toys.XBirds
             new Kind { Name = "starling", Figure = () => new Starling(), Speed = 400, Beat = 11, Pace = 48, Notice = 210, Shy = 160, Close = 75, Perches = 0.75, Room = 12, GroupLeast = 2, GroupMost = 4, Share = 2, Flocks = true },
             new Kind { Name = "woodpecker", Figure = () => new Woodpecker(), Female = () => new Woodpecker(true), Speed = 340, Beat = 9, Bounds = true, Pace = 30, Notice = 200, Shy = 130, Close = 65, Perches = 0.85, Clings = true, Single = true },
             new Kind { Name = "partridge", Figure = () => new Partridge(), Female = () => new Partridge(true), Pace = 44, Notice = 190, Room = 18, Flies = false, Young = Chick, YoungName = "chick", Single = true },
-            new Kind { Name = "buzzard", Figure = () => new Buzzard(), Speed = 290, Beat = 3.5, Notice = 260, Shy = 150, Close = 90, Perches = 1, Room = 32, Soars = true, Single = true, Takes = Prize.Lure, GrabX = 22, GrabY = 22 },
+            new Kind { Name = "buzzard", Figure = () => new Buzzard(), Speed = 290, Beat = 3.5, Notice = 260, Shy = 150, Close = 90, Perches = 1, Room = 32, Soars = true, Single = true, Takes = Prize.Lure, GrabX = 20, GrabY = 22 },
         };
 
         public static IEnumerable<Kind> EuropeanWithYoung { get { return European.Concat(new[] { Chick }); } }

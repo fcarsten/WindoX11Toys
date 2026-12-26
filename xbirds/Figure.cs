@@ -31,6 +31,12 @@ namespace WindoX11Toys.XBirds
         public double Sleek;
         /// <summary>The back goes on to the head in a straight line, without a bend at the neck.</summary>
         public bool Straight;
+        /// <summary>It never stands on the ground, so its tail can hang down lower than its feet.</summary>
+        public bool Upright;
+        /// <summary>Of a long neck that it lays back to preen and to sleep: the upper part.</summary>
+        public Ramp LongNeck;
+        /// <summary>Of a bird of prey from above, if it differs from the head.</summary>
+        public Ramp Nape;
         public bool Trousers;                // feathers down to the feet
         public bool Brow;                    // over the eye, for a stern look
         public bool SmallEye;                // with its colour only in one corner
@@ -69,11 +75,12 @@ namespace WindoX11Toys.XBirds
         /// <summary>The beak from the front.</summary>
         public virtual void BillFront(Painter p, double r)
         {
-            double w = Math.Max(0.9, BeakHigh * 0.45), end = 0.12 * r + Math.Min(3, Beak * 0.7) + Hook * 0.3;
-            p.Add(BeakColor, new[] { -w, 0.12 * r, w, 0.12 * r, 0.25, end, -0.25, end }, false, false, false);
+            // Higher than wide, or it would look like a mouth.
+            double w = Math.Max(1, BeakHigh * 0.45), y = Math.Round(0.05 * r), end = y + Math.Max(2, Math.Min(3.6, Beak)) + Hook * 0.3;
+            p.Add(BeakColor, new[] { -w, y, w, y, w, y + 1, 1, end, -1, end, -w, y + 1.0 }, false, false, false);
         }
         // A small dark beak is hard to see. So this one is light below, and shows on the breast and on any background.
-        protected static readonly Ramp billAbove = new Ramp(0x2A2024, 0x2A2024, 0x2A2024, 0x2A2024, 0x2A2024), billBelow = new Ramp(0x9C8A84, 0x9C8A84, 0x9C8A84, 0x9C8A84, 0x9C8A84);
+        protected static readonly Ramp billAbove = new Ramp(0x2A2024, 0x2A2024, 0x2A2024, 0x2A2024, 0x2A2024), billBelow = new Ramp(0x9C8A84, 0x9C8A84, 0x9C8A84, 0x9C8A84, 0x9C8A84), billShine = new Ramp(0xC4B4AC, 0xC4B4AC, 0xC4B4AC, 0xC4B4AC, 0xC4B4AC);
 
         protected void FineBill(Painter p, double r, double f)
         {
@@ -82,14 +89,26 @@ namespace WindoX11Toys.XBirds
             p.Add(billAbove, new[] { at * f, -1.2, (end - 1.4) * f, -0.8, (end + 0.4) * f, 0.6, at * f, 0.8 }, false, false, false);
         }
 
-        protected static void FineBillFront(Painter p, double r)
+        protected static void FineBillFront(Painter p, double y)
         {
-            p.Add(billAbove, new[] { -1, 0.12 * r, 1, 0.12 * r, 0.6, 0.12 * r + 2.6, -0.6, 0.12 * r + 2.6 }, false, false, false);
+            // With light on top. All dark it would look like an open mouth.
+            p.Add(billAbove, new[] { -1, y, 1, y, 1, y + 3, -1, y + 3.0 }, false, false, false);
+            p.Add(billShine, new[] { -1, y, 1, y, 1, y + 1, 0, y + 1, 0, y + 2, -1, y + 2.0 }, false, false, false);
+        }
+
+        /// <summary>The high, round beak of a parrot from the front.</summary>
+        /// <param name="w">Half its width.</param>
+        protected void ParrotBillFront(Painter p, double r, double w, double length)
+        {
+            double y = -0.02 * r;
+            p.Add(BeakColor, new[] { -0.7 * w, y, 0.7 * w, y, w, y + 0.35 * length, 0.75 * w, y + 0.7 * length, 0.25 * w, y + length, -0.25 * w, y + length, -0.75 * w, y + 0.7 * length, -w, y + 0.35 * length }, false, true, false);
         }
 
         /// <summary>On the open wing. The numbers run from the shoulder to the tip and from the front to the back.</summary>
         public virtual void MarkOpen(Painter p, int wing, WingShape w) { }
         public virtual void MarkTail(Painter p, int tail) { }
+        /// <summary>On the tail seen from the front, that ends at this height.</summary>
+        public virtual void MarkTailFront(Painter p, int tail, double end) { }
 
         /// <summary>On the body seen from the front, with half its width and height.</summary>
         public virtual void MarkFront(Painter p, int body, double w, double v) { p.Patch(body, Belly, Painter.Oval(0, 0.35 * v, 0.7 * w, 0.75 * v)); }
@@ -187,7 +206,7 @@ namespace WindoX11Toys.XBirds
 
         public override void Bill(Painter p, double r, double f) { FineBill(p, r, f); }
 
-        public override void BillFront(Painter p, double r) { FineBillFront(p, r); }
+        public override void BillFront(Painter p, double r) { FineBillFront(p, 0); }
 
         public override void MarkBody(Painter p, int body)
         {
@@ -255,6 +274,8 @@ namespace WindoX11Toys.XBirds
         }
 
         public override void MarkTail(Painter p, int tail) { p.Patch(tail, Black, new[] { -Long * 0.8 - Tail * 0.7, -9, -Long * 0.8 - Tail * 0.95, -9, -Long * 0.8 - Tail * 0.95, 9, -Long * 0.8 - Tail * 0.7, 9.0 }, false); }
+
+        public override void MarkTailFront(Painter p, int tail, double end) { p.Patch(tail, Black, new[] { -9, end - 2.4, 9, end - 2.4, 9, end + 2, -9, end + 2 }, false); }
 
         public override void MarkFront(Painter p, int body, double w, double v)
         {
@@ -340,7 +361,7 @@ namespace WindoX11Toys.XBirds
 
     internal sealed class Woodpecker : Figure
     {
-        static readonly Ramp red = new Ramp(0x64141E, 0xA81E2C, 0xD8303A, 0xF05A54, 0xFF9484), cream = new Ramp(0xE8DCC8);
+        static readonly Ramp red = new Ramp(0x64141E, 0xA81E2C, 0xD8303A, 0xF05A54, 0xFF9484), cream = new Ramp(0xE8DCC8), horn = new Ramp(0x9A98A6);
 
         /// <summary>Whether this is the female one.</summary>
         readonly bool female;
@@ -381,6 +402,9 @@ namespace WindoX11Toys.XBirds
             p.Patch(head, White, Painter.Oval(0.65 * r, 0.15 * r, 0.4 * r, 0.45 * r));
             if (!female) p.Patch(head, red, Painter.Oval(0, -r, 0.6 * r, 0.4 * r));
         }
+
+        // Lighter than the black face.
+        public override void BillFront(Painter p, double r) { p.Add(horn, new[] { -1, 0, 1, 0, 1, 4, -1, 4.0 }, false, false, false); }
 
         public override void MarkOpen(Painter p, int wing, WingShape w)
         {
@@ -495,7 +519,7 @@ namespace WindoX11Toys.XBirds
 
         public override void Bill(Painter p, double r, double f) { FineBill(p, r, f); }
 
-        public override void BillFront(Painter p, double r) { FineBillFront(p, r); }
+        public override void BillFront(Painter p, double r) { FineBillFront(p, 1); }
 
         public override void MarkBody(Painter p, int body)
         {
@@ -541,7 +565,7 @@ namespace WindoX11Toys.XBirds
 
         public Buzzard()
         {
-            Long = 13.5; High = 6; Stance = 48; HeadSize = 5.2; NeckX = 0.98; NeckY = -0.45; Neck = 0.92; Tail = 10; TailWidth = 5; TailEnd = 7; TailBands = 3; Leg = 4.5; Beak = 5; BeakHigh = 3.8; Hook = 2;
+            Long = 13.5; High = 6; Stance = 48; HeadSize = 5.2; NeckX = 0.98; NeckY = -0.45; Neck = 0.92; Tail = 10; TailWidth = 5; TailEnd = 7; TailBands = 3; Leg = 4.5; Beak = 5; BeakHigh = 3.8; Hook = 2; Sleek = 0.6; Upright = true;
             Span = 34; Chord = 15; Fingers = true; Brow = true;
             Body = cream; Belly = cream; Head = Brown; Wing = Brown; Flight = Dark; TailColor = tail;
             BeakColor = cere; LegColor = 0xE8B030; EyeColor = 0xC88A3C;
@@ -565,7 +589,7 @@ namespace WindoX11Toys.XBirds
         {
             p.Patch(body, Brown, new[] { -1.4 * Long, -3 * High, 1.5 * Long, -3 * High, 1.5 * Long, -0.75 * High, 0.4 * Long, -0.35 * High, -1.4 * Long, 0 }, false);
             // A brown breast, a pale band below it, and a barred belly.
-            p.Patch(body, Brown, new[] { 0.52 * Long, -2 * High, 2 * Long, -2 * High, 2 * Long, 2 * High, 0.66 * Long, 2 * High }, false);
+            p.Patch(body, Brown, new[] { 0.4 * Long, -0.8 * High, 2 * Long, -0.8 * High, 2 * Long, 2 * High, 0.8 * Long, 2 * High }, false);
             for (int i = 0; i < 5; i++)
                 p.Patch(body, i % 2 == 0 ? Brown : Tan, new[] { (0.22 - 0.2 * i) * Long, 0.1 * High, (0.31 - 0.2 * i) * Long, 0.1 * High, (0.34 - 0.2 * i) * Long, 2 * High, (0.25 - 0.2 * i) * Long, 2 * High }, false);
         }
