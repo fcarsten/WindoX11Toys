@@ -10,7 +10,7 @@ try {
     New-Item -ItemType Directory -Force bin | Out-Null
     foreach ($p in $Programs) {
         if (-not (Test-Path "$p\Program.cs")) { throw "There is no program called '$p'" }
-        & $csc /nologo /target:winexe /optimize+ /unsafe /warn:4 "/out:bin\$p.exe" /win32manifest:common\app.manifest `
+        & $csc /nologo /target:winexe /optimize+ /unsafe /warn:4 "/out:bin\$p.exe" /win32manifest:common\app.manifest "/win32icon:$p\$p.ico" `
             /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll common\*.cs "$p\*.cs"
         if ($LASTEXITCODE -ne 0) { throw "Building $p failed. If it is running, exit it first: bin\$p.exe -exit" }
         Write-Host "Built $PSScriptRoot\bin\$p.exe"

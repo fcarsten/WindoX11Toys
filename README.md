@@ -118,6 +118,11 @@ builds everything into `bin`, using the C# compiler that ships with Windows, so 
 needed. Add a name, for example `xsnow`, to build just that program. Exit a program before
 building it.
 
+The icons of the program files, such as `xsnow/xsnow.ico`, are drawn by the programs themselves. If a drawing has
+changed, build the program, run this, and build it again:
+
+    powershell -ExecutionPolicy Bypass -File store\make-icons.ps1 -Out . -Ico
+
 ### Releases
 
 GitHub builds the programs for every push, see
@@ -169,7 +174,8 @@ The main parts of `common`:
 - `Settings`: saves what the user has chosen
 
 To add a program, create a folder with a `Program.cs` that calls `ToyApp.Launch` with its own
-`ToyOptions` and `Toy`, and add its name to the list at the top of `build.ps1`.
+`ToyOptions` and `Toy`, add its name to the list at the top of `build.ps1`,
+and put its icon next to it, such as `xsnow/xsnow.ico`.
 
 ## The originals
 

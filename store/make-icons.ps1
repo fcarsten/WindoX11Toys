@@ -1,7 +1,9 @@
 # Draws the icons for the Store package with the code of the programs in bin\.
 # package-store.ps1 runs it, in Windows PowerShell because the programs use the .NET Framework.
-# With -Logo it only draws the logos for the Store pages.
-param([Parameter(Mandatory)][string]$Out, [string]$Programs = 'xroach,xsnow,xneko,xeyes,xantfarm', [switch]$Logo)
+# With -Logo it only draws the logos for the Store pages, and with -Ico the icons of the program files:
+#   powershell -File store\make-icons.ps1 -Out . -Ico
+# After that, build the programs again.
+param([Parameter(Mandatory)][string]$Out, [string]$Programs = 'xroach,xsnow,xneko,xeyes,xantfarm', [switch]$Logo, [switch]$Ico)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $any = [Reflection.BindingFlags]'Public,NonPublic,Static,Instance'
@@ -65,6 +67,43 @@ function Save-Picture($picture, [string]$name) {
     $picture.Dispose()
 }
 
+# All sizes in one file. The small ones are not compressed, because some programs cannot read those that are.
+function Save-Ico([string]$program, [string]$file) {
+    $sizes = 16, 20, 24, 32, 40, 48, 64, 256
+    $images = foreach ($size in $sizes) {
+        $picture = Get-Icon $program $size
+        $m = New-Object IO.MemoryStream
+        if ($size -gt 48) { $picture.Save($m, [Drawing.Imaging.ImageFormat]::Png) }
+        else {
+            $w = New-Object IO.BinaryWriter $m
+            foreach ($n in 40, $size, (2 * $size)) { $w.Write([int]$n) }
+            $w.Write([int16]1); $w.Write([int16]32)
+            foreach ($n in 0, 0, 0, 0, 0, 0) { $w.Write([int]$n) }
+            for ($y = $size - 1; $y -ge 0; $y--) { for ($x = 0; $x -lt $size; $x++) { $w.Write($picture.GetPixel($x, $y).ToArgb()) } }
+            # The mask for old programs: 1 where nothing is.
+            for ($y = $size - 1; $y -ge 0; $y--) {
+                $row = New-Object 'byte[]' ([int][Math]::Ceiling($size / 32) * 4)
+                for ($x = 0; $x -lt $size; $x++) { if ($picture.GetPixel($x, $y).A -lt 128) { $row[$x -shr 3] = $row[$x -shr 3] -bor (128 -shr ($x -band 7)) } }
+                $w.Write($row)
+            }
+        }
+        $picture.Dispose()
+        , $m.ToArray()
+    }
+    $all = New-Object IO.MemoryStream
+    $w = New-Object IO.BinaryWriter $all
+    foreach ($n in 0, 1, $sizes.Count) { $w.Write([int16]$n) }
+    $at = 6 + 16 * $sizes.Count
+    for ($i = 0; $i -lt $sizes.Count; $i++) {
+        $side = [byte]($sizes[$i] % 256)
+        $w.Write($side); $w.Write($side); $w.Write([int16]0); $w.Write([int16]1); $w.Write([int16]32)
+        $w.Write([int]$images[$i].Length); $w.Write([int]$at)
+        $at += $images[$i].Length
+    }
+    foreach ($image in $images) { $w.Write([byte[]]$image) }
+    [IO.File]::WriteAllBytes($file, $all.ToArray())
+}
+
 # An icon in the middle, with room around it.
 function Save-Tile([string]$program, [int]$size, [double]$part, [string]$name) {
     $picture = New-Picture $size
@@ -103,6 +142,8 @@ function Save-Logo([int]$size, [string]$name, [string[]]$show) {
 }
 
 New-Item -ItemType Directory -Force $Out | Out-Null
+$Out = (Resolve-Path $Out).Path
+if ($Ico) { foreach ($program in $options.Keys) { Save-Ico $program (Join-Path $Out "$program\$program.ico") }; return }
 $four = 'xeyes', 'xsnow', 'xneko', 'xroach'
 if ($Logo) { Save-Logo 300 'logo-300' $four; Save-Logo 300 'logo-300-xbirds' 'xbirds'; return }
 $chosen = $Programs.Split(',')
