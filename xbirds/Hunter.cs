@@ -59,6 +59,9 @@ namespace WindoX11Toys.XBirds
         /// <summary>Lets it swoop at the pointer as soon as that lies still.</summary>
         public void Send() { wish = 120; }
 
+        /// <summary>It has just come onto the screen, and does not swoop at the pointer right away.</summary>
+        public void Arrive() { nextSwoop = Math.Max(nextSwoop, Between(90, 180)); }
+
         /// <summary>Starts it in the air.</summary>
         public void Begin(double speedX, double speedY)
         {
@@ -233,16 +236,23 @@ namespace WindoX11Toys.XBirds
             Steer(goalX, goalY, InFront || Carries ? 460 : Fast, 2.6, dt);
             ShowFlight();
             // Where no window is near, nobody notices that it changes sides.
-            if (InFront && world.IsOpen(bird.X, bird.Y, 110 * scale)) InFront = false;
+            if (InFront && world.IsOpen(bird.X, bird.Y, 110 * scale))
+            {
+                InFront = false;
+                // After nothing but a disturbance it stays.
+                if (!Carries && !once && !bird.Departing) { PickThermal(); return; }
+            }
             if (world.IsOutside(bird.X, bird.Y, 110 * scale)) EndOutside();
         }
 
         void EndOutside()
         {
+            bool disturbed = InFront && !Carries && !once;
             InFront = Carries = false;
             phase = once ? Phase.Done : Phase.Glide;
             if (once) bird.Hunter = null;
-            bird.StayAway(Between(20, 60));
+            // Without its prey it soon comes back.
+            bird.StayAway(disturbed ? Between(3, 8) : Between(20, 60));
         }
 
         // ---- The attack ----
@@ -277,8 +287,10 @@ namespace WindoX11Toys.XBirds
             FindStart();
             if (!pointer || world.IsOpen(bird.X, bird.Y, 110 * scale) || world.IsOutside(bird.X, bird.Y, 110 * scale)) { InFront = pointer; return; }
             if (world.IsOpen(startX, startY, 140 * scale)) return;
-            // Windows are in the way. It flies out of sight behind them, and comes back in front.
+            // Windows are in the way. It changes sides where there are none, or else out of sight.
             viaOutside = true;
+            Spot open;
+            if (world.FindOpen(bird.X, bird.Y, 120 * scale, out open)) { goalX = open.X; goalY = open.Y; return; }
             double up = bird.Y - f.Top + 150 * scale;
             goalX = bird.X + (bird.X < aimX ? 1 : -1) * 1.3 * up;
             goalY = f.Top - 150 * scale;
@@ -313,7 +325,7 @@ namespace WindoX11Toys.XBirds
             {
                 Steer(goalX, goalY, 330, 2, dt);
                 ShowFlight();
-                if (!world.IsOutside(bird.X, bird.Y, 110 * scale)) return;
+                if (!world.IsOutside(bird.X, bird.Y, 110 * scale) && !world.IsOpen(bird.X, bird.Y, 110 * scale)) return;
                 viaOutside = false;
                 InFront = true;
                 return;

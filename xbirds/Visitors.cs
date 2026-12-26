@@ -135,7 +135,8 @@ namespace WindoX11Toys.XBirds
 
         void Leave(int most)
         {
-            List<Bird[]> can = Birds.Where(b => !b.Departing && !b.OfFlock && !(b.Hunter != null && (b.Hunter.Sent || b.Hunter.Hunting))).GroupBy(b => b.Group).Select(g => g.ToArray()).Where(g => g.Length <= most).ToList();
+            // Not those that have only just come.
+            List<Bird[]> can = Birds.Where(b => !b.Departing && !b.OfFlock && !(b.Hunter != null && (b.Hunter.Sent || b.Hunter.Hunting))).GroupBy(b => b.Group).Select(g => g.ToArray()).Where(g => g.Length <= most && g.All(b => b.Here > (b.Kind.Soars ? 240 : 60))).ToList();
             if (can.Count == 0) return;
             foreach (Bird b in can[rnd.Next(can.Count)]) b.Depart(ExitFor(b));
         }

@@ -27,6 +27,8 @@ namespace WindoX11Toys.XBirds
         public double HeadLong = 1, HeadFlat = 1;      // how long and how high the head is from the side, 1 for nearly round
         /// <summary>From 0 to 1: broad shoulders and a deep chest, and narrow further back.</summary>
         public double Shoulders;
+        /// <summary>From 0 to 1: how much slimmer than others it is in the air, without its deep chest.</summary>
+        public double Sleek;
         /// <summary>The back goes on to the head in a straight line, without a bend at the neck.</summary>
         public bool Straight;
         public bool Trousers;                // feathers down to the feet

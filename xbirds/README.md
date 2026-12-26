@@ -70,6 +70,8 @@ Choose "Bird theme", "Australian birds" in the tray menu, or start xbirds with `
 
 ![The birds of the Australian theme](australia.png)
 
+The folder [sheets](sheets) has a large picture of each bird, European and Australian, with all its poses.
+
 - **Emus** stride past with their striped chicks. **Magpies** and **white ibises** walk about on the ground, and **superb fairy-wrens** hop there.
 - **Kookaburras**, **gang-gang cockatoos** and **rainbow lorikeets** prefer your windows and icons. **Noisy miners**, **king parrots** and
   **crimson rosellas** like both, as do **sulphur-crested cockatoos** and **galahs**.

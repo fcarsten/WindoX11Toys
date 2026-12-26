@@ -118,7 +118,7 @@ namespace WindoX11Toys.XBirds
         {
             Act act = pose.Act;
             bool air = act >= Act.Fly;
-            double l = fig.Long * (air ? 1.06 : 1), h = fig.High * (air ? 0.80 : 1), r = fig.HeadSize * (air ? 0.94 : 1);
+            double l = fig.Long * (air ? 1.06 : 1), h = fig.High * (air ? 0.80 - 0.22 * fig.Sleek : 1), r = fig.HeadSize * (air ? 0.94 : 1);
             bool open = act == Act.Fly || act == Act.Glide || act == Act.Brake || act == Act.Strike;
             double angle = act == Act.Peck ? -14 - 12 * pose.Frame : act == Act.Cling ? 74 : act == Act.Brake ? 48 : act == Act.Strike ? 30 :
                 act == Act.Crouch || act == Act.Sleep ? 6 : air ? pose.Angle : act == Act.Walk ? fig.Stance - 4 : fig.Stance;
@@ -205,7 +205,7 @@ namespace WindoX11Toys.XBirds
                 p.Add(fig.Wing, new[] { hip - 3.4, -leg - 3, hip + 5.4, -leg - 3, hip + 4.2, -leg * 0.55, hip + 2.6, -1.4, hip - 0.4, -1.4, hip - 1.8, -leg * 0.6 });
                 p.SetFrame(bx, by, angle);
             }
-            int body = p.Add(fig.Body, BodyShape(l, h * fat));
+            int body = p.Add(fig.Body, BodyShape(l, h * fat, fig.Shoulders * (air ? 1 - fig.Sleek : 1)));
             // The neck belongs to the body, so that they share their marks.
             double[] c = Local(p, hx, hy, bx, by, angle);
             if (!(act == Act.Preen || act == Act.Sleep)) { if (fig.NeckBent) BentNeck(p, c[0], c[1], l, h, r, angle); else NeckShape(p, c[0], c[1], l, h, r); }
@@ -262,9 +262,9 @@ namespace WindoX11Toys.XBirds
             return new[] { dx * Math.Cos(a) - dy * Math.Sin(a), dx * Math.Sin(a) + dy * Math.Cos(a) };
         }
 
-        double[] BodyShape(double l, double h)
+        double[] BodyShape(double l, double h, double s)
         {
-            double s = fig.Shoulders, nape = fig.Straight ? 0.6 : 0.78 + 0.14 * s, top = fig.Straight ? 0.86 : 0.98;
+            double nape = fig.Straight ? 0.6 : 0.78 + 0.14 * s, top = fig.Straight ? 0.86 : 0.98;
             return new[] { 1.0 * l, -0.12 * h, 0.72 * l, -nape * h, 0.15 * l, -top * h, -0.45 * l, -(0.76 - 0.1 * s) * h, -0.98 * l, -0.32 * h, -1.02 * l, 0.02 * h,
                 -0.55 * l, (0.66 - 0.2 * s) * h, 0.08 * l, (1 - 0.08 * s) * h, 0.62 * l, (0.84 + 0.2 * s) * h, 0.95 * l, (0.36 + 0.2 * s) * h };
         }

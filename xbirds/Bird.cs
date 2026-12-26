@@ -158,6 +158,9 @@ namespace WindoX11Toys.XBirds
             homeLeft = seconds;
         }
 
+        /// <summary>Seconds since it last came onto the screens.</summary>
+        public double Here { get; private set; }
+
         public void HurryBack() { if (IsAway) homeLeft = 0; }
 
         /// <summary>On its way out already.</summary>
@@ -293,17 +296,21 @@ namespace WindoX11Toys.XBirds
             Side = to.Side;
             doing = Doing.Fly;
             homeLeft = 0;
+            Here = 0;
             FacesLeft = goalX < X;
             vx = (FacesLeft ? -1 : 1) * Kind.Speed * world.ScaleAt(X, Y);
             vy = 0;
             left = 30;
-            if (Kind.Soars) StartSoaring();
+            if (!Kind.Soars) return;
+            Hunter.Arrive();
+            StartSoaring();
         }
 
         public void Update(double dt, World world)
         {
             double scale = world.ScaleAt(X, Y);
             clock += dt;
+            Here += dt;
             left -= dt;
             Unmoved -= dt;
             Riding -= dt;

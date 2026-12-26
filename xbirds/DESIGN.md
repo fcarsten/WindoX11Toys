@@ -37,6 +37,9 @@ for the starlings of the flock, a treecreeper for the woodpecker (Australia has 
 eleven others in between. It is drawn by the program like the first set, so it is sharp at any size and needs no files. It is
 in `Australian.cs`, and its numbers are in `Kind.cs`. See [australia.png](australia.png).
 
+To check the drawings, `sheets\make.ps1` draws a large, labelled sheet with all poses of every bird into [sheets](sheets), or of
+some with `sheets\make.ps1 eagle,buzzard`. Run it again after changing a drawing.
+
 Its magpies (1 September to 15 November) and kookaburras swoop at the pointer as well, under the same rules as the buzzard. Such a
 bird gets a `Hunter` for a single swoop, flies off the screen, and is an ordinary bird again when it comes back.
 
@@ -137,15 +140,17 @@ time, and single birds wait or fly elsewhere. A buzzard that does not hunt goes 
 The swoop at the pointer needs all of this: the pointer is visible, neither mouse nor keyboard has been used
 for 20 seconds, no application has the screen to itself, and the last swoop was some minutes ago. The buzzard
 may swoop wherever the pointer is, also over windows. It appears in front of the windows only where none is
-near, or from outside the screen, never out of nothing. It
+near, or from outside the screen if windows cover everything, never out of nothing. It
 hovers, folds its wings, dives, and strikes just past the pointer. If the pointer moves in time, it pulls
-up and leaves over the nearest edge; using the keyboard has the same effect. Otherwise it flies off with a lure in its claws, a striped ball with ribbons that is clearly a toy. In the dive it is
+up and stays, or comes back after a few seconds if windows are in the way; using the keyboard has the same effect. Otherwise it flies off with a lure in its claws, a striped ball with ribbons that is clearly a toy. In the dive it is
 seen from above. On the way there it rolls, so that both its lower side and its back show. **The real pointer is
 never moved, hidden or clicked.**
 
 ### Coming and going
 
 By default birds can leave and enter at the outer edges of the screens, but not between two screens.
+Nobody leaves right after coming: a bird of prey stays for at least four minutes, unless it swoops, which it does not
+do in the first minute and a half, and others stay for at least one minute.
 With `-stay` they turn round before the edge, and the birds present at the start remain.
 
 - There is a wanted number of birds (`-birds`, usual 15). The flock counts separately, as one guest.

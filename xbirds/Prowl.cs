@@ -147,10 +147,28 @@ namespace WindoX11Toys.XBirds
             return !IsOutside(x, y, 0) && !covers.Any(c => c.IntersectsWith(r));
         }
 
+        /// <summary>The nearest place in the air on the same screen that no window is close to.</summary>
+        public bool FindOpen(double x, double y, double far, out Spot spot)
+        {
+            Rectangle f = FloorAt(x, y);
+            double step = far / 2, least = double.MaxValue;
+            spot = new Spot();
+            for (double py = f.Top + far; py <= f.Bottom - far; py += step)
+                for (double px = f.Left + far; px <= f.Right - far; px += step)
+                {
+                    double way = (px - x) * (px - x) + (py - y) * (py - y);
+                    if (way >= least || !IsOpen(px, py, far)) continue;
+                    least = way;
+                    spot = new Spot { X = px, Y = py };
+                }
+            return least < double.MaxValue;
+        }
+
         /// <summary>A free place on the highest window top that is wide enough.</summary>
         public bool FindHighTop(Bird b, out Spot spot)
         {
-            foreach (Ledge l in tops.Where(l => !l.IsIcon && l.Right - l.Left > 160 * ScaleAt(l.Left, l.Y)).OrderBy(l => l.Y - FloorAt(l.Left, l.Y).Top))
+            // Not so high up that it would be above the screen itself.
+            foreach (Ledge l in tops.Where(l => !l.IsIcon && l.Y - FloorAt(l.Left, l.Y).Top > 100 * ScaleAt(l.Left, l.Y) && l.Right - l.Left > 160 * ScaleAt(l.Left, l.Y)).OrderBy(l => l.Y - FloorAt(l.Left, l.Y).Top))
                 if (TryPlace(b, l, SomewhereOn(l), out spot)) return true;
             spot = new Spot();
             return false;

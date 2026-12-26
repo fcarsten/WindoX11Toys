@@ -149,7 +149,7 @@ namespace WindoX11Toys.XBirds
             new Kind { Name = "treecreeper", Figure = () => new Treecreeper(), Female = () => new Treecreeper(true), Speed = 310, Beat = 9, Pace = 34, Hops = true, Notice = 190, Shy = 130, Close = 65, Perches = 0.85, Clings = true, Taps = 9, Single = true },
             new Kind { Name = "ibis", Figure = () => new Ibis(), Speed = 340, Beat = 5, Pace = 42, Stride = 46, Notice = 180, Shy = 85, Close = 50, Perches = 0.35, Room = 24, GroupMost = 3, Share = 2 },
             new Kind { Name = "emu", Figure = () => new Emu(), Pace = 62, Stride = 66, Notice = 260, Shy = 120, Close = 70, Room = 34, Flies = false, Young = emuChick, YoungName = "emu-chick", Chicks = 3, Single = true },
-            new Kind { Name = "eagle", Figure = () => new Eagle(), Speed = 290, Beat = 2.6, Notice = 260, Shy = 150, Close = 90, Perches = 1, Room = 36, Soars = true, Single = true, Takes = Prize.Lure, GrabX = 22, GrabY = 24 },
+            new Kind { Name = "eagle", Figure = () => new Eagle(), Speed = 290, Beat = 2.6, Notice = 260, Shy = 150, Close = 90, Perches = 1, Room = 36, Soars = true, Single = true, Takes = Prize.Lure, GrabX = 22, GrabY = 23 },
         };
 
         public static IEnumerable<Kind> AustralianWithYoung { get { return Australian.Concat(new[] { emuChick }); } }

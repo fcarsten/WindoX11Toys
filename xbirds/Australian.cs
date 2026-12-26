@@ -572,7 +572,7 @@ namespace WindoX11Toys.XBirds
 
         public Eagle()
         {
-            Long = 15; High = 8.4; Stance = 60; HeadSize = 5.2; HeadLong = 1.2; HeadFlat = 0.84; NeckX = 1.08; NeckY = -0.22; Neck = 1.02; Shoulders = 1; Trousers = true; Brow = true; Tail = 13; TailWidth = 5; TailEnd = 5; Leg = 6; Beak = 6.4; BeakHigh = 4.6; Hook = 2.6; Span = 38; Chord = 15; Fingers = true; Wedge = true;
+            Long = 15; High = 8.4; Stance = 60; HeadSize = 5.2; HeadLong = 1.2; HeadFlat = 0.84; NeckX = 1.08; NeckY = -0.22; Neck = 1.02; Shoulders = 1; Sleek = 0.75; Trousers = true; Brow = true; Tail = 13; TailWidth = 5; TailEnd = 5; Leg = 6; Beak = 6.4; BeakHigh = 4.6; Hook = 2.6; Span = 38; Chord = 15; Fingers = true; Wedge = true;
             Body = soot; Belly = soot; Head = soot; Wing = soot; Flight = dark; TailColor = dark; BeakColor = new Ramp(0x4A443C, 0x9C8C74, 0xD0BC98, 0xE8DCC0, 0xFFFFFF); LegColor = 0xD8CCA8; EyeColor = 0xB87838;
             Back = soot; Tips = dark; Under = new Ramp(0x4C3A30); Bars = bar; Edge = tawny;
         }
