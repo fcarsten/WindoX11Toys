@@ -10,14 +10,8 @@ On a second PC, with Windows 11 25H2, the desktop has no separate window for the
 program asks for it. The toys now do that, and xsnow and xantfarm work as expected there. Still to check
 on that PC, unless already done: both after Explorer has restarted, and after signing in.
 
-## xbirds: the flock of starlings
-
-- It flies around for too long.
-- When it breaks up, only a few birds should stay and perch. The rest should fly off the screen, also with
-  `-stay`, where birds otherwise do not leave.
-- That needs a good way for a flock to form, above all with `-stay`. For example, starlings could come in
-  from outside in small groups and join those that are there already.
-- The way it moves does not look natural yet. It is more like a school of fish than a flock of birds.
+## xbirds: General
+- The image in the taskbar icon looks too small
 
 ## Signing
 

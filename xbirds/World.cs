@@ -254,6 +254,12 @@ namespace WindoX11Toys.XBirds
             if (first.Kind.Clings) { first.FlyTo(FindSpot(first, rnd.Next(3) == 0 ? IntPtr.Zero : from)); return; }
             Ledge to = PickLedge(first.Kind, from);
             double around = SomewhereOn(to);
+            for (int i = 0; !IsSafeWay(x, y, around, to.Y); i++)
+            {
+                if (i == 6) return;                    // it waits until the bird of prey is somewhere else
+                to = PickLedge(first.Kind, from);
+                around = SomewhereOn(to);
+            }
             foreach (Bird b in Birds)
             {
                 if (b != first && (b.Kind != first.Kind || b.OfFlock || !b.Settled || b.Window != from || Math.Abs(b.X - x) > 200 * scale || Math.Abs(b.Y - y) > 40 * scale || rnd.Next(4) == 0)) continue;

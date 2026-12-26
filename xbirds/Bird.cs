@@ -165,6 +165,7 @@ namespace WindoX11Toys.XBirds
             goalX = X;
             goalY = Y;
             joining = true;
+            homeLeft = 0;
             if (doing == Doing.Fly) { doing = Doing.Flock; return; }
             fromPerch = perched;
             doing = Doing.Leap;

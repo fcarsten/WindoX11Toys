@@ -88,12 +88,33 @@ or fast, it becomes an alarm.
 
 ### Flock
 
-Starlings follow their six or seven nearest neighbours (align, stay together, keep apart) and a slowly
-wandering goal, inside a soft boundary. In a murmuration the goal moves faster and the spacing pulses, so
-the flock stretches, folds and thickens. It happens now and then, lasts one to two minutes, and
-ends with the flock settling in a row on a window top, or leaving. In the air the flock is further away, so
-its birds are drawn at half the size; they come nearer to land. They fly in three dimensions, of which two show.
-Turns run through the flock as waves. If one resting bird takes fright, all of them rise. A hawk splits the flock, and it closes again.
+Starlings follow their seven nearest neighbours, at any distance. They fly like birds and not like fish:
+
+- The speed stays within about 10%. Only a fright, or catching up with the others, makes them faster.
+- A bird turns by banking. It rolls at a limited rate, and loses some height in the turn.
+- A turn starts with one bird: the first that gets too far from the place above which they stay, or one at the
+  tip of the flock. The others copy it from their neighbours a moment later. All fly the same curve, but each in
+  its own place, and this bends, folds and thickens the flock.
+- Only birds at the edge pull inwards, so the flock has a clear outline but no fixed shape. It is thin, as they
+  keep level with their neighbours.
+- The place above which they stay drifts slowly, and no wall holds them.
+- They fly in three dimensions and are seen from slightly below: what is further away is lower on the screen.
+- A diving hawk splits the flock. The halves fly round it to both sides and meet above and behind it. Birds that
+  have lost the flock fly to where its largest group will be.
+
+A visit lasts about a minute, every five to twelve minutes:
+
+1. Small groups come in from outside, one after the other, and join. Starlings that are there already take off and
+   join too, but never so many that the desktop is empty.
+2. The murmuration, for half a minute or a little more.
+3. A few birds drop out, land, and are ordinary starlings from then on. The others fly off the screen, also with
+   `-stay`. There, as many stay as have joined, and at most four more than wanted, however many visits there are.
+
+In the air the flock is further away, so its birds are drawn at less than half the size, as far as whole pixels
+allow; they come nearer to land.
+
+No bird chooses to fly close to a bird of prey. The flock stays on the other side of the screen and turns back in
+time, and single birds wait or fly elsewhere. A hawk that does not hunt goes away from the flock as well.
 
 ### Bird of prey
 

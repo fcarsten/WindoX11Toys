@@ -53,7 +53,7 @@ namespace WindoX11Toys.XBirds
                 arriving = Come(Math.Max(1, (int)(wanted * 1.1)) - now) && Birds.Count(b => !b.OfFlock) < wanted;
                 return;
             }
-            if (!MayLeave) return;
+            if (!MayLeave || Flock.IsThere) return;        // some of them are in the flock now
             // The fewer there are, the sooner others come and the later any leave.
             double full = now / (double)wanted, rate = Math.Max(0.4, wanted / 15.0) / 50 * dt;
             if (rnd.NextDouble() < rate * Math.Max(0, 1.5 - full) * (full < 0.6 ? 6 : 2)) Come((int)(wanted * 1.5) - now);
@@ -101,8 +101,17 @@ namespace WindoX11Toys.XBirds
                 return;
             }
             Spot gate = Gate(x, to.Y, false, out side);
+            for (int i = 0; i < 6 && !kind.Soars && !IsSafeWay(gate.X, gate.Y, x, to.Y); i++)
+            {
+                to = PickLedge(kind, IntPtr.Zero);
+                x = SomewhereOn(to);
+                gate = Gate(x, to.Y, false, out side);
+            }
+            scale = ScaleAt(x, to.Y);
             if (kind.Soars)
             {
+                // Not where the flock is.
+                for (int i = 0; i < 8 && Flock.IsThere && Math.Abs(gate.X - Flock.CenterX) < 900 * scale; i++) gate = Gate(SomewhereOn(PickLedge(kind, IntPtr.Zero)), to.Y, false, out side);
                 Rectangle f = FloorAt(gate.X, gate.Y);
                 var b = new Bird(kind, gate.X + side * 140 * scale, f.Top + f.Height * (0.18 + 0.2 * rnd.NextDouble()), rnd) { Group = number };
                 b.Hunter = new Hunter(b, this, rnd);
@@ -161,6 +170,14 @@ namespace WindoX11Toys.XBirds
         /// <summary>A goal far enough outside that the bird does not slow down before it is out of sight.</summary>
         Spot ExitFor(Bird b)
         {
+            Spot g = OneExitFor(b);
+            // Behind some edges there is another screen a little further up or down.
+            for (int i = 0; i < 12 && !IsOutside(g.X, g.Y, 80 * ScaleAt(g.X, g.Y)); i++) g = OneExitFor(b);
+            return g;
+        }
+
+        Spot OneExitFor(Bird b)
+        {
             int side;
             double scale = ScaleAt(b.X, b.Y);
             Spot g = Gate(b.X, b.Y, !b.Kind.Flies, out side);
@@ -177,6 +194,7 @@ namespace WindoX11Toys.XBirds
         {
             int side;
             Spot g = Gate(nearX, nearY, false, out side);
+            for (int i = 0; i < 8 && !IsSafeWay(g.X, g.Y, nearX, nearY); i++) g = Gate(nearX, nearY, false, out side);
             Rectangle f = FloorAt(g.X, g.Y);
             x = g.X;
             y = Math.Min(g.Y, f.Top + f.Height * 0.45);
@@ -198,11 +216,31 @@ namespace WindoX11Toys.XBirds
             return b;
         }
 
-        /// <summary>Looks for a place in the air that windows leave free. Returns how free it is, from 0 to 1.</summary>
-        public double FreeSky(out double x, out double y)
+        /// <summary>How many birds of the flock may stay, of those that would like to.</summary>
+        public int RoomAfterFlock(int few)
+        {
+            // Otherwise no birds leave, so there must not be more after every visit.
+            if (!MayLeave) few = Math.Max(few, wanted - Birds.Count(b => !b.Departing && !b.OfFlock));
+            int most = MayLeave ? (int)(wanted * 1.5) : wanted + Math.Min(4, wanted / 3);
+            return Math.Max(0, Math.Min(few, most - Birds.Count(b => !b.Departing && !b.OfFlock)));
+        }
+
+        /// <summary>How many birds can join the flock, so that it does not become empty here.</summary>
+        public int SpareForFlock { get { return Math.Max(0, Birds.Count(b => !b.Departing && !b.OfFlock) - (int)Math.Ceiling(wanted / 3.0)); } }
+
+        /// <summary>A bird leaves the flock and stays.</summary>
+        public void StayFromFlock(Bird b, List<Ledge> rows)
+        {
+            b.OfFlock = false;
+            b.Group = ++groups;
+            b.FlyTo(PlaceInFlock(b, rows));
+        }
+
+        /// <summary>Looks for a place in the air that windows leave free, and not close to a bird of prey. Returns how free it is, from 0 to 1.</summary>
+        public double FreeSky(Bird hawk, out double x, out double y)
         {
             x = y = 0;
-            double most = -1;
+            double most = 0, best = double.MinValue;
             for (int i = 0; i < 14; i++)
             {
                 Rectangle f = floors[rnd.Next(floors.Count)];
@@ -213,7 +251,9 @@ namespace WindoX11Toys.XBirds
                     var p = new Point((int)(cx + (k % 5 - 2) * f.Width * 0.09), (int)(cy + (k / 5 - 2) * f.Height * 0.09));
                     if (!covers.Any(c => c.Contains(p))) free++;
                 }
-                if (free / 25.0 <= most) continue;
+                double worth = free / 25.0 - (hawk == null ? 0 : 0.6 * Math.Max(0, 1 - Math.Abs(hawk.X - cx) / (900 * ScaleAt(cx, cy))));
+                if (worth <= best) continue;
+                best = worth;
                 most = free / 25.0;
                 x = cx;
                 y = cy;

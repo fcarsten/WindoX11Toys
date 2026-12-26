@@ -145,6 +145,8 @@ namespace WindoX11Toys.XBirds
             // Now and then a few beats of the wings.
             else bird.Show(clock % 9 < 1.2 ? Beating(0) : new Pose(Act.Glide), Math.Sin(turn) > 0);
 
+            // It is not after the flock all the time, and leaves it some room.
+            if (left > 3 && world.Flock.IsThere && Math.Abs(centerX - world.Flock.CenterX) < 850 * scale && !chosen) left = 3;
             if (left > 0) return;
             if (!chosen)
             {
@@ -171,7 +173,10 @@ namespace WindoX11Toys.XBirds
             for (int i = 0; i < 5; i++)
             {
                 Rectangle f = i < 4 ? world.FloorAt(x0, y0) : world.AnyFloor();
-                double x = f.Left + f.Width * Between(0.2, 0.8), y = f.Top + f.Height * Between(0.26, 0.42), worth = Math.Min(900 * scale, Math.Abs(x - x0)) - 1.5 * Math.Abs(y - y0);
+                double edge = world.Flock.IsThere ? 0.1 : 0.2, x = f.Left + f.Width * Between(edge, 1 - edge), y = f.Top + f.Height * Between(0.26, 0.42), worth = Math.Min(900 * scale, Math.Abs(x - x0)) - 1.5 * Math.Abs(y - y0);
+                // Not into the flock, unless it hunts.
+                double flock = world.Flock.CenterX;
+                if (world.Flock.IsThere) worth -= 1.5 * Math.Max(0, 900 * scale - Math.Abs(x - flock)) + ((flock - x) * (flock - x0) < 0 ? 1500 * scale : 0);
                 if (worth <= most) continue;
                 most = worth;
                 goalX = x;
@@ -192,7 +197,7 @@ namespace WindoX11Toys.XBirds
             turn = vx < 0 ? Math.PI / 2 : -Math.PI / 2;
             centerX = bird.X;
             centerY = bird.Y - Math.Sin(turn) * 260 * scale * Flat;
-            goalX = Math.Max(f.Left + 0.2 * f.Width, Math.Min(f.Right - 0.2 * f.Width, centerX + Between(-200, 200) * scale));
+            goalX = world.Flock.IsThere ? centerX : Math.Max(f.Left + 0.2 * f.Width, Math.Min(f.Right - 0.2 * f.Width, centerX + Between(-200, 200) * scale));
             goalY = f.Top + f.Height * Between(0.14, 0.3);
         }
 
@@ -263,7 +268,7 @@ namespace WindoX11Toys.XBirds
             viaOutside = false;
             FindStart();
             if (!pointer || world.IsOpen(bird.X, bird.Y, 110 * scale) || world.IsOutside(bird.X, bird.Y, 110 * scale)) { InFront = pointer; return; }
-            if (world.IsOpen(startX, startY, 110 * scale)) return;
+            if (world.IsOpen(startX, startY, 140 * scale)) return;
             // Windows are in the way. It flies out of sight behind them, and comes back in front.
             viaOutside = true;
             double up = bird.Y - f.Top + 150 * scale;

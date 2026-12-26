@@ -17,6 +17,16 @@ namespace WindoX11Toys.XBirds
         /// <summary>Whether it swoops at the starlings.</summary>
         public bool SwoopsAtFlock = true;
 
+        /// <summary>A bird of prey in sight of the others, or null.</summary>
+        public Bird Danger { get { return Birds.FirstOrDefault(b => b.Kind.Soars && !b.IsAway && !b.InFront); } }
+
+        // Whether a bird can fly there without passing close to a bird of prey.
+        bool IsSafeWay(double x, double y, double toX, double toY)
+        {
+            Bird hawk = Danger;
+            return hawk == null || Distance(new Point((int)x, (int)y), new Point((int)toX, (int)toY), hawk.X, hawk.Y) > 300 * ScaleAt(hawk.X, hawk.Y);
+        }
+
         Bird Hawk { get { return Birds.FirstOrDefault(b => b.Kind.Soars && !b.Departing); } }
 
         /// <summary>A bird of prey is after the pointer, or on its way back from there.</summary>

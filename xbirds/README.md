@@ -11,7 +11,7 @@ Unlike the other toys here, this is **not a remake** of an X11 program. It is ne
   **Pigeons** do not let much disturb them.
 - A **woodpecker** climbs up the sides of your windows and drums.
 - A **quail** walks past with her chicks in a line behind her.
-- **Starlings** sit around in small groups. Now and then a large flock comes, wheels through the sky, and rests on your windows.
+- **Starlings** sit around in small groups. Now and then they gather in a large flock, which wheels through the sky and flies off. A few of them stay.
 - A **hawk** circles, and perches on your highest window. At times it swoops: at the flock, which always gets
   away, or at a mouse pointer that lies still. There it picks up a toy lure. No bird is ever caught.
 

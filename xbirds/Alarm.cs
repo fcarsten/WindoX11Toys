@@ -101,7 +101,6 @@ namespace WindoX11Toys.XBirds
                 if (far < reach && rnd.NextDouble() < 0.8 * (1 - far / reach) * Math.Pow(0.75, wave))
                     o.Startle(fromX, fromY, 0.08 + 0.3 * far / reach + 0.1 * rnd.NextDouble(), wave + 1);
             }
-            if (b.OfFlock) { Flock.Rise(b); return; }
             if (b.Kind.Soars) { b.Soar(); return; }
             if (!b.Kind.Flies) { b.RunFrom(fromX, (150 + 150 * rnd.NextDouble()) * scale, this); return; }
             if (MayLeave && rnd.NextDouble() < 0.3) { b.Flee(ExitFor(b), true); return; }
