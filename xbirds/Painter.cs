@@ -41,8 +41,11 @@ namespace WindoX11Toys.XBirds
 
         public readonly int Left, Top, Width, Height;      // in dots; the feet are at 0, 0
         readonly int across;
-        readonly short[] part, ramp;            // of every sample, 0 for none
+        readonly short[] part, ramp;            // of every sample, 0 for none; the others only count where there is a part
         readonly float[] tone;
+        // They take several MB, so the next picture uses them again.
+        [ThreadStatic] static short[] sparePart, spareRamp;
+        [ThreadStatic] static float[] spareTone;
         readonly List<Ramp> ramps = new List<Ramp> { null };
         readonly List<bool> edged = new List<bool> { false }, outlined = new List<bool> { false };
 
@@ -60,9 +63,21 @@ namespace WindoX11Toys.XBirds
             Width = right - left;
             Height = bottom - top;
             across = Width * Fine;
-            part = new short[across * Height * Fine];
-            ramp = new short[part.Length];
-            tone = new float[part.Length];
+            int samples = across * Height * Fine;
+            if (sparePart != null && sparePart.Length >= samples)
+            {
+                part = sparePart;
+                ramp = spareRamp;
+                tone = spareTone;
+                Array.Clear(part, 0, samples);
+            }
+            else
+            {
+                part = new short[samples];
+                ramp = new short[samples];
+                tone = new float[samples];
+            }
+            sparePart = null;                   // in use until the dots are done
             colors = new int[Width * Height];
             for (int i = 0; i < colors.Length; i++) colors[i] = -1;
         }
@@ -223,6 +238,9 @@ namespace WindoX11Toys.XBirds
                     double t = sum / bestCount;
                     dotTone[d] = t < 0.34 ? Ramp.Shadow : t < 0.70 ? Ramp.Middle : t < 0.88 ? Ramp.Light : Ramp.Highlight;
                 }
+            sparePart = part;
+            spareRamp = ramp;
+            spareTone = tone;
             for (int y = 0; y < Height; y++)
                 for (int x = 0; x < Width; x++)
                 {

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Runtime.InteropServices;
 
@@ -81,12 +82,29 @@ namespace WindoX11Toys
             upload = Method<Upload>(context, 48);
         }
 
-        /// <summary>Shows the changed part of the picture, which has rows of premultiplied BGRA. Throws like the constructor.</summary>
-        public void Present(IntPtr pixels, Rectangle changed)
+        /// <summary>
+        /// Shows the changed parts of the picture, which has rows of premultiplied BGRA. Throws like the constructor.
+        /// The graphics driver keeps a copy of all of them for some frames, so large ones cost much memory.
+        /// </summary>
+        public void Present(IntPtr pixels, List<Rectangle> changed)
         {
             var all = new Rectangle(Point.Empty, size);
-            changed = drawn ? Rectangle.Intersect(changed, all) : all;
-            if (changed.Width <= 0 || changed.Height <= 0) return;
+            if (!drawn) changed = new List<Rectangle> { all };
+            bool any = false;
+            foreach (Rectangle r in changed)
+            {
+                Rectangle part = Rectangle.Intersect(r, all);
+                if (part.Width <= 0 || part.Height <= 0) continue;
+                Copy(pixels, part);
+                any = true;
+            }
+            if (!any) return;
+            Must(commit(composition), "Commit");
+            drawn = true;
+        }
+
+        void Copy(IntPtr pixels, Rectangle changed)
+        {
             var part = new Native.RECT { Left = changed.Left, Top = changed.Top, Right = changed.Right, Bottom = changed.Bottom };
             var textureId = new Guid("6f15aaf2-d208-4e89-9ab4-489535d34f9c");
             IntPtr texture;
@@ -96,8 +114,6 @@ namespace WindoX11Toys
             upload(context, texture, 0, ref box, pixels + (changed.Y * size.Width + changed.X) * 4, (uint)size.Width * 4, 0);
             Marshal.Release(texture);
             Must(endDraw(surface), "EndDraw");
-            Must(commit(composition), "Commit");
-            drawn = true;
         }
 
         static void Free(ref IntPtr o) { if (o != IntPtr.Zero) Marshal.Release(o); o = IntPtr.Zero; }

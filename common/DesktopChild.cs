@@ -154,7 +154,9 @@ namespace WindoX11Toys
         public void Show() { ShowWindowAsync(window.Handle, Native.SW_SHOWNOACTIVATE); }
 
         /// <summary>Puts the changed part of the pixels on the screen. <see cref="Check"/> tells if that failed.</summary>
-        public void Present(Rectangle changed)
+        public void Present(Rectangle changed) { Present(new List<Rectangle> { changed }); }
+
+        public void Present(List<Rectangle> changed)
         {
             if (drawProblem != null) return;
             try { compositor.Present(Pixels, changed); }

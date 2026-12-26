@@ -14,23 +14,33 @@ namespace WindoX11Toys
     internal class ScreenLayer : IDisposable
     {
         public readonly ISurface Layer;
-        /// <summary>Front is what the user sees. Back is a second buffer of the same size.</summary>
-        public readonly Canvas Front, Back;
+        /// <summary>What the user sees.</summary>
+        public readonly Canvas Front;
         /// <summary>The usable part of the screen, which the layer covers all or part of.</summary>
         public readonly Rectangle Floor;
         public readonly uint Dpi;
         /// <summary>True while windows hide all of the layer.</summary>
         public bool Covered;
-        readonly IntPtr buffer;
+        IntPtr buffer;
+        Canvas back;
 
         public ScreenLayer(string caption, Rectangle floor, Rectangle area, uint dpi, SurfaceMaker make)
         {
             Floor = floor;
             Dpi = dpi;
             Layer = make(caption, area);
-            buffer = Marshal.AllocHGlobal((IntPtr)((long)area.Width * area.Height * 4));
             Front = new Canvas(Layer.Pixels, area.Width, area.Height);
-            Back = new Canvas(buffer, area.Width, area.Height);
+        }
+
+        /// <summary>A second buffer of the same size, for those who need it.</summary>
+        public Canvas Back
+        {
+            get
+            {
+                if (back != null) return back;
+                buffer = Marshal.AllocHGlobal((IntPtr)((long)Front.Width * Front.Height * 4));
+                return back = new Canvas(buffer, Front.Width, Front.Height);
+            }
         }
 
         public virtual void Dispose()

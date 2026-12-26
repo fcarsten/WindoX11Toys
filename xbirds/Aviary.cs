@@ -11,7 +11,16 @@ namespace WindoX11Toys.XBirds
     /// <summary>The birds on one screen.</summary>
     internal sealed class BirdView : ScreenLayer
     {
-        struct Item { public Picture Picture; public int X, Y; public bool Mirror; }
+        struct Item : IEquatable<Item>
+        {
+            public Picture Picture;
+            public int X, Y;
+            public bool Mirror;
+
+            public bool Equals(Item o) { return Picture == o.Picture && X == o.X && Y == o.Y && Mirror == o.Mirror; }
+            public override bool Equals(object o) { return o is Item && Equals((Item)o); }
+            public override int GetHashCode() { return X * 7919 + Y * 2 + (Mirror ? 1 : 0); }
+        }
 
         readonly int dot;
         List<Item> shown = new List<Item>();
@@ -37,15 +46,17 @@ namespace WindoX11Toys.XBirds
                 if (b.Carries) Add(now, Lure.Get(size, b), b);
                 Add(now, p, b);
             }
-            bool same = now.Count == shown.Count;
-            for (int i = 0; same && i < now.Count; i++)
-                same = now[i].Picture == shown[i].Picture && now[i].X == shown[i].X && now[i].Y == shown[i].Y && now[i].Mirror == shown[i].Mirror;
-            if (same) return;
-            Rectangle changed = Rectangle.Empty;
-            foreach (Item i in shown) { Front.Clear(AreaOf(i)); changed = Join(changed, AreaOf(i)); }
-            foreach (Item i in now) { Front.Draw(i.Picture.Sprite, i.X, i.Y, Front.Area, i.Mirror); changed = Join(changed, AreaOf(i)); }
+            // Only what has changed, with all that overlaps it.
+            var before = new HashSet<Item>(shown);
+            var after = new HashSet<Item>(now);
+            List<Rectangle> changed = Patches.Join(shown.Where(i => !after.Contains(i)).Concat(now.Where(i => !before.Contains(i))).Select(AreaOf), Front.Area);
             shown = now;
-            changed.Intersect(Front.Area);
+            if (changed.Count == 0) return;
+            foreach (Rectangle r in changed)
+            {
+                Front.Clear(r);
+                foreach (Item i in now) if (AreaOf(i).IntersectsWith(r)) Front.Draw(i.Picture.Sprite, i.X, i.Y, r, i.Mirror);
+            }
             Layer.Present(changed);
         }
 
@@ -56,7 +67,6 @@ namespace WindoX11Toys.XBirds
         }
 
         static Rectangle AreaOf(Item i) { return new Rectangle(i.X, i.Y, i.Picture.Sprite.Width, i.Picture.Sprite.Height); }
-        static Rectangle Join(Rectangle a, Rectangle b) { return a.IsEmpty ? b : Rectangle.Union(a, b); }
     }
 
     internal sealed class Aviary : LayerToy<BirdView>
