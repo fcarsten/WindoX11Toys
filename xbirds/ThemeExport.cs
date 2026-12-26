@@ -123,6 +123,7 @@ namespace WindoX11Toys.XBirds
             {
                 add("share", k.Share);
                 add("single", k.Single);
+                if (k.Optional) add("optional", true);
                 add("group", k.GroupLeast + " " + k.GroupMost);
             }
             if (k.YoungName != null) { add("young", k.YoungName); add("chicks", k.Chicks); }

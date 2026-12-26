@@ -68,6 +68,13 @@ namespace WindoX11Toys.XBirds
                 string[] names = Entries.List(keep);
                 foreach (string n in names) if (n != "all" && n != "none" && n != Europe && n != Australia && Kind.Known.All(k => k.Name != n)) throw new ThemeException("builtin: there is no built-in bird '" + n + "'");
                 built = Kind.Known.Where(k => names.Contains(k.Name) || (Kind.EuropeanWithYoung.Contains(k) ? names.Contains("all") || names.Contains(Europe) : names.Contains(Australia))).ToList();
+                // A bird that is named is wanted.
+                foreach (Kind k in built.Where(k => k.Optional && names.Contains(k.Name)).ToArray())
+                {
+                    Kind wanted = k.Copy();
+                    wanted.Optional = false;
+                    built[built.IndexOf(k)] = wanted;
+                }
                 e.Finish();
             });
             var all = built.ToDictionary(k => k.Name);
@@ -139,6 +146,7 @@ namespace WindoX11Toys.XBirds
             k.Share = e.Number("share", 0, 100, k.Share);
             k.Females = e.Number("females", 0, 1, k.Females);
             k.Single = e.Flag("single", k.Single);
+            k.Optional = e.Flag("optional", false);
             k.Flocks = e.Flag("flocks", k.Flocks);
             k.Sides = e.Number("sides", 0, 1, k.Sides);
             k.Taps = e.Number("taps", 1, 30, k.Taps);

@@ -32,9 +32,9 @@ Unlike the other toys this is not a remake of an X11 program, and the README has
 
 Nine kinds instead of more, because every kind needs its own drawings and habits to be worth it.
 
-The Australian theme (`-theme australia`) is a second set with the same ways of living: the eagle for the buzzard, budgerigars
+The Australian theme (`-theme australia`) is a second set with the same ways of living: the eagle for the buzzard, red-rumped parrots
 for the starlings of the flock, a treecreeper for the woodpecker (Australia has none), emus for the partridge, and
-eleven others in between. It is drawn by the program like the first set, so it is sharp at any size and needs no files. It is
+thirteen others in between. One of these, the budgerigar, only comes if the user chooses it. It is drawn by the program like the first set, so it is sharp at any size and needs no files. It is
 in `Australian.cs`, and its numbers are in `Kind.cs`. See [australia.png](australia.png).
 
 To check the drawings, `sheets\make.ps1` draws a large, labelled sheet with all poses of every bird into [sheets](sheets), or of

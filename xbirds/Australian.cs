@@ -470,6 +470,113 @@ namespace WindoX11Toys.XBirds
         public override void MarkFlank(Painter p, int wing, int side, double w, double v) { p.Patch(wing, blue, new[] { -2 * w, -0.05 * v, 2 * w, -0.05 * v, 2 * w, 2 * v, -2 * w, 2 * v }, false); }
     }
 
+    internal sealed class EasternRosella : Figure
+    {
+        static readonly Ramp red = new Ramp(0x5A0E18, 0xB01C24, 0xE0302E, 0xF85E50, 0xFF9C8C), yellow = new Ramp(0x7A6414, 0xD0AC20, 0xF4DC3C, 0xFCF080, 0xFFFCCC), lime = new Ramp(0x46661C, 0x86B030, 0xB4DC48, 0xD6F07C, 0xF0FCBC),
+            blue = new Ramp(0x142C6A, 0x2850A8, 0x3E78D8, 0x70A4F0, 0xB4D4FF), cheek = new Ramp(0xC4C4D0, 0xDCDCE6, 0xF4F4F8, 0xFFFFFF, 0xFFFFFF), teal = new Ramp(0x123C54, 0x1E6488, 0x2E8CB0, 0x68BCD4, 0xB4E8F0);
+
+        public EasternRosella()
+        {
+            Long = 8.4; High = 5.4; Stance = 36; HeadSize = 4.4; NeckX = 0.88; NeckY = -0.7; Neck = 0.94; Straight = true; Tail = 10.5; TailWidth = 3; TailEnd = 4; Leg = 2.5; Beak = 2; BeakHigh = 2.8; Hook = 1.2; Span = 20; Chord = 9;
+            Body = yellow; Belly = lime; Head = red; Wing = yellow; Flight = blue; TailColor = teal; BeakColor = new Ramp(0x86807C, 0x9A928C, 0xB4ACA4, 0xCCC4BA, 0xE8E2DA); LegColor = 0x6A6468;
+        }
+
+        public override void MarkBody(Painter p, int body)
+        {
+            p.Patch(body, lime, new[] { 0.25 * Long, 3 * High, 0.02 * Long, 0.3 * High, -0.2 * Long, -0.3 * High, -0.3 * Long, -3 * High, -2 * Long, -3 * High, -2 * Long, 3 * High }, false);     // the belly and the rump
+            p.Patch(body, red, new[] { -0.42 * Long, 3 * High, -0.55 * Long, 0.12 * High, -2 * Long, 0.05 * High, -2 * Long, 3 * High }, false);      // under the tail
+            p.Patch(body, red, new[] { 0.45 * Long, -3 * High, 0.5 * Long, -0.55 * High, 0.62 * Long, 0.3 * High, 0.72 * Long, 3 * High, 3 * Long, 3 * High, 3 * Long, -3 * High }, false);
+        }
+
+        public override void MarkWing(Painter p, int wing)
+        {
+            p.Patch(wing, blue, new[] { 0.6 * Long, 0.12 * High, -0.3 * Long, 0.1 * High, -0.75 * Long, -0.2 * High, -2 * Long, -0.2 * High, -2 * Long, 2 * High, 0.6 * Long, 2 * High }, false);
+            p.Patch(wing, lime, new[] { -0.55 * Long, -2 * High, -0.4 * Long, -0.35 * High, -0.8 * Long, -0.2 * High, -2 * Long, -0.2 * High, -2 * Long, -2 * High }, false);
+        }
+
+        public override void Feathers(Painter p, int wing)
+        {
+            // Every feather of the back is black with a yellow edge.
+            for (int row = 0; row < 3; row++)
+                for (int i = 0; i < 4; i++)
+                {
+                    double x = (0.38 - 0.27 * i - 0.13 * (row % 2)) * Long, y = (-0.62 + 0.27 * row) * High;
+                    if (x > -0.6 * Long) p.Line(x, y, x - 0.7, y, 0x2A2A24, wing);
+                }
+        }
+
+        public override void MarkHead(Painter p, int head, double r, double f)
+        {
+            p.Patch(head, White, new[] { 0.85 * r * f, 0.3 * r, 0.3 * r * f, 0.3 * r, -0.45 * r * f, 0.25 * r, -0.6 * r * f, 0.75 * r, 0, 1.3 * r, 0.85 * r * f, 1.3 * r }, false);
+        }
+
+        public override void Bill(Painter p, double r, double f) { ParrotBill(p, r, f, 2.3, 3.4); }
+        public override void BillFront(Painter p, double r) { ParrotBillFront(p, r, 2, 3.6); }
+
+        public override void MarkFace(Painter p, int head, double r) { for (int side = -1; side <= 1; side += 2) p.Patch(head, cheek, new[] { side * 0.4 * r, 0.05 * r, side * 0.9 * r, 0.05 * r, side * 0.8 * r, 0.7 * r, side * 0.4 * r, 0.62 * r }, false); }
+        public override void MarkOpen(Painter p, int wing, WingShape w) { p.Patch(wing, Black, w.Area(0, 0.38, 0.62, 0.48), false); }
+
+        public override void MarkFront(Painter p, int body, double w, double v)
+        {
+            p.Patch(body, lime, new[] { -2 * w, 0.4 * v, 2 * w, 0.4 * v, 2 * w, 2 * v, -2 * w, 2 * v }, false);
+            p.Patch(body, red, new[] { -2 * w, 0.82 * v, 2 * w, 0.82 * v, 2 * w, 2 * v, -2 * w, 2 * v }, false);
+            p.Patch(body, red, new[] { -2 * w, -3 * v, 2 * w, -3 * v, 2 * w, -0.3 * v, 0.5 * w, -0.05 * v, -0.5 * w, -0.05 * v, -2 * w, -0.3 * v }, false);
+        }
+
+        public override void MarkFlank(Painter p, int wing, int side, double w, double v) { p.Patch(wing, blue, new[] { -2 * w, -0.1 * v, 2 * w, -0.1 * v, 2 * w, 2 * v, -2 * w, 2 * v }, false); }
+    }
+
+    internal sealed class RedRumpedParrot : Figure
+    {
+        static readonly Ramp green = new Ramp(0x0E4634, 0x1E8850, 0x36B868, 0x70DC90, 0xBCF6C8), mint = new Ramp(0x0E4A3C, 0x1C8C68, 0x2EBE84, 0x6CE2AC, 0xBCF8DC), yellow = new Ramp(0x7A6A14, 0xD0B828, 0xF4E048, 0xFCF088, 0xFFFFD0),
+            red = new Ramp(0x6A1810, 0xBC3018, 0xE84C28, 0xFC7C50, 0xFFB494), blue = new Ramp(0x3A7AD4), olive = new Ramp(0x3C4826, 0x74844A, 0x98A864, 0xBAC888, 0xDCE6B4), pale = new Ramp(0x5C5E38, 0xA8AA78, 0xD2D4A4, 0xE6E8C4, 0xF8F8E4), leaf = new Ramp(0x58B04C);
+
+        /// <summary>Whether this is the female one.</summary>
+        readonly bool female;
+
+        public RedRumpedParrot(bool female = false)
+        {
+            Long = 7.5; High = 4.7; Stance = 38; HeadSize = 4.1; NeckX = 0.87; NeckY = -0.7; Neck = 0.95; Straight = true; Tail = 9.5; TailWidth = 2.6; TailEnd = 2; Leg = 2.4; Beak = 1.6; BeakHigh = 2.5; Hook = 1; Span = 18; Chord = 7.5;
+            Body = green; Belly = yellow; Head = mint; Wing = new Ramp(0x4C8E70); Flight = new Ramp(0x2C4A86); TailColor = new Ramp(0x2C7484); BeakColor = new Ramp(0x4A4852, 0x6A6872, 0x8E8C96, 0xAEACB4, 0xD4D2D8); LegColor = 0x77706E;
+            this.female = female;
+            if (!female) return;
+            Body = Head = olive; Belly = pale; Wing = new Ramp(0x34421E, 0x5C6E38, 0x7C8E50, 0x9CAE70, 0xC0CE98); Flight = new Ramp(0x4A6088); TailColor = new Ramp(0x4C7C6C); BeakColor = new Ramp(0x4A464A, 0x7A767A, 0xA09C9C, 0xC0BCB8, 0xE0DCD8);
+        }
+
+        public override void Bill(Painter p, double r, double f) { ParrotBill(p, r, f, 2.1, 3); }
+        public override void BillFront(Painter p, double r) { ParrotBillFront(p, r, 1.7, 3.2); }
+
+        public override void MarkBody(Painter p, int body)
+        {
+            p.Patch(body, Belly, new[] { 0.6 * Long, 3 * High, 0.42 * Long, 0.35 * High, 0, 0.1 * High, -0.6 * Long, 0.05 * High, -2 * Long, 0.1 * High, -2 * Long, 3 * High }, false);
+            p.Patch(body, Wing, new[] { 0.55 * Long, -3 * High, 0.45 * Long, -0.4 * High, -0.35 * Long, -0.2 * High, -0.35 * Long, -3 * High }, false);
+            p.Patch(body, female ? leaf : red, new[] { -0.3 * Long, -3 * High, -0.38 * Long, -0.15 * High, -2 * Long, 0, -2 * Long, -3 * High }, false);
+        }
+
+        public override void MarkWing(Painter p, int wing)
+        {
+            // The rump shows between the wings.
+            p.Patch(wing, female ? leaf : red, new[] { -0.32 * Long, -3 * High, -0.36 * Long, -0.45 * High, -0.85 * Long, -0.22 * High, -1.0 * Long, -3 * High }, false);
+            p.Patch(wing, Flight, new[] { -0.1 * Long, 0.05 * High, -0.75 * Long, -0.15 * High, -2 * Long, -0.2 * High, -2 * Long, 2 * High, -0.15 * Long, 2 * High }, false);
+            if (female) { p.Patch(wing, blue, Painter.Oval(0.32 * Long, 0.12 * High, 0.13 * Long, 0.18 * High)); return; }
+            p.Patch(wing, blue, new[] { 0.6 * Long, -0.25 * High, 0.2 * Long, -0.1 * High, -0.1 * Long, 0.15 * High, -0.1 * Long, 2 * High, 0.6 * Long, 2 * High }, false);
+            p.Patch(wing, yellow, new[] { 0.3 * Long, -0.3 * High, 0.1 * Long, -0.3 * High, -0.12 * Long, 0.02 * High, 0.08 * Long, 0.05 * High }, false);
+        }
+
+        public override void MarkOpen(Painter p, int wing, WingShape w)
+        {
+            p.Patch(wing, blue, w.Area(0.1, -0.2, female ? 0.45 : 0.75, 0.08), false);
+            if (!female) p.Patch(wing, yellow, w.Area(0.05, 0.12, 0.35, 0.28), false);
+        }
+
+        public override void MarkFront(Painter p, int body, double w, double v)
+        {
+            p.Patch(body, Belly, new[] { -2 * w, 0.15 * v, -0.5 * w, 0.0, 0.5 * w, 0.0, 2 * w, 0.15 * v, 2 * w, 2 * v, -2 * w, 2 * v }, false);
+        }
+
+        public override void MarkFlank(Painter p, int wing, int side, double w, double v) { p.Patch(wing, blue, new[] { -2 * w, -0.35 * v, 2 * w, -0.35 * v, 2 * w, (female ? -0.1 : 0.15) * v, -2 * w, (female ? -0.1 : 0.15) * v }, false); }
+    }
+
     internal sealed class Lorikeet : Figure
     {
         static readonly Ramp blue = new Ramp(0x1C2060, 0x30409C, 0x4664CC, 0x7494EC, 0xB4C8FF), green = new Ramp(0x143C18, 0x2A7C28, 0x42A836, 0x78CC54, 0xBCEC90), orange = new Ramp(0x7A2210, 0xD04818, 0xF47424, 0xFFA044, 0xFFD080),
@@ -477,7 +584,7 @@ namespace WindoX11Toys.XBirds
 
         public Lorikeet()
         {
-            Long = 8; High = 5.4; Stance = 36; HeadSize = 4.4; NeckX = 0.86; NeckY = -0.72; Neck = 0.94; Tail = 8.5; TailWidth = 3; TailEnd = 1.5; Leg = 2.4; Beak = 2.2; BeakHigh = 2.8; Hook = 1.2; Span = 18; Chord = 7.5;
+            Long = 8; High = 5.4; Stance = 36; HeadSize = 4.4; NeckX = 0.86; NeckY = -0.72; Neck = 0.94; Straight = true; Tail = 8.5; TailWidth = 3; TailEnd = 1.5; Leg = 2.4; Beak = 2.2; BeakHigh = 2.8; Hook = 1.2; Span = 18; Chord = 7.5;
             Body = orange; Belly = blue; Head = blue; Wing = green; Flight = new Ramp(0x2C7C30); TailColor = green; BeakColor = red; LegColor = 0x7A6E68; EyeColor = 0xE84830;
         }
 
@@ -519,7 +626,7 @@ namespace WindoX11Toys.XBirds
 
         public Budgerigar(bool female = false)
         {
-            Long = 6.4; High = 4.4; Stance = 40; HeadSize = 3.8; NeckX = 0.86; NeckY = -0.7; Neck = 0.96; Tail = 8; TailWidth = 2; TailEnd = 1; Leg = 2.2; Beak = 1.3; BeakHigh = 2.2; Hook = 0.8; Span = 15; Chord = 6;
+            Long = 6.4; High = 4.4; Stance = 40; HeadSize = 3.8; NeckX = 0.86; NeckY = -0.7; Neck = 0.96; Straight = true; Tail = 8; TailWidth = 2; TailEnd = 1; Leg = 2.2; Beak = 1.3; BeakHigh = 2.2; Hook = 0.8; Span = 15; Chord = 6;
             Body = green; Belly = green; Head = yellow; Wing = new Ramp(0xD8D040); Flight = new Ramp(0x5E6C38); TailColor = new Ramp(0x2C5C8C); BeakColor = new Ramp(0x8A9048); LegColor = 0x7A7C88;
             this.female = female;
         }
@@ -589,6 +696,8 @@ namespace WindoX11Toys.XBirds
             p.Patch(head, White, new[] { 1.3 * r * f, 0.25 * r, 0.3 * r * f, 0.35 * r, -0.3 * r * f, 0.8 * r, -0.3 * r * f, 1.4 * r, 1.3 * r * f, 1.4 * r }, false);
             if (female) p.Patch(head, orange, Painter.Oval(-0.4 * r * f, 0.5 * r, 0.3 * r, 0.25 * r));
         }
+
+        public override void BillFront(Painter p, double r) { FineBillFront(p, 0); }
 
         public override void MarkFace(Painter p, int head, double r)
         {
@@ -701,7 +810,7 @@ namespace WindoX11Toys.XBirds
 
         public Emu()
         {
-            Long = 16; High = 11; Stance = 8; HeadSize = 4; NeckX = 1.5; NeckY = -2.5; Neck = 0.62; NeckBent = true; LongNeck = brown; Skin = blue; Tail = 0; Leg = 17; LegWide = true; Pace = 33; Steps = 12; Beak = 4; BeakHigh = 2.4; Hook = 0.2; Span = 10; Chord = 8;
+            Long = 16; High = 11; Stance = 8; HeadSize = 4; NeckX = 1.52; NeckY = -2.5; Neck = 0.62; NeckBent = true; LongNeck = brown; Skin = blue; Tail = 0; Leg = 17; LegWide = true; Pace = 33; Steps = 12; Beak = 4; BeakHigh = 2.4; Hook = 0.2; Span = 10; Chord = 8;
             Body = brown; Belly = new Ramp(0x907A62); Head = dark; Wing = brown; Flight = dark; TailColor = brown; BeakColor = Black; LegColor = 0x6E665E; EyeColor = 0xE09040;
         }
 

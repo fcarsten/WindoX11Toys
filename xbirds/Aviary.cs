@@ -269,7 +269,7 @@ namespace WindoX11Toys.XBirds
                     others.Add(item);
                     strip.Items.Insert(strip.Items.IndexOf(send) + others.Count, item);
                 }
-                Kind hunter = theme.Kinds.FirstOrDefault(k => k.Soars), prey = theme.Kinds.FirstOrDefault(k => k.Flocks);
+                Kind hunter = theme.Kinds.FirstOrDefault(k => k.Soars), prey = world.Kinds.FirstOrDefault(k => k.Flocks) ?? theme.Kinds.FirstOrDefault(k => k.Flocks);
                 string name = hunter == null ? "buzzard" : hunter.Name, start = char.ToUpperInvariant(name[0]) + name.Substring(1) + " swoops ";
                 send.Text = "Sen&d in the " + name;
                 pointer.Text = others.Count > 0 ? "Birds swoop mouse p&ointer" : start + "mouse p&ointer";
@@ -287,17 +287,17 @@ namespace WindoX11Toys.XBirds
                 while (parent.DropDownItems.Count > 0) parent.DropDownItems[0].Dispose();
                 foreach (Kind k in theme.Kinds)
                 {
-                    string name = k.Name;
-                    parent.DropDownItems.Add(new ToolStripMenuItem(name, null, delegate
+                    Kind kind = k;
+                    parent.DropDownItems.Add(new ToolStripMenuItem(kind.Name, null, delegate
                     {
-                        if (!opt.Without.Remove(name)) opt.Without.Add(name);
+                        opt.Switch(kind);
                         world.SetKinds(WantedKinds());
-                    }) { Checked = !opt.Without.Contains(name) });
+                    }) { Checked = opt.Wants(kind) });
                 }
             };
         }
 
-        List<Kind> WantedKinds() { return theme.Kinds.Where(k => !opt.Without.Contains(k.Name)).ToList(); }
+        List<Kind> WantedKinds() { return theme.Kinds.Where(opt.Wants).ToList(); }
 
         protected override string LogLine { get { return world.Birds.Count + " birds, " + world.Birds.Count(b => b.InAir) + " in the air, " + world.Birds.Count(b => !b.InAir && b.Window != IntPtr.Zero) + " on windows and icons, " + world.Birds.Count(b => b.IsAway) + " fled from the screen, flock " + world.Flock.State + ", hawk " + world.HawkState; } }
 

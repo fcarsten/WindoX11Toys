@@ -207,7 +207,8 @@ namespace WindoX11Toys.XBirds
 
         /// <summary>Turns the shapes into dots. Only lines and dots can be added after that.</summary>
         /// <param name="body">Single dots that stick out of it or of the head go away.</param>
-        public void Reduce(int body = -1, int head = -1)
+        /// <param name="others">Other parts that lose such dots.</param>
+        public void Reduce(int body = -1, int head = -1, params int[] others)
         {
             dotPart = new short[colors.Length];
             dotRamp = new short[colors.Length];
@@ -246,7 +247,7 @@ namespace WindoX11Toys.XBirds
                 for (int x = 1; x < Width - 1; x++)
                 {
                     int d = y * Width + x;
-                    if (dotPart[d] == 0 || dotPart[d] != body && dotPart[d] != head) continue;
+                    if (dotPart[d] == 0 || dotPart[d] != body && dotPart[d] != head && Array.IndexOf(others, dotPart[d]) < 0) continue;
                     int beside = 0, same = 0, other = 0;
                     foreach (int o in new[] { d - 1, d + 1, d - Width, d + Width })
                     {

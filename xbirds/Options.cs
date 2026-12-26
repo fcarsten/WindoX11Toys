@@ -12,6 +12,8 @@ namespace WindoX11Toys.XBirds
         public bool Stay, NoSwoop, NoFlockSwoop, NoAlarm;
         /// <summary>The kinds of birds that do not come, in alphabetical order.</summary>
         public readonly SortedSet<string> Without = new SortedSet<string>(StringComparer.Ordinal);
+        /// <summary>Those that only come if the user chooses them.</summary>
+        public readonly SortedSet<string> With = new SortedSet<string>(StringComparer.Ordinal);
         public int Flock = 40;
         /// <summary>A folder with other birds, <see cref="XBirds.Theme.Australia"/>, or null.</summary>
         public string Theme;
@@ -29,6 +31,7 @@ namespace WindoX11Toys.XBirds
                     "-stay\t\tthe birds neither leave nor others come\n" +
                     "-flock n\tbirds in the flock of starlings (default 40, max 200, 0 for none)\n" +
                     "-without list\tkinds of birds that do not come, like partridge,buzzard\n" +
+                    "-with list\tkinds that come only if chosen: budgerigar, an Australian bird\n" +
                     "-noalarm\t\tthe mouse pointer and windows that open or close frighten no bird\n" +
                     "-noswoop\tno bird swoops at the mouse pointer\n" +
                     "-noflockswoop\tthe buzzard does not swoop at the flock of starlings\n" +
@@ -47,7 +50,10 @@ namespace WindoX11Toys.XBirds
                 case "-stay": Stay = true; return true;
                 case "-flock": Flock = (int)args.Number(0, 200, true); return true;
                 case "-without":
-                    foreach (string k in args.Value().ToLowerInvariant().Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries)) Without.Add(k);
+                    Without.UnionWith(Names(args));
+                    return true;
+                case "-with":
+                    With.UnionWith(Names(args));
                     return true;
                 case "-noalarm": NoAlarm = true; return true;
                 case "-noswoop": NoSwoop = true; return true;
@@ -62,6 +68,20 @@ namespace WindoX11Toys.XBirds
             return false;
         }
 
+        /// <summary>Whether this kind may come.</summary>
+        public bool Wants(Kind kind) { return !Without.Contains(kind.Name) && (!kind.Optional || With.Contains(kind.Name)); }
+
+        public void Switch(Kind kind)
+        {
+            bool wanted = Wants(kind);
+            With.Remove(kind.Name);
+            Without.Remove(kind.Name);
+            if (wanted && !kind.Optional) Without.Add(kind.Name);
+            if (!wanted && kind.Optional) With.Add(kind.Name);
+        }
+
+        static string[] Names(ArgReader args) { return args.Value().ToLowerInvariant().Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries); }
+
         static string Folder(string name, ArgReader args, params string[] words)
         {
             string folder = args.Value();
@@ -74,7 +94,7 @@ namespace WindoX11Toys.XBirds
         {
             var d = new Options();
             var c = CultureInfo.InvariantCulture;
-            return (Birds != d.Birds ? " -birds " + Birds.ToString(c) : "") + (Stay ? " -stay" : "") + (Flock != d.Flock ? " -flock " + Flock.ToString(c) : "") + (Without.Count > 0 ? " -without " + string.Join(",", Without) : "") + (NoAlarm ? " -noalarm" : "") + (NoSwoop ? " -noswoop" : "") + (NoFlockSwoop ? " -noflockswoop" : "") + (Size != d.Size ? " -size " + Size.ToString(c) : "") + (Theme != null ? " -theme \"" + Theme + "\"" : "");
+            return (Birds != d.Birds ? " -birds " + Birds.ToString(c) : "") + (Stay ? " -stay" : "") + (Flock != d.Flock ? " -flock " + Flock.ToString(c) : "") + (Without.Count > 0 ? " -without " + string.Join(",", Without) : "") + (With.Count > 0 ? " -with " + string.Join(",", With) : "") + (NoAlarm ? " -noalarm" : "") + (NoSwoop ? " -noswoop" : "") + (NoFlockSwoop ? " -noflockswoop" : "") + (Size != d.Size ? " -size " + Size.ToString(c) : "") + (Theme != null ? " -theme \"" + Theme + "\"" : "");
         }
     }
 }

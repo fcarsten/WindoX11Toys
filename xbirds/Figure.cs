@@ -257,7 +257,7 @@ namespace WindoX11Toys.XBirds
 
         public Pigeon()
         {
-            Long = 11; High = 7; Stance = 14; HeadSize = 4.2; NeckX = 0.92; NeckY = -1.35; Neck = 0.72; Tail = 9; TailWidth = 4; TailEnd = 5; Leg = 4.2; Beak = 3.8; BeakHigh = 2;
+            Long = 11; High = 7; Stance = 14; HeadSize = 4.2; NeckX = 0.95; NeckY = -1.4; Neck = 0.72; Tail = 9; TailWidth = 4; TailEnd = 5; Leg = 4.2; Beak = 3.8; BeakHigh = 2;
             Span = 26; Chord = 11;
             Body = grey; Belly = new Ramp(0xB4BAC8); Head = dark; Wing = new Ramp(0xAEB6C6); Flight = dark; TailColor = new Ramp(0x7C869C);
             BeakColor = new Ramp(0xC8B4AC); LegColor = 0xD0545E; EyeColor = 0xF08030;
@@ -489,7 +489,7 @@ namespace WindoX11Toys.XBirds
 
         public Blackbird(bool female = false)
         {
-            Long = 8.4; High = 5.2; Stance = 24; HeadSize = 4.2; NeckX = 0.86; NeckY = -0.95; Neck = 0.85; Tail = 8.5; TailWidth = 3.5; TailEnd = 4; TailAngle = 4; Leg = 4.2; Beak = 4; BeakHigh = 2.2;
+            Long = 8.4; High = 5.2; Stance = 24; HeadSize = 4.2; NeckX = 0.9; NeckY = -1; Neck = 0.85; Tail = 8.5; TailWidth = 3.5; TailEnd = 4; TailAngle = 4; Leg = 4.2; Beak = 4; BeakHigh = 2.2;
             Span = 18; Chord = 8;
             Body = Black; Belly = Black; Head = Black; Wing = new Ramp(0x2C2A34); Flight = new Ramp(0x24222C); TailColor = Flight;
             BeakColor = yellow; LegColor = 0x6A5048; EyeColor = 0xF4A828;

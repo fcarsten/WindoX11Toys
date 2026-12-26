@@ -127,7 +127,7 @@ namespace WindoX11Toys.XBirds
             if ((act == Act.Stand || act == Act.Walk || act == Act.Preen) && !fig.Upright && fig.Cocked == 0) angle = OnGround(angle, l, h, out bend);
             double leg = act == Act.Crouch || act == Act.Sleep ? fig.Leg * 0.35 : fig.Leg;
             double turn = angle * Math.PI / 180;
-            double below = Math.Sqrt(Math.Pow(h * Math.Cos(turn), 2) + Math.Pow(l * 0.55 * Math.Sin(turn), 2));      // down to the lower side of the body
+            double below = Below(turn, l, h);
             double bx = 0, by = air ? 0 : act == Act.Cling ? 0 : -leg - below + 0.6;
             if (act == Act.Cling) bx = -leg - h;
             // Long legs are steepest in the middle of a step, so the body is highest there.
@@ -216,6 +216,15 @@ namespace WindoX11Toys.XBirds
             }
             else look = Look.Ahead;
 
+            if (act == Act.Walk)
+            {
+                // Whole dots away from where it is when the bird stands, or the beak and the eyes would change with every step.
+                double[] still = HeadAtRest(p);
+                hx = still[0] + Math.Round(hx - still[0]);
+                hy = still[1] + Math.Round(hy - still[1]);
+                p.SetFrame(bx, by, angle);
+            }
+
             if (fig.Trousers && !air && act != Act.Cling && leg > 2)
             {
                 double hip = -0.1 * fig.Long;
@@ -257,12 +266,23 @@ namespace WindoX11Toys.XBirds
             DrawLegs(p, pose, bx, by, angle, leg, h);
         }
 
+        // From the middle of the body down to its lower side.
+        static double Below(double turn, double l, double h) { return Math.Sqrt(Math.Pow(h * Math.Cos(turn), 2) + Math.Pow(l * 0.55 * Math.Sin(turn), 2)); }
+
+        double[] HeadAtRest(Painter p)
+        {
+            double angle = fig.Stance, bend;
+            if (!fig.Upright && fig.Cocked == 0) angle = OnGround(angle, fig.Long, fig.High, out bend);
+            p.SetFrame(0, -fig.Leg - Below(angle * Math.PI / 180, fig.Long, fig.High) + 0.6, angle);
+            return p.At(fig.NeckX * fig.Long, fig.NeckY * fig.High);
+        }
+
         // Leans forward, and bends the tail up a little, until that does not reach into the ground.
         double OnGround(double angle, double l, double h, out double bend)
         {
             for (bend = 0; angle > 8; angle--)
             {
-                double a = angle * Math.PI / 180, by = -fig.Leg - Math.Sqrt(Math.Pow(h * Math.Cos(a), 2) + Math.Pow(l * 0.55 * Math.Sin(a), 2)) + 0.6;
+                double a = angle * Math.PI / 180, by = -fig.Leg - Below(a, l, h) + 0.6;
                 double root = by + 0.72 * l * Math.Sin(a) - 0.18 * h * Math.Cos(a);
                 for (bend = 0; bend <= Math.Min(16, angle); bend += 4)
                 {
@@ -627,7 +647,7 @@ namespace WindoX11Toys.XBirds
                 for (int i = 0; i < fig.TailBands && fig.TailBands > 1; i++) p.Patch(tail, fig.Tips, new[] { -12, end - 1.8 - 2.2 * i, 12, end - 1.8 - 2.2 * i, 12, end - 0.8 - 2.2 * i, -12, end - 0.8 - 2.2 * i }, false);
             }
             var wings = new WingShape[2];
-            var parts = new int[2];
+            int[] parts = new int[2], folded = new int[2];
             double s = fig.Shoulders, top = 0.6 + 0.24 * s, broad = 0.94 + 0.1 * s, low = 0.96 - 0.1 * s, foot = 0.62 - 0.12 * s;
             bool open = act == Act.Flutter;
             if (open)
@@ -658,13 +678,14 @@ namespace WindoX11Toys.XBirds
                     int wing = p.Add(fig.Wing, new[] { side * 0.52 * w, -0.78 * v, side * (0.98 + 0.18 * s) * w, -(0.52 + 0.14 * s) * v, side * 1.14 * w, 0.08 * v, side * (1 - 0.1 * s) * w, 0.62 * v, side * 0.66 * w, (1 + 0.12 * s) * v, side * 0.74 * w, 0.3 * v, side * 0.72 * w, -0.3 * v }, true, true);
                     p.Patch(wing, fig.Flight, new[] { -2 * w, 0.42 * v, 2 * w, 0.42 * v, 2 * w, 2 * v, -2 * w, 2 * v }, false);
                     fig.MarkFlank(p, wing, side, w, v);
+                    folded[(side + 1) / 2] = wing;
                 }
             hx += cx;
             hy += cy;
             fig.Alert = !doze && (open || look == Look.Up || look == Look.Front);
             int head = AddHead(p, hx, hy, tilt, 1, r, look, true);
 
-            p.Reduce(body, head);
+            p.Reduce(body, head, folded);
             p.SetFrame(cx, cy, 0);
             fig.FrontFeathers(p, body, w, v);
             if (open) for (int i = 0; i < 2; i++) WingFeathers(p, wings[i], parts[i]);

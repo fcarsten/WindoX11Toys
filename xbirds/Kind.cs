@@ -58,6 +58,8 @@ namespace WindoX11Toys.XBirds
         public bool Single;
         /// <summary>Also comes as a large flock.</summary>
         public bool Flocks;
+        /// <summary>Only comes if the user chooses it.</summary>
+        public bool Optional;
         /// <summary>The kind of the young that follow it, or null.</summary>
         public Kind Young;
         public string YoungName;
@@ -144,8 +146,10 @@ namespace WindoX11Toys.XBirds
             new Kind { Name = "gang-gang", Figure = () => new GangGang(), Female = () => new GangGang(true), Speed = 330, Beat = 6, Pace = 24, Notice = 130, Shy = 80, Close = 50, Perches = 0.9, Room = 16, GroupLeast = 2, GroupMost = 2, Clings = true, Sides = 0.2, Taps = 5 },
             new Kind { Name = "king-parrot", Figure = () => new KingParrot(), Female = () => new KingParrot(true), Speed = 370, Beat = 7.5, Pace = 28, Notice = 190, Shy = 120, Close = 65, Perches = 0.7, Room = 15, GroupMost = 2 },
             new Kind { Name = "rosella", Figure = () => new Rosella(), Speed = 380, Beat = 9, Bounds = true, Pace = 30, Notice = 200, Shy = 140, Close = 70, Perches = 0.55, Room = 14, GroupMost = 2 },
+            new Kind { Name = "eastern-rosella", Figure = () => new EasternRosella(), Speed = 380, Beat = 9.5, Bounds = true, Pace = 32, Notice = 200, Shy = 145, Close = 70, Perches = 0.45, Room = 13, GroupMost = 2, Share = 1.5 },
             new Kind { Name = "lorikeet", Figure = () => new Lorikeet(), Speed = 430, Beat = 12, Pace = 36, Hops = true, Notice = 180, Shy = 120, Close = 60, Perches = 0.85, GroupLeast = 2, GroupMost = 4, Share = 2 },
-            new Kind { Name = "budgerigar", Figure = () => new Budgerigar(), Female = () => new Budgerigar(true), Speed = 400, Beat = 13, Pace = 30, Notice = 200, Shy = 150, Close = 70, Perches = 0.7, Room = 11, GroupLeast = 2, GroupMost = 4, Flocks = true },
+            new Kind { Name = "red-rumped-parrot", Figure = () => new RedRumpedParrot(), Female = () => new RedRumpedParrot(true), Speed = 390, Beat = 11, Pace = 34, Notice = 200, Shy = 140, Close = 70, Perches = 0.4, Room = 13, GroupLeast = 2, GroupMost = 4, Share = 1.5, Flocks = true },
+            new Kind { Name = "budgerigar", Figure = () => new Budgerigar(), Female = () => new Budgerigar(true), Speed = 400, Beat = 13, Pace = 30, Notice = 200, Shy = 150, Close = 70, Perches = 0.7, Room = 11, GroupLeast = 2, GroupMost = 4, Flocks = true, Optional = true },
             new Kind { Name = "treecreeper", Figure = () => new Treecreeper(), Female = () => new Treecreeper(true), Speed = 310, Beat = 9, Pace = 34, Hops = true, Notice = 190, Shy = 130, Close = 65, Perches = 0.85, Clings = true, Taps = 9, Single = true },
             new Kind { Name = "ibis", Figure = () => new Ibis(), Speed = 340, Beat = 5, Pace = 42, Stride = 46, Notice = 180, Shy = 85, Close = 50, Perches = 0.35, Room = 24, GroupMost = 3, Share = 2 },
             new Kind { Name = "emu", Figure = () => new Emu(), Pace = 62, Stride = 66, Notice = 260, Shy = 120, Close = 70, Room = 34, Flies = false, Young = emuChick, YoungName = "emu-chick", Chicks = 3, Single = true },

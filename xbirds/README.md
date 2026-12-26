@@ -34,6 +34,7 @@ Double-click `bin\xbirds.exe`, or start it with options:
 | `-birds n` | about how many birds, 1 to 200, without the large flock | 15 |
 | `-stay` | the birds stay on the screen, and no others come | off |
 | `-without list` | kinds that do not come, for example `partridge,buzzard` | |
+| `-with list` | kinds that only come if you choose them: `budgerigar`, one of the [Australian birds](#australian-birds) | |
 | `-flock n` | birds in the large flock, up to 200, 0 for none | 40 |
 | `-noalarm` | the mouse pointer and windows that open or close do not frighten the birds | off |
 | `-noswoop` | no bird swoops at the mouse pointer | off |
@@ -74,12 +75,15 @@ The folder [sheets](sheets) has a large picture of each bird, European and Austr
 
 - **Emus** stride past with their striped chicks. **Magpies** and **white ibises** walk about on the ground, and **superb fairy-wrens** hop there.
 - **Kookaburras**, **gang-gang cockatoos** and **rainbow lorikeets** prefer your windows and icons. **Noisy miners**, **king parrots** and
-  **crimson rosellas** like both, as do **sulphur-crested cockatoos** and **galahs**.
+  **crimson rosellas** like both, as do **eastern rosellas**, **sulphur-crested cockatoos** and **galahs**.
 - A **white-throated treecreeper** climbs up the sides of your windows. Gang-gangs cling there at times too, to look for grubs.
-- **Budgerigars** gather in the large flock.
+- **Red-rumped parrots** gather in the large flock, and a few of them stay.
+- **Budgerigars** do the same, but only if you want them: tick "budgerigar" in "Kinds of birds" in the tray menu, or start xbirds with
+  `-theme australia -with budgerigar`. In the wild they are birds of the dry inland. For budgerigars only, untick "red-rumped-parrot".
 - A blue male **fairy-wren** comes with one or more brown females. Female **king parrots** have a green head, female **gang-gangs** a grey one,
-  and female **magpies** a grey nape. The differences are smaller for the cockatoo and the galah (reddish eyes), the treecreeper (an orange
-  spot on the cheek) and the budgerigar (brown above the beak instead of blue).
+  female **red-rumped parrots** are olive without any red, and female **magpies** have a grey nape.
+  The differences are smaller for the cockatoo and the galah (reddish eyes), the treecreeper (an orange spot on the cheek) and the
+  budgerigar (brown above the beak instead of blue).
 - A **wedge-tailed eagle** does what the buzzard does otherwise. The options with "swoop" in their name apply to it as well.
 - **Magpies swoop** at a mouse pointer that lies still from September to mid-November, when they defend their nests. They always leave
   empty-handed. **Kookaburras** do so all year, and fly off with a sausage. "Send in the magpie" and "Send in the kookaburra" in the

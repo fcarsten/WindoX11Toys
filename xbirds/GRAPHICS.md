@@ -34,7 +34,7 @@ If a file has a mistake, xbirds leaves out that bird and says what is wrong: in 
 - **Remove** built-in kinds: say in `theme.txt` which ones stay.
 
 The European kinds are `sparrow`, `robin`, `blackbird`, `blue-tit`, `pigeon`, `starling`, `woodpecker`, `partridge`, `chick` and `buzzard`. The Australian
-kinds are `fairy-wren`, `noisy-miner`, `magpie`, `kookaburra`, `cockatoo`, `galah`, `gang-gang`, `king-parrot`, `rosella`, `lorikeet`, `budgerigar`,
+kinds are `fairy-wren`, `noisy-miner`, `magpie`, `kookaburra`, `cockatoo`, `galah`, `gang-gang`, `king-parrot`, `rosella`, `eastern-rosella`, `lorikeet`, `red-rumped-parrot`, `budgerigar`,
 `treecreeper`, `ibis`, `emu`, `emu-chick` and `eagle`. All of them are built in. A theme can have any
 number of each type, also none. Without a bird like the buzzard nothing swoops, and without a kind that has `flocks = yes` there
 is no large flock.
@@ -46,7 +46,8 @@ is no large flock.
     builtin = none
 
 `builtin` says which built-in birds come as well: `europe`, `australia`, `none`, or a list such as `sparrow, robin, emu` or
-`europe, emu`. Without the entry, or without `theme.txt`, `europe` applies. `all` means the same as `europe`.
+`europe, emu`. The `budgerigar` comes with `australia` too, but only if the user ticks it in "Kinds of birds". Name it as well to have it from the
+start: `australia, budgerigar`. Without the entry, or without `theme.txt`, `europe` applies. `all` means the same as `europe`.
 
 A folder that is itself called `australia` or `europe` needs a path: `xbirds -theme .\australia`.
 
@@ -98,6 +99,7 @@ Lengths are in pixels on a screen at 100% scaling. An exported theme has the val
 | `single` | yes, no | Whether there is only one, or one group, at a time. |
 | `group` | two numbers, 1 to 20 | The smallest and the largest number that come together. |
 | `females` | 0 to 1 | How many of them are female. Only matters if they look different, see below. |
+| `optional` | yes, no | Whether it stays away until the user ticks it in "Kinds of birds". Without the entry it is no. |
 | `flocks` | yes, no | Whether it also comes as the large flock. If several kinds do, they take turns by chance. Not for birds like the partridge or the buzzard. |
 | `young`, `chicks` | a name or `none`; 1 to 10 | Which bird follows it, and how many. The young bird must be like the chick. Only for birds like the partridge. |
 | `speed` | 50 to 1000 | In the air, per second. Birds like the buzzard use it only to land. |
@@ -130,7 +132,7 @@ file of its own.
   it is like. A group of two or more always has some of both, unless the value is 0 or 1.
 - Without the second picture all birds look like the first one. So if you replace a built-in bird, give it both pictures or only one.
 - In an exported theme these birds have one: `sparrow`, `blackbird`, `woodpecker`, `partridge`, `fairy-wren`, `magpie`, `cockatoo`, `galah`, `gang-gang`,
-  `king-parrot`, `budgerigar` and `treecreeper`.
+  `king-parrot`, `red-rumped-parrot`, `budgerigar` and `treecreeper`.
 
 ## Rows that are missing
 
@@ -180,12 +182,12 @@ to draw birds that fit together.
 |---|---|---|---|---|---|---|
 | sparrow | 14 | 17 | 19 | 14 | 48 48 | 22 26 |
 | robin | 14 | 17 | 22 | 12 | 48 48 | 22 26 |
-| blackbird | 17 | 19 | 21 | 17 | 48 48 | 22 26 |
+| blackbird | 17 | 19 | 22 | 17 | 48 48 | 22 26 |
 | blue-tit | 13 | 16 | 18 | 11 | 48 48 | 22 26 |
 | starling | 14 | 17 | 20 | 13 | 48 48 | 22 26 |
 | woodpecker | 17 | 21 | 22 | 17 | 48 48 | 22 26 |
 | pigeon | 22 | 22 | 28 | 22 | 56 60 | 26 32 |
-| partridge | 13 | 18 | 23 | 0 | 48 48 | 22 36 |
+| partridge | 13 | 18 | 24 | 0 | 48 48 | 22 36 |
 | chick | 6 | 12 | 14 | 1 | 32 32 | 12 20 |
 | buzzard | 29 | 29 | 37 | 30 | 72 80 | 34 42 |
 

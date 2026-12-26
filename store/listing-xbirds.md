@@ -36,7 +36,7 @@ it swoops at the flock, which always gets away, or at a mouse pointer that lies 
 bird is ever caught.
 
 Or choose the Australian birds: emus, magpies, kookaburras, cockatoos, galahs, lorikeets, fairy-wrens and
-more, with a flock of budgerigars and a wedge-tailed eagle.
+more, with a flock of parrots and a wedge-tailed eagle.
 
 You decide how many birds come, which kinds, and how large they are. You can also draw birds of your own and
 load them from a folder.
