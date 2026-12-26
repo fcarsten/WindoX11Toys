@@ -1,0 +1,69 @@
+# xbirds
+
+Birds live on your desktop. They peck about on the ground, sit on your windows and icons like on a wire,
+preen, doze and look at the mouse pointer. Come too close, and they fly off. After a while they are back.
+
+Unlike the other toys here, this is **not a remake** of an X11 program. It is new, in the same spirit.
+
+![The birds of xbirds in all their poses](sheet.png)
+
+- **Sparrows** hop about in small groups and are the first to flee. A **robin** runs, stops and pecks.
+  **Pigeons** do not let much disturb them.
+- A **woodpecker** climbs up the sides of your windows and drums.
+- A **quail** walks past with her chicks in a line behind her.
+- **Starlings** sit around in small groups. Now and then a large flock comes, wheels through the sky, and rests on your windows.
+- A **hawk** circles, and perches on your highest window. At times it swoops: at the flock, which always gets
+  away, or at a mouse pointer that lies still. There it picks up a toy lure. No bird is ever caught.
+
+## Run
+
+Double-click `bin\xbirds.exe`, or start it with options:
+
+    bin\xbirds -birds 30 -without hawk
+
+| Option | Meaning | Default |
+|---|---|---|
+| `-birds n` | about how many birds, 1 to 200, without the large flock | 15 |
+| `-stay` | the birds stay on the screen, and no others come | off |
+| `-without list` | kinds that do not come, for example `quail,hawk` | |
+| `-flock n` | birds in the large flock, up to 200, 0 for none | 40 |
+| `-noalarm` | the mouse pointer and windows that open or close do not frighten the birds | off |
+| `-noswoop` | the hawk does not swoop at the mouse pointer | off |
+| `-noflockswoop` | the hawk does not swoop at the flock | off |
+| `-size x` | scale of everything, 0.5 to 4 | 1.0 |
+| `-theme folder` | other birds, see [below](#other-birds) | |
+| `-exporttheme folder` | save the built-in birds in this folder, to draw others | |
+| `-infront` | draw in front of the desktop icons, not [behind them](../README.md#behind-the-desktop-icons) | |
+| `-delay min` | minutes to wait before the birds come | 0 |
+| `-log file` | log once a second which windows it sees | off |
+| `-exit` | stop the running xbirds | |
+
+The tray menu has most of these as well. "Start a murmuration" and "Send in the hawk" show you the flock and the
+hawk without waiting. After "Send in the hawk", leave the mouse alone for a few seconds.
+
+Starting at sign-in, stopping and building work the same for all the toys and are described
+in the [main README](../README.md).
+
+## The hawk and the mouse pointer
+
+- It swoops only if neither mouse nor keyboard has been used for 20 seconds, and not again for some minutes. It never does so
+  while a program has the screen to itself, such as a game, a video or a presentation.
+- This is the only time that a bird is in front of your windows. Clicks go through it.
+- If you use the mouse or the keyboard, it pulls up and leaves.
+- It never moves, hides or clicks the real pointer.
+
+If you do not like it, untick "Hawk swoops mouse pointer" in the tray menu.
+
+## Other birds
+
+xbirds can load other birds from a folder: other drawings for the birds that it has, or whole new species with habits of
+their own. [GRAPHICS.md](GRAPHICS.md) describes how to make such a theme.
+
+- "Bird theme" in the tray menu loads one, and saves the built-in birds as one to start from.
+- "Kinds of birds" switches single kinds on and off, also those of a theme.
+
+## Known limits
+
+- Birds are below your windows, so you see them only where the desktop is free. If windows cover everything, they pause.
+- They can take 2 seconds to notice when icons are moved by something other than you.
+- Birds that want to land on a window need room above it. Nobody sits on a maximized window.

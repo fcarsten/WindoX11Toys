@@ -2,7 +2,7 @@
 
 Birds live on the desktop. They forage on the ground, perch and preen on windows, cling to window
 sides, flock, flee from a bird of prey and come back. Status: the design and
-the look are approved, see [sheet.png](sheet.png). Steps 1 to 5 of the plan are done.
+the look are approved, see [sheet.png](sheet.png). All steps of the plan are done.
 
 Unlike the other toys this is not a remake of an X11 program, and the README has to say so.
 
@@ -176,7 +176,7 @@ The birds still seem to stand on windows, since the desktop is visible above the
 |---|---|---|
 | `-birds n` | wanted number, without the flock | 15 |
 | `-stay` | birds neither leave nor enter | off |
-| `-kinds list` | for example `sparrow,robin,hawk` | all |
+| `-without list` | kinds that do not come, for example `quail,hawk` | none |
 | `-flock n` | size of the flock, 0 for none | 40 |
 | `-theme folder` | other birds, see [GRAPHICS.md](GRAPHICS.md) | the built-in ones |
 | `-exporttheme folder` | save the built-in birds as a theme | |
@@ -225,7 +225,7 @@ Each step ends with something to look at, and with checks that run without touch
 5. **Hawk**, with circling, gliding, perching, swooping at the flock and at the pointer. Done, with `-noswoop`,
    `-noflockswoop`, and "Send in the hawk", "Hawk swoops mouse pointer" and "Hawk swoops starlings" in the menu.
    Added after it: themes, which add, replace and remove species, see [GRAPHICS.md](GRAPHICS.md).
-6. **Finish.** Options, menu, icon, README, privacy policy, TESTING.md, build and package scripts, tests with
+6. **Finish.** Done. Options, menu, icon, README, privacy policy, TESTING.md, build and package scripts, tests with
    several screens and scalings.
 
 The branch `feature/xbirds` stays separate until the Store has decided on version 1.1.0, because that

@@ -37,6 +37,7 @@ The package was installed on a second PC and works in general. Before submitting
 - On a PC that is not essential, work through "The Store package" in [TESTING.md](TESTING.md).
 - Make sure that the reserved name is exactly "Retro X11 Desktop Toys", as in
   `store/AppxManifest.template.xml`.
-- Test and submit version 1.1.0, and publish the same version on GitHub.
-- Take the screenshots, see [store/listing.md](store/listing.md).
+- Version 1.1.0 with five programs is submitted, and its certification is not finished. Until then xbirds and version 1.2.0 stay
+  on the branch `feature/xbirds`.
+- Before version 1.2.0: take a screenshot of xbirds, see [store/listing.md](store/listing.md).
 - Policy 10.2.8 could rule out drawing behind the icons. If so, make `-infront` the default in the package.

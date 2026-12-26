@@ -8,7 +8,7 @@ $any = [Reflection.BindingFlags]'Public,NonPublic,Static,Instance'
 $bin = Join-Path (Split-Path $PSScriptRoot) 'bin'
 $types = @{}
 $options = @{}
-foreach ($p in @(@('xroach', 'XRoach'), @('xsnow', 'XSnow'), @('xneko', 'XNeko'), @('xeyes', 'XEyes'), @('xantfarm', 'XAntFarm'))) {
+foreach ($p in @(@('xroach', 'XRoach'), @('xsnow', 'XSnow'), @('xneko', 'XNeko'), @('xeyes', 'XEyes'), @('xantfarm', 'XAntFarm'), @('xbirds', 'XBirds'))) {
     $code = [Reflection.Assembly]::LoadFile("$bin\$($p[0]).exe")
     $space = "WindoX11Toys.$($p[1])."
     $types[$p[0]] = { param($name) $code.GetType($space + $name, $true) }.GetNewClosure()
@@ -44,6 +44,7 @@ function Get-Icon([string]$program, [int]$size) {
     $opt = $options[$program]
     if ($program -eq 'xsnow') { return Invoke-Static (& $types.xsnow 'Art') 'Icon' @($size, $opt.SnowColor) }
     if ($program -eq 'xantfarm') { return Invoke-Static (& $types.xantfarm 'FarmView') 'Icon' @($size, $opt) }
+    if ($program -eq 'xbirds') { return Invoke-Static (& $types.xbirds 'Aviary') 'Icon' @($size) }
     if ($program -eq 'xroach') {
         $art = [Activator]::CreateInstance((& $types.xroach 'RoachArt'), $any, $null, [object[]]@($opt.RoachColor, $opt.GutsColor), $null)
         return Invoke-Static (& $types.xroach 'SpriteSet') 'RoachImage' @($size, $art, -45)
@@ -101,7 +102,7 @@ function Save-Logo([int]$size, [string]$name) {
 
 New-Item -ItemType Directory -Force $Out | Out-Null
 if ($Logo) { Save-Logo 300 'logo-300'; return }
-foreach ($program in 'xroach', 'xsnow', 'xneko', 'xeyes', 'xantfarm') {
+foreach ($program in 'xroach', 'xsnow', 'xneko', 'xeyes', 'xantfarm', 'xbirds') {
     foreach ($scale in 100, 200, 400) {
         Save-Tile $program (44 * $scale / 100) 0.9 "$program-44.scale-$scale"
         Save-Tile $program (150 * $scale / 100) 0.6 "$program-150.scale-$scale"

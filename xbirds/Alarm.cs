@@ -7,6 +7,8 @@ namespace WindoX11Toys.XBirds
     // What frightens birds, how it spreads, and how they get used to it.
     internal sealed partial class World
     {
+        /// <summary>Whether they mind the pointer, and windows that open or close.</summary>
+        public bool Afraid = true;
         Point lastPointer = new Point(int.MinValue / 2, 0);
         double usedToPointer, usedToWindows, pointerPause;       // 0 for not at all, 1 for completely
 
@@ -17,7 +19,7 @@ namespace WindoX11Toys.XBirds
             pointerPause -= dt;
             Point from = lastPointer;
             lastPointer = Pointer;
-            if (from.X < int.MinValue / 4 || Pointer.X < int.MinValue / 4 || dt <= 0) return;
+            if (from.X < int.MinValue / 4 || Pointer.X < int.MinValue / 4 || dt <= 0 || !Afraid) return;
             double mx = Pointer.X - from.X, my = Pointer.Y - from.Y, speed = Math.Sqrt(mx * mx + my * my) / dt;
             bool noticed = false;
             foreach (Bird b in Birds)
@@ -54,6 +56,7 @@ namespace WindoX11Toys.XBirds
 
         bool IsNearPointer(Kind kind, double x, double y, double scale)
         {
+            if (!Afraid) return false;
             double dx = Pointer.X - x, dy = Pointer.Y - (y - 20 * scale), near = kind.Close * 1.25 * scale;
             return dx * dx + dy * dy < near * near;
         }
@@ -71,6 +74,7 @@ namespace WindoX11Toys.XBirds
         /// <summary>A window has appeared or gone. Birds near it flee.</summary>
         public void WindowAlarm(Rectangle area)
         {
+            if (!Afraid) return;
             bool noticed = false;
             foreach (Bird b in Birds)
             {
@@ -122,7 +126,7 @@ namespace WindoX11Toys.XBirds
             double scale = ScaleAt(home.X, home.Y), dx = Pointer.X - home.X, dy = Pointer.Y - home.Y, near = b.Kind.Shy * 1.3 * scale;
             if (b.Leader != null || !b.Kind.Flies) return;
             // Not if the pointer is there now.
-            bool again = dx * dx + dy * dy < near * near;
+            bool again = Afraid && dx * dx + dy * dy < near * near;
             if (!again && rnd.NextDouble() < 0.75)
             {
                 if (home.Side != 0) { b.FlyTo(FindSpot(b)); return; }

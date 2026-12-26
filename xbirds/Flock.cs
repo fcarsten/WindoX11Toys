@@ -71,6 +71,16 @@ namespace WindoX11Toys.XBirds
             else Begin(Phase.Murmur);
         }
 
+        /// <summary>Leaves now, for example because its kind is not wanted any more.</summary>
+        public void Disband()
+        {
+            if (phase == Phase.None || phase == Phase.Leave) return;
+            if (phase == Phase.Rest || phase == Phase.Settle) Rise(null);
+            if (members.All(m => m.Flies)) Begin(Phase.Leave); else leaveNext = true;
+        }
+
+        public Kind Kind { get { return members.Count == 0 ? null : members[0].Bird.Kind; } }
+
         void Begin(Phase p)
         {
             phase = p;
@@ -284,7 +294,7 @@ namespace WindoX11Toys.XBirds
                 }
                 // Around the pointer.
                 double px = m.X - world.Pointer.X, py = m.Y - world.Pointer.Y, pd = Math.Max(1, Math.Sqrt(px * px + py * py));
-                if (pd < 150 * scale) { x += px / pd * 1400 * scale * (1 - pd / (150 * scale)); y += py / pd * 1400 * scale * (1 - pd / (150 * scale)); }
+                if (world.Afraid && pd < 150 * scale) { x += px / pd * 1400 * scale * (1 - pd / (150 * scale)); y += py / pd * 1400 * scale * (1 - pd / (150 * scale)); }
                 if (m.Y < top) y += (top - m.Y) * wall;
                 if (m.Y > bottom) y -= (m.Y - bottom) * wall * 0.6;
                 double v = Math.Max(1, Math.Sqrt(m.VX * m.VX + m.VY * m.VY + m.VZ * m.VZ)), keep = (speed - v) * 2 / v;

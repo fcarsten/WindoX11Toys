@@ -13,33 +13,34 @@ what your PC cannot do.
 - [ ] Have a few icons on the desktop.
 - [ ] If Windows warns about the programs, see
       [the README](README.md#if-windows-warns-you-or-blocks-a-program). Note which message came.
-- [ ] Start all five. The first three write a log for troubleshooting, with the kind, position and
+- [ ] Start all six. The first four write a log for troubleshooting, with the kind, position and
       size of windows, but no titles or contents:
 
 ```
 .\xsnow -log xsnow.log
 .\xantfarm -log xantfarm.log
 .\xroach -log xroach.log
+.\xbirds -log xbirds.log
 .\xneko
 .\xeyes
 ```
 
 **If something goes wrong:** end the toy with Exit in its tray menu, with for example
-`.\xsnow -exit`, or in Task Manager (Ctrl+Shift+Esc). If the desktop does not respond, end xsnow and
-xantfarm in Task Manager. If that is not enough, select "Windows Explorer" there and choose Restart.
+`.\xsnow -exit`, or in Task Manager (Ctrl+Shift+Esc). If the desktop does not respond, end xsnow,
+xantfarm and xbirds in Task Manager. If that is not enough, select "Windows Explorer" there and choose Restart.
 
-"Fine" below means: everything still moves, no toy is in front of an application, no error
+"Fine" below means: everything still moves, no toy except cat, eyes and hawk is in front of an application, no error
 message, and the tray icons are there.
 
 ## 1. First look
 
 - [ ] Every toy shows up within about 5 seconds, except right after signing in.
-- [ ] Windows 11 24H2 or later: snow and ant farm are **behind** the desktop icons.
-- [ ] Older Windows: they are **in front** of the icons, and the tray menus of xsnow and xantfarm
+- [ ] Windows 11 24H2 or later: snow, ant farm and birds are **behind** the desktop icons.
+- [ ] Older Windows: they are **in front** of the icons, and the tray menus of xsnow, xantfarm and xbirds
       say "In front of the icons: this needs Windows 11 24H2 or later".
 - [ ] Desktop icons can be selected, dragged and opened. Drawing a selection frame and
       right-clicking the desktop work.
-- [ ] Untick "Behind the desktop icons" in xsnow and xantfarm: they go in front of the icons. Tick
+- [ ] Untick "Behind the desktop icons" in xsnow, xantfarm and xbirds: they go in front of the icons. Tick
       it: they go back.
 - [ ] Clicks go through the eyes. With Shift held, they can be dragged, and resized with the
       mouse wheel.
@@ -58,6 +59,14 @@ message, and the tray icons are there.
       the tray menu of xsnow: all of them drop.
 - [ ] Move, minimize and maximize some windows: snow settles on them, and roaches hide under them.
 
+- [ ] Birds arrive within some seconds, and sit on windows and icons, on the ground and on the sides of windows. Move the
+      pointer to one: it looks at it, and flies off when you are close. Close a window with birds on it: they fly up.
+- [ ] Choose "Send in the hawk" in the tray menu of xbirds and leave the mouse alone: within about 20 seconds the hawk swoops
+      at the pointer, in front of the windows, and flies away with a striped ball. Do it again and move the mouse when it hovers: it pulls
+      up. Clicks go through it.
+- [ ] Choose "Start a murmuration" in the tray menu of xbirds: a flock of starlings comes and wheels about.
+- [ ] Under "Bird theme", save the built-in birds as a theme in an empty folder, and then choose that folder: the birds look as before.
+      Delete `robin.png` there and choose "Reload": a message says so, and the other birds still come.
 - [ ] Change something in every tray menu, and move the eyes. Exit the toys and start them again
       without options: everything is as you left it. Start one with an option, for example
       `.\xsnow -snowflakes 500`: the tray menu says that changes are not saved. After that, a start
@@ -98,9 +107,13 @@ After each step, check that all is fine and that snow and farm are still behind 
       the old setting.
 - [ ] Play a full-screen video or game on one screen: cat and eyes hide on that screen only. The
       cat comes out when the pointer moves to the other screen.
+- [ ] Birds and hawk fly from one screen to the other, and have the right size on each. The hawk swoops at a
+      pointer on either screen.
 
 ## 5. If your PC has it
 
+- [ ] A game or a video in full screen: the hawk of xbirds does not swoop, also not after a minute without input, and if it
+      is in front already when that starts, it goes away at once.
 - [ ] Energy saver: the toys stand still, their icons show a pause sign, and the tray menus say
       "Resting while energy saver is on". Each toy shows a notification, but only the first time.
       Start one while energy saver is on: the same. Click its notification: it moves. Untick "Rest while energy saver is on": they move again.
@@ -117,7 +130,7 @@ After each step, check that all is fine and that snow and farm are still behind 
 ## 6. Finish
 
 - [ ] Click every item in every tray menu once.
-- [ ] Choose Exit in all five: nothing is left on the desktop, and Task Manager shows none of them.
+- [ ] Choose Exit in all six: nothing is left on the desktop, and Task Manager shows none of them.
 - [ ] Look for `xsnow-error.txt`, `xantfarm-error.txt` and so on in `%TEMP%`. There should be none.
 
 ## 7. The Store package
@@ -131,7 +144,7 @@ there during the test. In PowerShell, in that folder:
 Add-AppxPackage -Register AppxManifest.xml
 ```
 
-- [ ] All five toys are in the Start menu, in a folder "Retro X11 Desktop Toys", with sharp icons, and run as
+- [ ] All six toys are in the Start menu, in a folder "Retro X11 Desktop Toys", with sharp icons, and run as
       in the first part. Searching for `xneko` finds it.
 - [ ] Tick "Start when I sign in" in xsnow and xroach. Both are listed as on in Settings, Apps, Startup.
       Sign out and in: xsnow starts right away, xroach about 5 minutes later.

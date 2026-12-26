@@ -9,9 +9,10 @@ Classic X11 desktop toys, rewritten for Windows 11.
 | [xneko](xneko/README.md) | A cat follows the mouse pointer over your windows, and falls asleep when it has nothing to chase. |
 | [xeyes](xeyes/README.md) | A pair of eyes follows the mouse pointer. |
 | [xantfarm](xantfarm/README.md) | Ants dig tunnels in the lower part of your desktop and pile up the sand. |
+| [xbirds](xbirds/README.md) | Birds live on your desktop and your windows, flock, and flee when you come too close. |
 
-These are new programs that recreate the behaviour of the originals. They contain no
-original code or artwork. See [the originals](#the-originals) for credits.
+These are new programs that recreate the behaviour of the originals, except for xbirds, which has no
+original. They contain no original code or artwork. See [the originals](#the-originals) for credits.
 
 ## Run
 
@@ -21,8 +22,9 @@ probably [warn you](#if-windows-warns-you-or-blocks-a-program) the first time. E
 icon in the notification area, possibly behind the ^ arrow, with a menu for its settings. The programs
 remember what you choose there. Start one with `-help` to see its command line options. They can all run at the same time.
 
-- xroach, xsnow and xantfarm draw on the desktop and below every application window.
+- xroach, xsnow, xantfarm and xbirds draw on the desktop and below every application window.
   Clicks go through to the desktop, unless you switch on squishing in xroach.
+  Only the hawk of xbirds comes in front of windows for some seconds, when the mouse pointer [lies still](xbirds/README.md#the-hawk-and-the-mouse-pointer).
 - xneko and xeyes are small and stay on top of other windows. Clicks go through
   both. To move or resize the eyes, hold Shift. Both hide while an application has the screen they are on to itself, such as a game, a video or
   a presentation. The cat comes out if the pointer moves to another screen.
@@ -55,7 +57,7 @@ please report it to this project.
 
 ### Behind the desktop icons
 
-xsnow and xantfarm draw behind the desktop icons if Windows allows it. To have them in front of
+xsnow, xantfarm and xbirds draw behind the desktop icons if Windows allows it. To have them in front of
 the icons, untick "Behind the desktop icons" in the tray menu, or use the option `-infront`.
 
 - After signing in, it can take up to 30 seconds until Windows has set up the desktop. The toy waits
@@ -65,7 +67,7 @@ the icons, untick "Behind the desktop icons" in the tray menu, or use the option
   front of the icons and the tray menu says why. To try again, untick and tick the item.
 - On some PCs, Windows has no separate window for the wallpaper until a program asks for it. The toy
   does that if necessary. You should not notice, and it lasts until Windows Explorer restarts.
-- Changing between the two starts the snow afresh. The ant farm stays.
+- Changing between the two starts the snow afresh. The ant farm and the birds stay.
 - It does not work together with a live wallpaper program that uses the same place.
 - If the part of the toy that is tied to the desktop stops responding for some seconds, the toy
   ends itself, so that it cannot hold up the desktop. It says so in `%TEMP%`, as below.
@@ -104,7 +106,7 @@ deleting the program.
   energy saver (or battery saver) is on they stand still. A notification says so once, and the icon in
   the notification area shows a pause sign. To keep them going then, click the notification, untick "Rest while energy saver
   is on" in the tray menu, or use the option `-ignoresaver`.
-- xroach, xsnow and xantfarm need to know which window is the desktop. If that ever fails, they
+- xroach, xsnow, xantfarm and xbirds need to know which window is the desktop. If that ever fails, they
   go below all other windows instead, and the tray menu says so.
 - They show up in screen sharing and screenshots. Exit them first if that matters.
 
@@ -140,7 +142,7 @@ signs it, so it cannot be installed directly before that. The texts for the Stor
 | Folder | Contents |
 |---|---|
 | `common` | shared code, compiled into each program |
-| `xroach`, `xsnow`, `xneko`, `xeyes`, `xantfarm` | one folder per program |
+| `xroach`, `xsnow`, `xneko`, `xeyes`, `xantfarm`, `xbirds` | one folder per program |
 | `prototypes/behindicons` | tests drawing behind the desktop icons |
 
 The main parts of `common`:
@@ -156,6 +158,7 @@ The main parts of `common`:
   `DesktopHost` (looks at the desktop), `DesktopChild` (the window there) and `Compositor` (draws
   in it)
 - `Canvas`: draws pixels and small images on such a layer
+- `Ledge`: finds the edges of windows and icons on which something can stand
 - `PointerToy`: base for toys that react to the mouse pointer
 - `WindowWatch`: listens to the events that Windows sends when windows change. `Desktop` looks
   by itself only every 2 seconds, or more often for a while if an event turns out to be missing

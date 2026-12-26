@@ -24,6 +24,24 @@ namespace WindoX11Toys.XBirds
             nextArrival = 0.3;
         }
 
+        /// <summary>Changes how many there should be. With birds that stay, the rest comes or leaves now.</summary>
+        public void SetCount(int count)
+        {
+            wanted = count;
+            if (MayLeave) return;
+            arriving = Birds.Count(b => !b.Departing && !b.OfFlock) < wanted;
+            for (int now, before = int.MaxValue; (now = Birds.Count(b => !b.Departing && !b.OfFlock)) > wanted && now < before; before = now) Leave(now - wanted);
+        }
+
+        /// <summary>Changes which kinds may come. The others leave.</summary>
+        public void SetKinds(List<Kind> kinds)
+        {
+            Kinds = kinds;
+            foreach (Bird b in Birds.Where(b => !b.Departing && !b.OfFlock && !kinds.Contains(b.Kind) && !kinds.Any(k => k.Young == b.Kind)).ToArray()) b.Depart(ExitFor(b));
+            if (Flock.Kind != null && !kinds.Contains(Flock.Kind)) Flock.Disband();
+            if (!MayLeave) SetCount(wanted);
+        }
+
         void ComeAndGo(double dt)
         {
             int now = Birds.Count(b => !b.Departing && !b.OfFlock);
@@ -120,7 +138,8 @@ namespace WindoX11Toys.XBirds
             double least = double.MaxValue;
             for (int i = 0, found = 0; i < 40 && found < 3; i++)
             {
-                int k = rnd.Next(floors.Count), s = rnd.Next(2) * 2 - 1;
+                // On foot it stays on its own screen, if that has such an edge.
+                int k = onGround && i < 20 ? Nearest(x, y) : rnd.Next(floors.Count), s = rnd.Next(2) * 2 - 1;
                 Rectangle f = floors[k];
                 double gx = s < 0 ? f.Left : f.Right, gy = onGround ? ground[k] : f.Top + f.Height * (0.1 + 0.55 * rnd.NextDouble());
                 // There may be a taskbar in between.

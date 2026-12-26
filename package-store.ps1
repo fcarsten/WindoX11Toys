@@ -7,6 +7,7 @@ $programs = [ordered]@{
     xneko    = 'A cat that follows the mouse pointer'
     xeyes    = 'Eyes that follow the mouse pointer'
     xantfarm = 'Ants that dig tunnels on your desktop'
+    xbirds   = 'Birds that live on your desktop and your windows'
 }
 $folder = 'Retro X11 Desktop Toys'      # in the Start menu
 $sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\makeappx.exe" | Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1

@@ -93,7 +93,7 @@ namespace WindoX11Toys.XBirds
         {
             opt.Theme = folder;
             theme = new Theme(folder);
-            world.Kinds = theme.Kinds;
+            world.Kinds = WantedKinds();
             populated = false;
         }
 
@@ -135,6 +135,7 @@ namespace WindoX11Toys.XBirds
             if (knownIcons != icons.Found) FindPlaces();
             if (!populated) { populated = true; world.Restart(opt.Birds); }
             world.MayLeave = !opt.Stay;
+            world.Afraid = !opt.NoAlarm;
             world.SwoopsAtPointer = !opt.NoSwoop;
             world.SwoopsAtFlock = !opt.NoFlockSwoop;
             LookAtPointer();
@@ -215,31 +216,73 @@ namespace WindoX11Toys.XBirds
 
         public override string Status { get { return DelayLeft > 0 ? "Starts in " + Math.Ceiling(DelayLeft / 60) + " min" : Paused ? "Paused" : world.Birds.Count(b => !b.IsAway) + " birds"; } }
 
+        static readonly int[] counts = { 6, 15, 30, 60 };
+        static readonly string[] countNames = { "&Few", "&Some", "&Many", "&Very many" };
+
         public override void BuildMenu(ToyMenu menu)
         {
             menu.Toggle("&Pause", () => Paused, on => Paused = on);
             menu.Command("&New birds", () => populated = false);
+            menu.Submenu("N&umber of birds", counts.Select((c, i) => Tuple.Create<string, Func<bool>, Action>(countNames[i], () => opt.Birds == c, () => { opt.Birds = c; world.SetCount(c); })).ToArray());
+            AddKinds(menu);
+            AddThemes(menu);
+            menu.Toggle("Birds can &leave", () => !opt.Stay, on => opt.Stay = !on);
+            menu.Toggle("&Afraid of mouse and windows", () => !opt.NoAlarm, on => opt.NoAlarm = !on);
+            menu.Separator();
             menu.Command("Start a &murmuration", () => world.Flock.Perform());
             menu.Command("Send in the &hawk", () => world.SendHawk());
             menu.Toggle("Hawk swoops mouse p&ointer", () => !opt.NoSwoop, on => opt.NoSwoop = !on);
             menu.Toggle("Hawk swoops s&tarlings", () => !opt.NoFlockSwoop, on => opt.NoFlockSwoop = !on);
-            menu.Toggle("Birds can &leave", () => !opt.Stay, on => opt.Stay = !on);
-            AddThemes(menu);
+            menu.Separator();
             AddBehindIcons(menu);
         }
 
+        // Those of the theme, which may have changed since the menu was last open.
+        void AddKinds(ToyMenu menu)
+        {
+            var parent = new ToolStripMenuItem("&Kinds of birds");
+            menu.Strip.Items.Add(parent);
+            menu.Strip.Opening += delegate
+            {
+                while (parent.DropDownItems.Count > 0) parent.DropDownItems[0].Dispose();
+                foreach (Kind k in theme.Kinds)
+                {
+                    string name = k.Name;
+                    parent.DropDownItems.Add(new ToolStripMenuItem(name, null, delegate
+                    {
+                        if (!opt.Without.Remove(name)) opt.Without.Add(name);
+                        world.SetKinds(WantedKinds());
+                    }) { Checked = !opt.Without.Contains(name) });
+                }
+            };
+        }
+
+        List<Kind> WantedKinds() { return theme.Kinds.Where(k => !opt.Without.Contains(k.Name)).ToList(); }
+
         protected override string LogLine { get { return world.Birds.Count + " birds, " + world.Birds.Count(b => b.InAir) + " in the air, " + world.Birds.Count(b => !b.InAir && b.Window != IntPtr.Zero) + " on windows and icons, " + world.Birds.Count(b => b.IsAway) + " fled from the screen, flock " + world.Flock.State + ", hawk " + world.HawkState; } }
 
-        public override Bitmap IconImage()
+        public override Bitmap IconImage() { return Icon(32); }
+
+        /// <summary>A robin, in any size.</summary>
+        public static Bitmap Icon(int size)
         {
-            Sprite s = new BirdArt(new Robin(), 1).Get(new Pose(Act.Stand)).Sprite;
-            var bmp = new Bitmap(32, 32, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
-            for (int y = 0; y < s.Height; y++)
-                for (int x = 0; x < s.Width; x++)
-                {
-                    int tx = x + (32 - s.Width) / 2, ty = y + (32 - s.Height) / 2;
-                    if (tx >= 0 && ty >= 0 && tx < 32 && ty < 32) bmp.SetPixel(tx, ty, Color.FromArgb((int)s.Pixels[y * s.Width + x]));
-                }
+            // Dots of whole pixels are crisp. Where they do not fill the picture, it is reduced from a larger one.
+            const int width = 29;
+            int dot = size / width;
+            bool crisp = dot * width > size * 0.86;
+            Sprite s = new BirdArt(new Robin(), crisp ? dot : 12).Get(new Pose(Act.Stand)).Sprite;
+            var bmp = new Bitmap(size, size, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+            using (var bird = new Bitmap(s.Width, s.Height, System.Drawing.Imaging.PixelFormat.Format32bppPArgb))
+            using (Graphics g = Graphics.FromImage(bmp))
+            {
+                for (int y = 0; y < s.Height; y++)
+                    for (int x = 0; x < s.Width; x++) bird.SetPixel(x, y, Color.FromArgb((int)s.Pixels[y * s.Width + x]));
+                double scale = crisp ? 1 : (double)size / Math.Max(s.Width, s.Height);
+                int w = (int)Math.Round(s.Width * scale), h = (int)Math.Round(s.Height * scale);
+                g.InterpolationMode = crisp ? System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor : System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+                g.DrawImage(bird, new Rectangle((size - w) / 2, (size - h) / 2, w, h));
+            }
             return bmp;
         }
     }

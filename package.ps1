@@ -3,7 +3,7 @@
 #   package.ps1 v1.0.0     also makes sure that this is that version
 param([string]$Tag)
 $ErrorActionPreference = 'Stop'
-$programs = 'xroach', 'xsnow', 'xneko', 'xeyes', 'xantfarm'
+$programs = 'xroach', 'xsnow', 'xneko', 'xeyes', 'xantfarm', 'xbirds'
 Push-Location $PSScriptRoot
 try {
     if ((Get-Content common\Version.cs -Raw) -notmatch 'AssemblyInformationalVersion\("([^"]+)"\)') { throw 'No version in common\Version.cs' }
@@ -28,6 +28,7 @@ try {
     foreach ($p in $programs) {
         New-Item -ItemType Directory "dist\$name\$p" | Out-Null
         Copy-Item "$p\README.md" "dist\$name\$p"
+        foreach ($more in "GRAPHICS.md", "sheet.png") { if (Test-Path "$p\$more") { Copy-Item "$p\$more" "dist\$name\$p" } }
         if (Test-Path "$p\LICENSE") { Copy-Item "$p\LICENSE" "dist\$name\$p" }
         Copy-Item "bin\$p.exe" "dist\$name\bin"
     }
