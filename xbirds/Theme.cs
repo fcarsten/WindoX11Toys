@@ -156,7 +156,7 @@ namespace WindoX11Toys.XBirds
             k.Chicks = (int)e.Number("chicks", 1, 10, k.Chicks);
             string young = e.Text("young");
             if (young != null) { k.YoungName = young == "none" ? null : young.ToLowerInvariant(); k.Young = null; }
-            if (k.YoungName != null && (k.Flies || k.IsYoung)) throw new ThemeException("young: only birds like the quail can have some");
+            if (k.YoungName != null && (k.Flies || k.IsYoung)) throw new ThemeException("young: only birds like the partridge can have some");
             if (k.Flocks && (!k.Flies || k.Soars)) throw new ThemeException("flocks: not for birds like the " + model.Name);
             if (k.Swoops && (!k.Flies || k.Soars)) throw new ThemeException("swoops: not for birds like the " + model.Name);
             e.Text("author");

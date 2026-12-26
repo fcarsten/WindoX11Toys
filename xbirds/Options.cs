@@ -28,10 +28,10 @@ namespace WindoX11Toys.XBirds
                 return "-birds n\t\tabout how many birds (default 15, max 200)\n" +
                     "-stay\t\tthe birds neither leave nor others come\n" +
                     "-flock n\tbirds in the flock of starlings (default 40, max 200, 0 for none)\n" +
-                    "-without list\tkinds of birds that do not come, like quail,hawk\n" +
+                    "-without list\tkinds of birds that do not come, like partridge,buzzard\n" +
                     "-noalarm\t\tthe mouse pointer and windows that open or close frighten no bird\n" +
                     "-noswoop\tno bird swoops at the mouse pointer\n" +
-                    "-noflockswoop\tthe hawk does not swoop at the flock of starlings\n" +
+                    "-noflockswoop\tthe buzzard does not swoop at the flock of starlings\n" +
                     "-size x\t\tscale of everything (default 1.0)\n" +
                     "-theme australia\tAustralian birds, or europe for the European ones\n" +
                     "-theme folder\tother birds, from a folder\n" +

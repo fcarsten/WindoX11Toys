@@ -24,20 +24,20 @@ Unlike the other toys this is not a remake of an X11 program, and the README has
 | Blackbird | one or two | ground, window tops | hops; the female is brown | 1 |
 | Blue tit | 2 or 3 | window tops, icons | small and restless | 1 |
 | Pigeon | 2 to 4 | ground, window tops | walks and nods; hard to impress; flies up late, with a clatter of wings | 1 |
-| Quail | mother and chicks | ground only | chicks follow in a line; runs instead of flying, freezes when a hawk is near | 1 |
+| Partridge | mother and chicks | ground only | chicks follow in a line; runs instead of flying, freezes when a buzzard is near | 1 |
 | Woodpecker | alone | window sides | lands on a side edge, hitches upward, drums, looks around the corner | 1 |
 | Starling | 25 to 60 | air, rests in a row on a window top | flocking and murmuration | 1 |
-| Hawk | alone, at most one | air, highest window top | circles, soars, glides, swoops | 1 |
+| Buzzard | alone, at most one | air, highest window top | circles, soars, glides, swoops | 1 |
 | Owl, crow, swallows, geese in a V | | | the owl at night, by the clock of the PC | later |
 
 Nine kinds instead of more, because every kind needs its own drawings and habits to be worth it.
 
-The Australian theme (`-theme australia`) is a second set with the same ways of living: the eagle for the hawk, budgerigars
-for the starlings of the flock, a treecreeper for the woodpecker (Australia has none), emus for the quail, and
+The Australian theme (`-theme australia`) is a second set with the same ways of living: the eagle for the buzzard, budgerigars
+for the starlings of the flock, a treecreeper for the woodpecker (Australia has none), emus for the partridge, and
 eleven others in between. It is drawn by the program like the first set, so it is sharp at any size and needs no files. It is
 in `Australian.cs`, and its numbers are in `Kind.cs`. See [australia.png](australia.png).
 
-Its magpies (1 September to 15 November) and kookaburras swoop at the pointer as well, under the same rules as the hawk. Such a
+Its magpies (1 September to 15 November) and kookaburras swoop at the pointer as well, under the same rules as the buzzard. Such a
 bird gets a `Hunter` for a single swoop, flies off the screen, and is an ordinary bird again when it comes back.
 
 ## Behaviour
@@ -48,7 +48,7 @@ Each bird is in one state, with a few numbers for its temper (boldness, energy, 
 
     Perched or on the ground:  Stand, LookAround, Preen, Forage, Walk or Hop, Sleep, Cling, Drum
     In the air:                TakeOff, Fly (to a place), Flock, Circle, Glide, Swoop, Land
-    Alarmed:                   Alert, Flee, Freeze (quail)
+    Alarmed:                   Alert, Flee, Freeze (partridge)
 
 - What comes next is drawn by lot from a table for the kind and the place. Foraging looks different
   on the ground (peck, pull) and on a window top (peck along the edge); a woodpecker drums instead.
@@ -82,7 +82,7 @@ or fast, it becomes an alarm.
 
 | Cause | Who | How strong |
 |---|---|---|
-| Hawk swoops | all in sight of it | strongest: the ground clears, the flock closes up, quail freeze |
+| Buzzard swoops | all in sight of it | strongest: the ground clears, the flock closes up, partridge freeze |
 | Window opens, closes, moves | birds on it, then those near it | strong |
 | Pointer comes very close, at any speed | every bird, at 50 (pigeon) to 80 (sparrow) pixels | strong, and nobody gets used to it |
 | Pointer moves fast nearby | birds within a distance that depends on the kind, 85 (pigeon) to 170 (sparrow) pixels | medium: some only hop aside |
@@ -92,7 +92,7 @@ or fast, it becomes an alarm.
 - After a repeated alarm of the same sort, birds get used to it, except to a pointer that comes very close. Otherwise dragging a window or drawing
   with the mouse would keep the desktop empty.
 - After 5 to 20 calm seconds they return one by one, the boldest first, often to where they were. Some flee
-  beyond the edge of the screen and come back from there. Quail run instead of flying, with the chicks behind.
+  beyond the edge of the screen and come back from there. Partridge run instead of flying, with the chicks behind.
 - A bird that has just landed takes no notice of its neighbours and of a pointer that is not very close for some
   seconds. No bird lands next to the pointer.
 
@@ -109,7 +109,7 @@ Starlings follow their seven nearest neighbours, at any distance. They fly like 
   keep level with their neighbours.
 - The place above which they stay drifts slowly, and no wall holds them.
 - They fly in three dimensions and are seen from slightly below: what is further away is lower on the screen.
-- A diving hawk splits the flock. The halves fly round it to both sides and meet above and behind it. Birds that
+- A diving buzzard splits the flock. The halves fly round it to both sides and meet above and behind it. Birds that
   have lost the flock fly to where its largest group will be.
 
 A visit lasts about a minute, every five to twelve minutes:
@@ -124,7 +124,7 @@ In the air the flock is further away, so its birds are drawn at less than half t
 allow; they come nearer to land.
 
 No bird chooses to fly close to a bird of prey. The flock stays on the other side of the screen and turns back in
-time, and single birds wait or fly elsewhere. A hawk that does not hunt goes away from the flock as well.
+time, and single birds wait or fly elsewhere. A buzzard that does not hunt goes away from the flock as well.
 
 ### Bird of prey
 
@@ -135,7 +135,7 @@ time, and single birds wait or fly elsewhere. A hawk that does not hunt goes awa
 4. **Swoop**, rarely, at a pointer that lies still or at the flock (which always gets away).
 
 The swoop at the pointer needs all of this: the pointer is visible, neither mouse nor keyboard has been used
-for 20 seconds, no application has the screen to itself, and the last swoop was some minutes ago. The hawk
+for 20 seconds, no application has the screen to itself, and the last swoop was some minutes ago. The buzzard
 may swoop wherever the pointer is, also over windows. It appears in front of the windows only where none is
 near, or from outside the screen, never out of nothing. It
 hovers, folds its wings, dives, and strikes just past the pointer. If the pointer moves in time, it pulls
@@ -151,7 +151,7 @@ With `-stay` they turn round before the edge, and the birds present at the start
 - There is a wanted number of birds (`-birds`, usual 15). The flock counts separately, as one guest.
 - The fewer birds there are, the sooner the next ones come and the later any leave, and the reverse.
   Fixed limits on top: never fewer than a third of the wanted number, never more than one and a half times.
-- Family and company come and go together. At most one hawk, one flock and one quail family at a time.
+- Family and company come and go together. At most one buzzard, one flock and one partridge family at a time.
 - Twelve kinds have a second drawing for the females (`Kind.Female`). Groups of two or more have both, in the share `Kind.Females`: usually half,
   and more for the fairy-wrens, which live as one blue male with brown females.
 - Who comes next is drawn by lot, favouring kinds that are not there.
@@ -165,15 +165,15 @@ With `-stay` they turn round before the edge, and the birds present at the start
   show up on any background (`Painter.cs`). Every kind only has its build, colours and marks (`Figure.cs`), and
   any pose can be drawn, such as another turn of the head. Nothing is copied from elsewhere.
 - One dot is 2 screen pixels at 100% scaling and always a whole number of pixels, so it stays crisp. A sparrow
-  is about 22 dots long, a pigeon 34, a hawk 75 wide with open wings.
+  is about 22 dots long, a pigeon 34, a buzzard 75 wide with open wings.
 - About 10 to 16 pictures per kind: stand, look, two of preening, two of foraging, two of walking, four of
-  flapping, glide, brake. The hawk also has circling (eight directions) and swooping.
+  flapping, glide, brake. The buzzard also has circling (eight directions) and swooping.
 
 ### Which layer
 
 | | Below the windows (as xsnow) | In front (as xneko) |
 |---|---|---|
-| Used for | everything except the swoop | only the hawk, only during a swoop at the pointer |
+| Used for | everything except the swoop | only the buzzard, only during a swoop at the pointer |
 | Why | flying birds pass behind windows; nobody is disturbed; one layer for any number of birds | the pointer is usually over a window |
 
 The birds still seem to stand on windows, since the desktop is visible above the edge.
@@ -209,18 +209,18 @@ The birds still seem to stand on windows, since the desktop is visible above the
 |---|---|---|
 | `-birds n` | wanted number, without the flock | 15 |
 | `-stay` | birds neither leave nor enter | off |
-| `-without list` | kinds that do not come, for example `quail,hawk` | none |
+| `-without list` | kinds that do not come, for example `partridge,buzzard` | none |
 | `-flock n` | size of the flock, 0 for none | 40 |
 | `-theme australia` | the Australian birds | |
 | `-theme folder` | other birds, see [GRAPHICS.md](GRAPHICS.md) | the European ones |
 | `-exporttheme folder` | save the European or Australian birds as a theme | |
 | `-size x` | 1 is the usual size | 1 |
 | `-noswoop` | no bird swoops at the mouse pointer | off |
-| `-noflockswoop` | the hawk does not swoop at the flock | off |
+| `-noflockswoop` | the buzzard does not swoop at the flock | off |
 | `-noalarm` | birds ignore the mouse and the windows | off |
 
-Tray menu: pause; number (few, some, many); each kind on or off; "Birds can leave"; "Hawk swoops mouse
-pointer"; "Hawk swoops starlings"; "Afraid of mouse and windows"; "Behind the desktop icons"; "Send in the hawk" and "Start a
+Tray menu: pause; number (few, some, many); each kind on or off; "Birds can leave"; "Buzzard swoops mouse
+pointer"; "Buzzard swoops starlings"; "Afraid of mouse and windows"; "Behind the desktop icons"; "Send in the buzzard" and "Start a
 murmuration" to see them without waiting.
 
 ## Risks
@@ -238,9 +238,9 @@ what it was.
 
 ## Ideas for later
 
-- **Nests.** Ground birds such as the quail build a nest on the ground, lay eggs and raise their young. They do not
+- **Nests.** Ground birds such as the partridge build a nest on the ground, lay eggs and raise their young. They do not
   leave the screen until the young have left the nest. Only on the ground, never on windows, so that nobody
-  destroys a nest by closing a window. The hawk leaves nests alone.
+  destroys a nest by closing a window. The buzzard leaves nests alone.
 - Owl at night, crows, swallows, geese flying in a V. The selection of birds may change as we go.
 
 ## Plan
@@ -248,16 +248,16 @@ what it was.
 Each step ends with something to look at, and with checks that run without touching the desktop.
 
 1. **Drawings and technique.** Done: sheet with all kinds and pictures, and a first version with birds that
-   arrive, fly, land, walk, peck, preen and watch the pointer, all on the ground. Added after the review: birds on an edge seen from the front, and the hawk from
+   arrive, fly, land, walk, peck, preen and watch the pointer, all on the ground. Added after the review: birds on an edge seen from the front, and the buzzard from
    above, with half and fully closed wings and in every phase of a roll.
 2. **Life on edges.** Done: birds land and live on windows and icons, keep their distance, and ride along with
    a window. `Ledge` is now in `common`, and finds the same for xneko as before.
-3. **Alarm and return, coming and going**, `-stay`. Done, except for the alarm by the hawk, which belongs to
+3. **Alarm and return, coming and going**, `-stay`. Done, except for the alarm by the buzzard, which belongs to
    step 5. In simulated days with 1 to 60 birds the number stayed within the limits.
 4. **Woodpecker and flock**, with murmuration. Done, with `-flock n` and "Start a murmuration" in the menu. The
-   hawk splitting the flock belongs to step 5.
-5. **Hawk**, with circling, gliding, perching, swooping at the flock and at the pointer. Done, with `-noswoop`,
-   `-noflockswoop`, and "Send in the hawk", "Hawk swoops mouse pointer" and "Hawk swoops starlings" in the menu.
+   buzzard splitting the flock belongs to step 5.
+5. **Buzzard**, with circling, gliding, perching, swooping at the flock and at the pointer. Done, with `-noswoop`,
+   `-noflockswoop`, and "Send in the buzzard", "Buzzard swoops mouse pointer" and "Buzzard swoops starlings" in the menu.
    Added after it: themes, which add, replace and remove species, see [GRAPHICS.md](GRAPHICS.md).
 6. **Finish.** Done. Options, menu, icon, README, privacy policy, TESTING.md, build and package scripts, tests with
    several screens and scalings.

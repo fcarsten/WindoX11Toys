@@ -28,9 +28,9 @@ Birds live on your desktop. They peck about on the ground, sit on your windows a
 preen, doze and look at the mouse pointer. Come too close, and they fly off. After a while they are back.
 
 Sparrows hop about in small groups, a robin runs and pecks, and pigeons do not let much disturb them. Blackbirds
-and blue tits come too. A woodpecker climbs up the sides of your windows. A quail walks past with her chicks in a line behind.
+and blue tits come too. A woodpecker climbs up the sides of your windows. A partridge walks past with her chicks in a line behind.
 
-Now and then starlings gather in a large flock, which wheels through the sky. A hawk circles above. At times
+Now and then starlings gather in a large flock, which wheels through the sky. A buzzard circles above. At times
 it swoops at the flock, which always gets away, or at a mouse pointer that lies still, to pick up a toy. No
 bird is ever caught.
 
@@ -58,7 +58,7 @@ of them.
 
 - Birds that sit on your windows and desktop icons, and flee from the mouse pointer
 - A large flock that wheels through the sky
-- A hawk that circles, and swoops at a mouse pointer that lies still
+- A buzzard that circles, and swoops at a mouse pointer that lies still
 - Australian birds: cockatoos, kookaburras, emus and more
 - Your own birds, from a folder with pictures
 - You choose the kinds, the number and the size
@@ -92,7 +92,7 @@ xbirds has no main window. Look at the desktop, and for the icon in the notifica
 - The birds are on the desktop, below all windows. If all screens are covered by maximized windows, there is
   nothing to see.
 - The exception is a bird that swoops at the mouse pointer now and then, when there was no input for 20 seconds
-  and no program is in full screen. To see it, choose "Send in the hawk" in the menu and leave the mouse alone.
+  and no program is in full screen. To see it, choose "Send in the buzzard" in the menu and leave the mouse alone.
   It is only a picture: clicks go through it, and it does not move the pointer.
 - "Start when I sign in" in the menu is off at first. It uses the startup task of the package.
 - To draw behind the desktop icons, xbirds places a child window in the desktop window, which is not documented.

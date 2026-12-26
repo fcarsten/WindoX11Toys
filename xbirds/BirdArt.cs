@@ -192,7 +192,7 @@ namespace WindoX11Toys.XBirds
             else if (act == Act.Crouch) { hx += 0.6; hy += 1; }
             if (!air && (act == Act.Stand || act == Act.Crouch || act == Act.Walk || act == Act.Cling))
             {
-                if (look == Look.Up) tilt += 32;
+                if (look == Look.Up) tilt += fig.LookUp;
                 if (look == Look.Down) { tilt -= 34; hx += 0.4; hy += 0.6; }
                 if (look == Look.Back || look == Look.BackUp) { f = -1; hx -= 0.5; if (look == Look.BackUp) tilt += 28; }
             }
@@ -459,7 +459,8 @@ namespace WindoX11Toys.XBirds
             if (fig.Tail > 0)
             {
                 double end = v + leg + fig.Tail * 0.62;
-                p.Add(fig.TailColor, new[] { -fig.TailWidth * 0.6, 0.4 * v, fig.TailWidth * 0.6, 0.4 * v, fig.TailEnd * 0.55, end, -fig.TailEnd * 0.55, end }, false);
+                int tail = p.Add(fig.TailColor, new[] { -fig.TailWidth * 0.6, 0.4 * v, fig.TailWidth * 0.6, 0.4 * v, fig.TailEnd * 0.55, end, -fig.TailEnd * 0.55, end }, false);
+                for (int i = 0; i < fig.TailBands && fig.TailBands > 1; i++) p.Patch(tail, fig.Tips, new[] { -12, end - 1.8 - 2.2 * i, 12, end - 1.8 - 2.2 * i, 12, end - 0.8 - 2.2 * i, -12, end - 0.8 - 2.2 * i }, false);
             }
             var wings = new WingShape[2];
             var parts = new int[2];
@@ -481,7 +482,7 @@ namespace WindoX11Toys.XBirds
             Look look = doze ? Look.Front : pose.Look;
             if (doze) hy += 0.4 * r;
             if (act == Act.Groom) { hx = odd ? 0.62 * w : 0.42 * w; hy += odd ? 0.62 * r : 0.4 * r; tilt = odd ? -72 : -48; look = Look.Ahead; }
-            else if (look == Look.Up) { tilt = 32; hx = 0.3; }
+            else if (look == Look.Up) { tilt = fig.LookUp; hx = 0.3; }
             else if (look == Look.Down) { tilt = -36; hx = 0.8; hy += 0.5; }
             else if (look != Look.Front) hx = 0.4;
             double n = fig.Neck * r;
@@ -526,7 +527,7 @@ namespace WindoX11Toys.XBirds
             double lean = 0.80 + 0.20 * Math.Abs(Math.Sin(heading)), end = l * 0.85 + fig.Tail, fan = (dive ? 2.6 : tuck ? 4 : 6.5) * lean * Math.Max(0.3, Math.Abs(cos));
             p.Depth = 0.35;
             int tail = p.Add(fig.TailColor, new[] { -0.6 * l, -2.2, -end + (fig.Wedge ? fig.Tail * 0.35 : 0), -fan, -end - 1.3, 0, -end + (fig.Wedge ? fig.Tail * 0.35 : 0), fan, -0.6 * l, 2.2 }, false);
-            if (!fig.Wedge) p.Patch(tail, cos < 0 ? fig.Tips : fig.Bars, new[] { -end + 0.8, -12, -end + 2.2, -12, -end + 2.2, 12, -end + 0.8, 12.0 }, false);
+            for (int i = 0; i < fig.TailBands && !fig.Wedge; i++) p.Patch(tail, cos < 0 ? fig.Tips : fig.Bars, new[] { -end + 0.8 + 2.4 * i, -12, -end + 2.2 + 2.2 * i, -12, -end + 2.2 + 2.2 * i, 12, -end + 0.8 + 2.4 * i, 12.0 }, false);
             var wings = new List<KeyValuePair<WingShape, int>>();
             for (int side = -1; side <= 1; side += 2)
             {

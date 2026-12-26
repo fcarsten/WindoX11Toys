@@ -244,9 +244,9 @@ namespace WindoX11Toys.XBirds
             menu.Toggle("&Afraid of mouse and windows", () => !opt.NoAlarm, on => opt.NoAlarm = !on);
             menu.Separator();
             menu.Command("Start a &murmuration", () => world.Flock.Perform());
-            menu.Command("Send in the &hawk", () => world.SendHawk());
-            menu.Toggle("Hawk swoops mouse p&ointer", () => !opt.NoSwoop, on => opt.NoSwoop = !on);
-            menu.Toggle("Hawk swoops s&tarlings", () => !opt.NoFlockSwoop, on => opt.NoFlockSwoop = !on);
+            menu.Command("Sen&d in the buzzard", () => world.SendHawk());
+            menu.Toggle("Buzzard swoops mouse p&ointer", () => !opt.NoSwoop, on => opt.NoSwoop = !on);
+            menu.Toggle("Buzzard swoops s&tarlings", () => !opt.NoFlockSwoop, on => opt.NoFlockSwoop = !on);
             NameHunter(menu.Strip);
             menu.Separator();
             AddBehindIcons(menu);
@@ -270,8 +270,8 @@ namespace WindoX11Toys.XBirds
                     strip.Items.Insert(strip.Items.IndexOf(send) + others.Count, item);
                 }
                 Kind hunter = theme.Kinds.FirstOrDefault(k => k.Soars), prey = theme.Kinds.FirstOrDefault(k => k.Flocks);
-                string name = hunter == null ? "hawk" : hunter.Name, start = char.ToUpperInvariant(name[0]) + name.Substring(1) + " swoops ";
-                send.Text = "Send in the &" + name;
+                string name = hunter == null ? "buzzard" : hunter.Name, start = char.ToUpperInvariant(name[0]) + name.Substring(1) + " swoops ";
+                send.Text = "Sen&d in the " + name;
                 pointer.Text = others.Count > 0 ? "Birds swoop mouse p&ointer" : start + "mouse p&ointer";
                 flock.Text = start + (prey == null ? "s&tarlings" : prey.Name.Insert(1, "&") + "s");
             };

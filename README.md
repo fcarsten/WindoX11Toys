@@ -24,7 +24,7 @@ remember what you choose there. Start one with `-help` to see its command line o
 
 - xroach, xsnow, xantfarm and xbirds draw on the desktop and below every application window.
   Clicks go through to the desktop, unless you switch on squishing in xroach.
-  Only a swooping bird of xbirds comes in front of windows for some seconds, when the mouse pointer [lies still](xbirds/README.md#the-hawk-and-the-mouse-pointer).
+  Only a swooping bird of xbirds comes in front of windows for some seconds, when the mouse pointer [lies still](xbirds/README.md#the-buzzard-and-the-mouse-pointer).
 - xneko and xeyes are small and stay on top of other windows. Clicks go through
   both. To move or resize the eyes, hold Shift. Both hide while an application has the screen they are on to itself, such as a game, a video or
   a presentation. The cat comes out if the pointer moves to another screen.

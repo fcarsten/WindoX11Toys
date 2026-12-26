@@ -15,31 +15,29 @@ These come if you do not choose others.
   **Pigeons** do not let much disturb them.
 - **Blackbirds** hop about on the ground. **Blue tits** come in twos and threes, mostly to your windows and icons.
 - A **woodpecker** climbs up the sides of your windows and drums.
-- A **quail** walks past with the chicks in a line behind.
+- A **grey partridge** walks past with the chicks in a line behind.
 - **Starlings** sit around in small groups. Now and then they gather in a large flock, which wheels through the sky and flies off. A few of them stay.
-- A **hawk** circles, and perches on your highest window. At times it swoops: at the flock, which always gets
+- A **common buzzard** circles, and perches on your highest window. At times it swoops: at the flock, which always gets
   away, or at a mouse pointer that lies still. There it picks up a toy lure. No bird is ever caught.
 
 Where males and females look different, both come, usually in mixed groups. The female sparrow has no black bib, the female blackbird is
-brown, the female woodpecker has no red on the head, and the female quail only a small plume.
-
-Two of them are guests from North America: the quail is a California quail, and the hawk a red-tailed hawk.
+brown, the female woodpecker has no red on the head, and the female partridge has a paler face.
 
 ## Run
 
 Double-click `bin\xbirds.exe`, or start it with options:
 
-    bin\xbirds -birds 30 -without hawk
+    bin\xbirds -birds 30 -without buzzard
 
 | Option | Meaning | Default |
 |---|---|---|
 | `-birds n` | about how many birds, 1 to 200, without the large flock | 15 |
 | `-stay` | the birds stay on the screen, and no others come | off |
-| `-without list` | kinds that do not come, for example `quail,hawk` | |
+| `-without list` | kinds that do not come, for example `partridge,buzzard` | |
 | `-flock n` | birds in the large flock, up to 200, 0 for none | 40 |
 | `-noalarm` | the mouse pointer and windows that open or close do not frighten the birds | off |
 | `-noswoop` | no bird swoops at the mouse pointer | off |
-| `-noflockswoop` | the hawk does not swoop at the flock | off |
+| `-noflockswoop` | the buzzard does not swoop at the flock | off |
 | `-size x` | scale of everything, 0.5 to 4 | 1.0 |
 | `-theme australia` | [Australian birds](#australian-birds), or `europe` for the [European ones](#european-birds) | `europe` |
 | `-theme folder` | birds of your own, see [below](#other-birds) | |
@@ -49,13 +47,13 @@ Double-click `bin\xbirds.exe`, or start it with options:
 | `-log file` | log once a second which windows it sees | off |
 | `-exit` | stop the running xbirds | |
 
-The tray menu has most of these as well. "Start a murmuration" and "Send in the hawk" show you the flock and the
-hawk without waiting. After "Send in the hawk", leave the mouse alone for a few seconds.
+The tray menu has most of these as well. "Start a murmuration" and "Send in the buzzard" show you the flock and the
+buzzard without waiting. After "Send in the buzzard", leave the mouse alone for a few seconds.
 
 Starting at sign-in, stopping and building work the same for all the toys and are described
 in the [main README](../README.md).
 
-## The hawk and the mouse pointer
+## The buzzard and the mouse pointer
 
 - It swoops only if neither mouse nor keyboard has been used for 20 seconds, and not again for some minutes. It never does so
   while a program has the screen to itself, such as a game, a video or a presentation.
@@ -63,7 +61,7 @@ in the [main README](../README.md).
 - If you use the mouse or the keyboard, it pulls up and leaves.
 - It never moves, hides or clicks the real pointer.
 
-If you do not like it, untick "Hawk swoops mouse pointer" in the tray menu. With the Australian birds it is called "Birds swoop
+If you do not like it, untick "Buzzard swoops mouse pointer" in the tray menu. With the Australian birds it is called "Birds swoop
 mouse pointer", because magpies and kookaburras do it as well. The same rules apply to them.
 
 ## Australian birds
@@ -80,7 +78,7 @@ Choose "Bird theme", "Australian birds" in the tray menu, or start xbirds with `
 - A blue male **fairy-wren** comes with one or more brown females. Female **king parrots** have a green head, female **gang-gangs** a grey one,
   and female **magpies** a grey nape. The differences are smaller for the cockatoo and the galah (reddish eyes), the treecreeper (an orange
   spot on the cheek) and the budgerigar (brown above the beak instead of blue).
-- A **wedge-tailed eagle** does what the hawk does otherwise. The options with "swoop" in their name apply to it as well.
+- A **wedge-tailed eagle** does what the buzzard does otherwise. The options with "swoop" in their name apply to it as well.
 - **Magpies swoop** at a mouse pointer that lies still from September to mid-November, when they defend their nests. They always leave
   empty-handed. **Kookaburras** do so all year, and fly off with a sausage. "Send in the magpie" and "Send in the kookaburra" in the
   tray menu show it at any time. Then leave the mouse alone for a few seconds.

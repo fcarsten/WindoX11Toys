@@ -4,7 +4,7 @@ using System.Drawing;
 
 namespace WindoX11Toys.XBirds
 {
-    /// <summary>What birds carry off after a swoop. The hawk has a lure in its claws: a striped ball with ribbons, like a
+    /// <summary>What birds carry off after a swoop. The buzzard has a lure in its claws: a striped ball with ribbons, like a
     /// toy, so that nobody takes it for an animal. The kookaburra has a sausage from the barbecue in its beak.
     /// The place is the middle of the bird.</summary>
     internal static class Lure

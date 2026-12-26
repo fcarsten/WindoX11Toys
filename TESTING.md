@@ -29,7 +29,7 @@ what your PC cannot do.
 `.\xsnow -exit`, or in Task Manager (Ctrl+Shift+Esc). If the desktop does not respond, end xsnow,
 xantfarm and xbirds in Task Manager. If that is not enough, select "Windows Explorer" there and choose Restart.
 
-"Fine" below means: everything still moves, no toy except cat, eyes and hawk is in front of an application, no error
+"Fine" below means: everything still moves, no toy except cat, eyes and buzzard is in front of an application, no error
 message, and the tray icons are there.
 
 ## 1. First look
@@ -61,7 +61,7 @@ message, and the tray icons are there.
 
 - [ ] Birds arrive within some seconds, and sit on windows and icons, on the ground and on the sides of windows. Move the
       pointer to one: it looks at it, and flies off when you are close. Close a window with birds on it: they fly up.
-- [ ] Choose "Send in the hawk" in the tray menu of xbirds and leave the mouse alone: within about 20 seconds the hawk swoops
+- [ ] Choose "Send in the buzzard" in the tray menu of xbirds and leave the mouse alone: within about 20 seconds the buzzard swoops
       at the pointer, in front of the windows, and flies away with a striped ball. Do it again and move the mouse when it hovers: it pulls
       up. Clicks go through it.
 - [ ] Choose "Bird theme", "Australian birds", and then "Send in the kookaburra": it swoops in the same way, and flies off with a
@@ -109,12 +109,12 @@ After each step, check that all is fine and that snow and farm are still behind 
       the old setting.
 - [ ] Play a full-screen video or game on one screen: cat and eyes hide on that screen only. The
       cat comes out when the pointer moves to the other screen.
-- [ ] Birds and hawk fly from one screen to the other, and have the right size on each. The hawk swoops at a
+- [ ] Birds and buzzard fly from one screen to the other, and have the right size on each. The buzzard swoops at a
       pointer on either screen.
 
 ## 5. If your PC has it
 
-- [ ] A game or a video in full screen: the hawk of xbirds does not swoop, also not after a minute without input, and if it
+- [ ] A game or a video in full screen: the buzzard of xbirds does not swoop, also not after a minute without input, and if it
       is in front already when that starts, it goes away at once.
 - [ ] Energy saver: the toys stand still, their icons show a pause sign, and the tray menus say
       "Resting while energy saver is on". Each toy shows a notification, but only the first time.

@@ -33,10 +33,10 @@ If a file has a mistake, xbirds leaves out that bird and says what is wrong: in 
 - **Replace** a built-in kind: use its name for the files.
 - **Remove** built-in kinds: say in `theme.txt` which ones stay.
 
-The European kinds are `sparrow`, `robin`, `blackbird`, `blue-tit`, `pigeon`, `starling`, `woodpecker`, `quail`, `chick` and `hawk`. The Australian
+The European kinds are `sparrow`, `robin`, `blackbird`, `blue-tit`, `pigeon`, `starling`, `woodpecker`, `partridge`, `chick` and `buzzard`. The Australian
 kinds are `fairy-wren`, `noisy-miner`, `magpie`, `kookaburra`, `cockatoo`, `galah`, `gang-gang`, `king-parrot`, `rosella`, `lorikeet`, `budgerigar`,
 `treecreeper`, `ibis`, `emu`, `emu-chick` and `eagle`. All of them are built in. A theme can have any
-number of each type, also none. Without a bird like the hawk nothing swoops, and without a kind that has `flocks = yes` there
+number of each type, also none. Without a bird like the buzzard nothing swoops, and without a kind that has `flocks = yes` there
 is no large flock.
 
     # theme.txt
@@ -58,13 +58,13 @@ Every bird is **like** one of the built-in ones and does what that one does. An 
 |---|---|
 | `sparrow`, `robin`, `pigeon`, `starling`, and all others | On the ground, on windows and on icons. They differ only in the numbers below. |
 | `woodpecker`, `treecreeper`, `gang-gang` | The same, but mostly on the sides of windows, where it climbs and drums. |
-| `quail`, `emu` | On the ground only. It cannot fly, runs from danger, and may have young. |
-| `chick`, `emu-chick` | Follows a bird like the quail, and comes only with it. |
-| `hawk`, `eagle` | Circles, perches high up, and swoops at the flock and the mouse pointer. There is never more than one bird like this at a time. |
+| `partridge`, `emu` | On the ground only. It cannot fly, runs from danger, and may have young. |
+| `chick`, `emu-chick` | Follows a bird like the partridge, and comes only with it. |
+| `buzzard`, `eagle` | Circles, perches high up, and swoops at the flock and the mouse pointer. There is never more than one bird like this at a time. |
 
     # ostrich.txt
     format  = 1
-    like    = quail
+    like    = partridge
     young   = ostrich-chick
     chicks  = 6
     group   = 1 2
@@ -98,9 +98,9 @@ Lengths are in pixels on a screen at 100% scaling. An exported theme has the val
 | `single` | yes, no | Whether there is only one, or one group, at a time. |
 | `group` | two numbers, 1 to 20 | The smallest and the largest number that come together. |
 | `females` | 0 to 1 | How many of them are female. Only matters if they look different, see below. |
-| `flocks` | yes, no | Whether it also comes as the large flock. If several kinds do, they take turns by chance. Not for birds like the quail or the hawk. |
-| `young`, `chicks` | a name or `none`; 1 to 10 | Which bird follows it, and how many. The young bird must be like the chick. Only for birds like the quail. |
-| `speed` | 50 to 1000 | In the air, per second. Birds like the hawk use it only to land. |
+| `flocks` | yes, no | Whether it also comes as the large flock. If several kinds do, they take turns by chance. Not for birds like the partridge or the buzzard. |
+| `young`, `chicks` | a name or `none`; 1 to 10 | Which bird follows it, and how many. The young bird must be like the chick. Only for birds like the partridge. |
+| `speed` | 50 to 1000 | In the air, per second. Birds like the buzzard use it only to land. |
 | `beat` | 0.5 to 30 | Beats of the wings per second. |
 | `bounds` | yes, no | Whether it closes its wings now and then as it flies. |
 | `pace` | 5 to 400 | On the ground, per second. |
@@ -108,7 +108,7 @@ Lengths are in pixels on a screen at 100% scaling. An exported theme has the val
 | `hops` | yes, no | Whether it hops instead of walking. |
 | `sides` | 0 to 1 | For birds like the woodpecker: how likely it lands on the side of a window. |
 | `taps` | 1 to 30 | For birds like the woodpecker: how often it taps there, per second. |
-| `swoops` | yes, no | Whether it swoops at a mouse pointer that lies still now and then. Birds like the hawk do so anyway. Not for birds like the quail. |
+| `swoops` | yes, no | Whether it swoops at a mouse pointer that lies still now and then. Birds like the buzzard do so anyway. Not for birds like the partridge. |
 | `season` | two days, or `always` | When it swoops, for example `09-01 11-15` for 1 September to 15 November. The second day may be in the next year. |
 | `takes` | `nothing`, `lure`, `sausage` | What it carries off then. |
 | `perches` | 0 to 1 | How likely it lands on a window or an icon rather than on the ground. |
@@ -129,7 +129,7 @@ file of its own.
 - `females` says how many there are: 0.5 for as many as males, 0.7 for more of them. Without the entry it is 0.5, or the value of the bird that
   it is like. A group of two or more always has some of both, unless the value is 0 or 1.
 - Without the second picture all birds look like the first one. So if you replace a built-in bird, give it both pictures or only one.
-- In an exported theme these birds have one: `sparrow`, `woodpecker`, `quail`, `fairy-wren`, `magpie`, `cockatoo`, `galah`, `gang-gang`,
+- In an exported theme these birds have one: `sparrow`, `blackbird`, `woodpecker`, `partridge`, `fairy-wren`, `magpie`, `cockatoo`, `galah`, `gang-gang`,
   `king-parrot`, `budgerigar` and `treecreeper`.
 
 ## Rows that are missing
@@ -137,7 +137,7 @@ file of its own.
 - A bird with the **name of a built-in one** uses the built-in drawing for them. So you can try a single row, such as a new
   wing beat.
 - A **new** bird uses the most similar of its own rows, for example `stand` instead of `preen`. It needs at least `stand`,
-  and `fly` if it can fly, `cling` if it is like the woodpecker, and `soar-above` if it is like the hawk.
+  and `fly` if it can fly, `cling` if it is like the woodpecker, and `soar-above` if it is like the buzzard.
 
 ## The picture file
 
@@ -170,7 +170,7 @@ one pixel of the file is one dot. This is the usual way for pixel art.
 For finer drawings use `detail = 2`. Then two pixels of the file make one dot, everything in the file is twice as
 large, and at 100% scaling the screen shows the file pixel by pixel. `cell` and `anchor` always count pixels of the file.
 
-A new bird may have any size that fits into a cell. Birds like the hawk should stay within 58 dots of the anchor in every
+A new bird may have any size that fits into a cell. Birds like the buzzard should stay within 58 dots of the anchor in every
 direction, because the window for their swoop is not larger.
 
 This is how much room the built-in birds need around the anchor, in dots, over all their rows. It helps
@@ -179,15 +179,15 @@ to draw birds that fit together.
 | Kind | Left | Right | Above | Below | A cell that fits | Its anchor |
 |---|---|---|---|---|---|---|
 | sparrow | 14 | 16 | 19 | 14 | 48 48 | 22 26 |
-| robin | 14 | 18 | 21 | 12 | 48 48 | 22 26 |
+| robin | 14 | 17 | 22 | 12 | 48 48 | 22 26 |
 | blackbird | 17 | 19 | 21 | 17 | 48 48 | 22 26 |
 | blue-tit | 13 | 15 | 18 | 11 | 48 48 | 22 26 |
 | starling | 14 | 16 | 20 | 13 | 48 48 | 22 26 |
 | woodpecker | 17 | 20 | 21 | 17 | 48 48 | 22 26 |
 | pigeon | 22 | 22 | 28 | 22 | 56 60 | 26 32 |
-| quail | 12 | 22 | 28 | 0 | 48 48 | 22 36 |
+| partridge | 13 | 18 | 23 | 0 | 48 48 | 22 36 |
 | chick | 6 | 11 | 14 | 1 | 32 32 | 12 20 |
-| hawk | 29 | 29 | 37 | 30 | 72 80 | 34 42 |
+| buzzard | 29 | 29 | 37 | 30 | 72 80 | 34 42 |
 
 Birds of the large flock are half as large in the air. They should still look like birds then.
 
@@ -205,7 +205,7 @@ xbirds shows another one of the row.
 | `walk` | any (4) | One full cycle, both feet. The bird stays in place in the cell. Not used with `hops = yes`: then it changes between `crouch` in the air and `stand`. |
 | `peck` | 2 | Head low and looking, beak on the ground. |
 | `preen` | any (2) | Cleans its feathers, with the head turned back. |
-| `crouch` | 1 | Ducks, before it takes off. Birds like the quail and the chick also freeze like this. |
+| `crouch` | 1 | Ducks, before it takes off. Birds like the partridge and the chick also freeze like this. |
 
 ### On an edge, from the front: all birds that fly
 
@@ -236,9 +236,9 @@ Draw the bird flying level. xbirds tilts it for climbing and descending, in step
 | `glide` | 1 | Wings open and still. |
 | `bound` | 1 | Wings closed. Only used with `bounds = yes`. |
 | `brake` | 2 | Body upright, wings raised, feet forward, just before landing on the ground: wings high, wings lower. |
-| `strike` | 1 | Only birds like the hawk: reaches forward and down with open claws. |
+| `strike` | 1 | Only birds like the buzzard: reaches forward and down with open claws. |
 
-### From above and from below: birds like the hawk
+### From above and from below: birds like the buzzard
 
 One frame each, with the **head to the right**, and one wing up and one down in the picture. xbirds turns them into all 16
 directions, and makes the wings narrower to show a roll. So the two halves should be symmetrical, with light that comes from
@@ -250,7 +250,7 @@ straight above.
 | `tuck-above`, `tuck-below` | Half closed, tips pointing back. |
 | `dive-above`, `dive-below` | Closed against the body. |
 
-The hawk carries a toy lure, which xbirds draws. In `strike` the claws should be about 11 dots right of the anchor and
+The buzzard carries a toy lure, which xbirds draws. In `strike` the claws should be about 11 dots right of the anchor and
 10 dots below it. In `fly` the lure hangs 5 dots below the anchor.
 
 ## Style
