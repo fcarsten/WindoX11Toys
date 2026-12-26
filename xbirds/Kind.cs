@@ -12,9 +12,13 @@ namespace WindoX11Toys.XBirds
         public string Name;
         /// <summary>The built-in drawing, or null.</summary>
         public Func<Figure> Figure;
+        /// <summary>The same for the females, or null if they look like the males.</summary>
+        public Func<Figure> Female;
         /// <summary>Drawings from a file, or null.</summary>
-        public Sheet Sheet;
-        Dictionary<int, IBirdArt> art = new Dictionary<int, IBirdArt>();      // by size
+        public Sheet Sheet, FemaleSheet;
+        /// <summary>How many of them are female, from 0 to 1. Only matters if one can see it.</summary>
+        public double Females = 0.5;
+        Dictionary<int, IBirdArt> art = new Dictionary<int, IBirdArt>();      // by size, negative for the females
         public double Speed = 330;           // in the air
         public double Beat = 11;             // of the wings, per second
         /// <summary>Flies in bounds: some beats, then a moment with closed wings.</summary>
@@ -71,14 +75,32 @@ namespace WindoX11Toys.XBirds
         /// <summary>The smallest group that comes.</summary>
         public int Least { get { return GroupLeast + (Young != null ? Chicks : 0); } }
 
+        /// <summary>Whether males and females look different.</summary>
+        public bool Differs { get { return Female != null || FemaleSheet != null; } }
+
+        /// <summary>Which birds of a group are female. If one can see it, larger groups have some of both.</summary>
+        public bool[] Mix(int count, Random rnd)
+        {
+            var mix = new bool[count];
+            if (!Differs) return mix;
+            int left = count == 1 ? (rnd.NextDouble() < Females ? 1 : 0) : (int)Math.Round(count * Females);
+            if (count > 1 && Females > 0 && Females < 1) left = Math.Max(1, Math.Min(count - 1, left));
+            for (int i = 0; i < count; i++) if (rnd.Next(count - i) < left) { mix[i] = true; left--; }
+            return mix;
+        }
+
         /// <summary>Its pictures, with this many pixels per dot.</summary>
-        public IBirdArt ArtAt(int dot)
+        public IBirdArt ArtAt(int dot, bool female = false)
         {
             IBirdArt a;
-            if (art.TryGetValue(dot, out a)) return a;
-            a = Figure == null ? null : new BirdArt(Figure(), dot);
-            if (Sheet != null) a = new SheetArt(Sheet, dot, a);
-            art.Add(dot, a);
+            female &= Differs;
+            int key = female ? -dot : dot;
+            if (art.TryGetValue(key, out a)) return a;
+            Func<Figure> figure = female ? Female ?? Figure : Figure;
+            Sheet sheet = female ? FemaleSheet : Sheet;
+            a = figure == null ? null : new BirdArt(figure(), dot);
+            if (sheet != null) a = new SheetArt(sheet, dot, a);
+            art.Add(key, a);
             return a;
         }
 
@@ -94,12 +116,12 @@ namespace WindoX11Toys.XBirds
 
         public static readonly Kind[] All =
         {
-            new Kind { Name = "sparrow", Figure = () => new Sparrow(), Speed = 330, Beat = 13, Bounds = true, Hops = true, Pace = 60, Notice = 230, Shy = 170, Close = 80, Perches = 0.55, GroupLeast = 3, GroupMost = 5, Share = 4 },
+            new Kind { Name = "sparrow", Figure = () => new Sparrow(), Female = () => new Sparrow(true), Speed = 330, Beat = 13, Bounds = true, Hops = true, Pace = 60, Notice = 230, Shy = 170, Close = 80, Perches = 0.55, GroupLeast = 3, GroupMost = 5, Share = 4 },
             new Kind { Name = "robin", Figure = () => new Robin(), Speed = 300, Beat = 12, Pace = 85, Notice = 200, Shy = 125, Close = 65, Perches = 0.45, Share = 2 },
             new Kind { Name = "pigeon", Figure = () => new Pigeon(), Speed = 380, Beat = 7, Pace = 30, Notice = 95, Shy = 85, Close = 50, Perches = 0.6, Room = 18, GroupLeast = 2, GroupMost = 3, Share = 3 },
             new Kind { Name = "starling", Figure = () => new Starling(), Speed = 400, Beat = 11, Pace = 48, Notice = 210, Shy = 160, Close = 75, Perches = 0.75, Room = 12, GroupLeast = 2, GroupMost = 4, Share = 2, Flocks = true },
-            new Kind { Name = "woodpecker", Figure = () => new Woodpecker(), Speed = 340, Beat = 9, Bounds = true, Pace = 30, Notice = 200, Shy = 130, Close = 65, Perches = 0.85, Clings = true, Single = true },
-            new Kind { Name = "quail", Figure = () => new Quail(), Pace = 44, Notice = 190, Room = 18, Flies = false, Young = Chick, YoungName = "chick", Single = true },
+            new Kind { Name = "woodpecker", Figure = () => new Woodpecker(), Female = () => new Woodpecker(true), Speed = 340, Beat = 9, Bounds = true, Pace = 30, Notice = 200, Shy = 130, Close = 65, Perches = 0.85, Clings = true, Single = true },
+            new Kind { Name = "quail", Figure = () => new Quail(), Female = () => new Quail(true), Pace = 44, Notice = 190, Room = 18, Flies = false, Young = Chick, YoungName = "chick", Single = true },
             new Kind { Name = "hawk", Figure = () => new Hawk(), Speed = 290, Beat = 3.5, Notice = 260, Shy = 150, Close = 90, Perches = 1, Room = 32, Soars = true, Single = true, Takes = Prize.Lure, GrabX = 22, GrabY = 24 },
         };
 
@@ -111,18 +133,18 @@ namespace WindoX11Toys.XBirds
         /// <summary>The birds of the Australian theme, without the young.</summary>
         public static readonly Kind[] Australian =
         {
-            new Kind { Name = "fairy-wren", Figure = () => new FairyWren(), Speed = 290, Beat = 15, Hops = true, Pace = 65, Notice = 200, Shy = 150, Close = 70, Perches = 0.35, Room = 11, GroupLeast = 2, GroupMost = 4, Share = 2 },
+            new Kind { Name = "fairy-wren", Figure = () => new FairyWren(), Female = () => new FairyWren(true), Females = 0.7, Speed = 290, Beat = 15, Hops = true, Pace = 65, Notice = 200, Shy = 150, Close = 70, Perches = 0.35, Room = 11, GroupLeast = 2, GroupMost = 4, Share = 2 },
             new Kind { Name = "noisy-miner", Figure = () => new NoisyMiner(), Speed = 350, Beat = 11, Hops = true, Pace = 55, Notice = 230, Shy = 110, Close = 60, Perches = 0.65, GroupLeast = 2, GroupMost = 4, Share = 2 },
-            new Kind { Name = "magpie", Figure = () => new Magpie(), Speed = 360, Beat = 7, Pace = 50, Stride = 30, Notice = 240, Shy = 95, Close = 55, Perches = 0.3, Room = 18, GroupMost = 2, Share = 2.5, Swoops = true, SeasonFrom = 901, SeasonTo = 1115, GrabX = 52, GrabY = -4 },
+            new Kind { Name = "magpie", Figure = () => new Magpie(), Female = () => new Magpie(true), Speed = 360, Beat = 7, Pace = 50, Stride = 30, Notice = 240, Shy = 95, Close = 55, Perches = 0.3, Room = 18, GroupMost = 2, Share = 2.5, Swoops = true, SeasonFrom = 901, SeasonTo = 1115, GrabX = 52, GrabY = -4 },
             new Kind { Name = "kookaburra", Figure = () => new Kookaburra(), Speed = 320, Beat = 7, Pace = 26, Hops = true, Notice = 220, Shy = 90, Close = 55, Perches = 0.92, Room = 17, GroupMost = 2, Share = 1.5, Swoops = true, Takes = Prize.Sausage, GrabX = 45, GrabY = -4 },
-            new Kind { Name = "cockatoo", Figure = () => new Cockatoo(), Speed = 350, Beat = 5.5, Pace = 30, Notice = 200, Shy = 100, Close = 60, Perches = 0.55, Room = 19, GroupLeast = 2, GroupMost = 3, Share = 1.5 },
-            new Kind { Name = "galah", Figure = () => new Galah(), Speed = 370, Beat = 7, Pace = 30, Notice = 170, Shy = 110, Close = 60, Perches = 0.4, Room = 16, GroupLeast = 2, GroupMost = 4, Share = 1.5 },
-            new Kind { Name = "gang-gang", Figure = () => new GangGang(), Speed = 330, Beat = 6, Pace = 24, Notice = 130, Shy = 80, Close = 50, Perches = 0.9, Room = 16, GroupLeast = 2, GroupMost = 2, Clings = true, Sides = 0.2, Taps = 5 },
-            new Kind { Name = "king-parrot", Figure = () => new KingParrot(), Speed = 370, Beat = 7.5, Pace = 28, Notice = 190, Shy = 120, Close = 65, Perches = 0.7, Room = 15, GroupMost = 2 },
+            new Kind { Name = "cockatoo", Figure = () => new Cockatoo(), Female = () => new Cockatoo(true), Speed = 350, Beat = 5.5, Pace = 30, Notice = 200, Shy = 100, Close = 60, Perches = 0.55, Room = 19, GroupLeast = 2, GroupMost = 3, Share = 1.5 },
+            new Kind { Name = "galah", Figure = () => new Galah(), Female = () => new Galah(true), Speed = 370, Beat = 7, Pace = 30, Notice = 170, Shy = 110, Close = 60, Perches = 0.4, Room = 16, GroupLeast = 2, GroupMost = 4, Share = 1.5 },
+            new Kind { Name = "gang-gang", Figure = () => new GangGang(), Female = () => new GangGang(true), Speed = 330, Beat = 6, Pace = 24, Notice = 130, Shy = 80, Close = 50, Perches = 0.9, Room = 16, GroupLeast = 2, GroupMost = 2, Clings = true, Sides = 0.2, Taps = 5 },
+            new Kind { Name = "king-parrot", Figure = () => new KingParrot(), Female = () => new KingParrot(true), Speed = 370, Beat = 7.5, Pace = 28, Notice = 190, Shy = 120, Close = 65, Perches = 0.7, Room = 15, GroupMost = 2 },
             new Kind { Name = "rosella", Figure = () => new Rosella(), Speed = 380, Beat = 9, Bounds = true, Pace = 30, Notice = 200, Shy = 140, Close = 70, Perches = 0.55, Room = 14, GroupMost = 2 },
             new Kind { Name = "lorikeet", Figure = () => new Lorikeet(), Speed = 430, Beat = 12, Pace = 36, Hops = true, Notice = 180, Shy = 120, Close = 60, Perches = 0.85, GroupLeast = 2, GroupMost = 4, Share = 2 },
-            new Kind { Name = "budgerigar", Figure = () => new Budgerigar(), Speed = 400, Beat = 13, Pace = 30, Notice = 200, Shy = 150, Close = 70, Perches = 0.7, Room = 11, GroupLeast = 2, GroupMost = 4, Flocks = true },
-            new Kind { Name = "treecreeper", Figure = () => new Treecreeper(), Speed = 310, Beat = 9, Pace = 34, Hops = true, Notice = 190, Shy = 130, Close = 65, Perches = 0.85, Clings = true, Taps = 9, Single = true },
+            new Kind { Name = "budgerigar", Figure = () => new Budgerigar(), Female = () => new Budgerigar(true), Speed = 400, Beat = 13, Pace = 30, Notice = 200, Shy = 150, Close = 70, Perches = 0.7, Room = 11, GroupLeast = 2, GroupMost = 4, Flocks = true },
+            new Kind { Name = "treecreeper", Figure = () => new Treecreeper(), Female = () => new Treecreeper(true), Speed = 310, Beat = 9, Pace = 34, Hops = true, Notice = 190, Shy = 130, Close = 65, Perches = 0.85, Clings = true, Taps = 9, Single = true },
             new Kind { Name = "ibis", Figure = () => new Ibis(), Speed = 340, Beat = 5, Pace = 42, Stride = 46, Notice = 180, Shy = 85, Close = 50, Perches = 0.35, Room = 24, GroupMost = 3, Share = 2 },
             new Kind { Name = "emu", Figure = () => new Emu(), Pace = 62, Stride = 66, Notice = 260, Shy = 120, Close = 70, Room = 34, Flies = false, Young = emuChick, YoungName = "emu-chick", Chicks = 3, Single = true },
             new Kind { Name = "eagle", Figure = () => new Eagle(), Speed = 290, Beat = 2.6, Notice = 260, Shy = 150, Close = 90, Perches = 1, Room = 36, Soars = true, Single = true, Takes = Prize.Lure, GrabX = 22, GrabY = 24 },

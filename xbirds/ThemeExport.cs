@@ -16,7 +16,7 @@ namespace WindoX11Toys.XBirds
         /// <param name="kinds">With the young.</param>
         public static void Write(string folder, IEnumerable<Kind> kinds)
         {
-            string[] files = kinds.SelectMany(k => new[] { k.Name + ".png", k.Name + ".txt" }).Concat(new[] { Theme.About }).ToArray();
+            string[] files = kinds.SelectMany(k => new[] { k.Name + ".png", k.Name + ".txt", k.Female == null ? null : k.Name + Theme.Hen + ".png" }).Where(f => f != null).Concat(new[] { Theme.About }).ToArray();
             foreach (string f in files) if (File.Exists(Path.Combine(folder, f))) throw new IOException("There is a file " + f + " in this folder already. Nothing was written.");
             Directory.CreateDirectory(folder);
             foreach (Kind k in kinds) Write(folder, k);
@@ -74,26 +74,39 @@ namespace WindoX11Toys.XBirds
 
         static string Day(int day) { return (day / 100).ToString("00") + "-" + (day % 100).ToString("00"); }
 
-        static void Write(string folder, Kind k)
+        static List<List<Picture>> Draw(Func<Figure> figure, string[] rows)
         {
-            var art = new BirdArt(k.Figure(), 1);
-            string[] rows = Sheet.Names.Where(r => Uses(k, r)).ToArray();
-            List<List<Picture>> all = rows.Select(r => Frames(r).Select(art.Get).ToList()).ToList();
-            IEnumerable<Picture> each = all.SelectMany(p => p);
-            // A free dot all around, and a size that is easy to work with.
-            int left = 1 + each.Max(p => p.FeetX), top = 1 + each.Max(p => p.FeetY);
-            int width = (left + each.Max(p => p.Sprite.Width - p.FeetX) + 8) / 8 * 8, height = (top + each.Max(p => p.Sprite.Height - p.FeetY) + 8) / 8 * 8;
-            using (var bmp = new Bitmap(width * all.Max(r => r.Count), height * rows.Length, PixelFormat.Format32bppArgb))
+            var art = new BirdArt(figure(), 1);
+            return rows.Select(r => Frames(r).Select(art.Get).ToList()).ToList();
+        }
+
+        static void Save(List<List<Picture>> all, string file, int width, int height, int left, int top)
+        {
+            using (var bmp = new Bitmap(width * all.Max(r => r.Count), height * all.Count, PixelFormat.Format32bppArgb))
             {
-                for (int r = 0; r < rows.Length; r++)
+                for (int r = 0; r < all.Count; r++)
                     for (int c = 0; c < all[r].Count; c++)
                     {
                         Picture p = all[r][c];
                         for (int i = 0; i < p.Sprite.Pixels.Length; i++)
                             if (p.Sprite.Pixels[i] != 0) bmp.SetPixel(c * width + left - p.FeetX + i % p.Sprite.Width, r * height + top - p.FeetY + i / p.Sprite.Width, Color.FromArgb((int)p.Sprite.Pixels[i]));
                     }
-                bmp.Save(Path.Combine(folder, k.Name + ".png"), ImageFormat.Png);
+                bmp.Save(file, ImageFormat.Png);
             }
+        }
+
+        static void Write(string folder, Kind k)
+        {
+            string[] rows = Sheet.Names.Where(r => Uses(k, r)).ToArray();
+            var males = Draw(k.Figure, rows);
+            var females = k.Female == null ? null : Draw(k.Female, rows);
+            // One grid for both.
+            List<Picture> each = males.Concat(females ?? males).SelectMany(p => p).ToList();
+            // A free dot all around, and a size that is easy to work with.
+            int left = 1 + each.Max(p => p.FeetX), top = 1 + each.Max(p => p.FeetY);
+            int width = (left + each.Max(p => p.Sprite.Width - p.FeetX) + 8) / 8 * 8, height = (top + each.Max(p => p.Sprite.Height - p.FeetY) + 8) / 8 * 8;
+            Save(males, Path.Combine(folder, k.Name + ".png"), width, height, left, top);
+            if (females != null) Save(females, Path.Combine(folder, k.Name + Theme.Hen + ".png"), width, height, left, top);
             var t = new StringBuilder();
             Action<string, object> add = (name, value) => t.Append(name.PadRight(8) + "= " + (value is bool ? (bool)value ? "yes" : "no" : Convert.ToString(value, CultureInfo.InvariantCulture)) + "\r\n");
             t.Append("# What every entry means is in GRAPHICS.md of xbirds.\r\n");
@@ -104,6 +117,7 @@ namespace WindoX11Toys.XBirds
             add("anchor", left + " " + top);
             add("rows", string.Join(", ", rows));
             t.Append("\r\n");
+            if (k.Female != null) add("females", k.Females);
             if (!k.IsYoung)
             {
                 add("share", k.Share);

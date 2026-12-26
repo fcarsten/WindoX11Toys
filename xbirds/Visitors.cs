@@ -89,9 +89,10 @@ namespace WindoX11Toys.XBirds
                 Spot door = Gate(x, to.Y, true, out side);
                 double goal = door.X - side * (100 + 300 * rnd.NextDouble()) * scale, behind = 2 * kind.Room + 4;
                 if (kind.Young != null) size = Math.Max(1, Math.Min(size, most - kind.Chicks));
+                bool[] walkers = kind.Mix(size, rnd);
                 for (int n = 0; n < size; n++)
                 {
-                    var b = new Bird(kind, door.X + side * (behind + n * (behind + 10)) * scale, door.Y, rnd) { Group = number };
+                    var b = new Bird(kind, door.X + side * (behind + n * (behind + 10)) * scale, door.Y, rnd) { Group = number, Female = walkers[n] };
                     b.WalkIn(NearestSeen(goal + side * n * (behind + 10) * scale, door.Y));
                     Birds.Add(b);
                     for (int i = 0; n == 0 && kind.Young != null && i < kind.Chicks; i++)
@@ -115,15 +116,16 @@ namespace WindoX11Toys.XBirds
                 // Not where the flock is.
                 for (int i = 0; i < 8 && Flock.IsThere && Math.Abs(gate.X - Flock.CenterX) < 900 * scale; i++) gate = Gate(SomewhereOn(PickLedge(kind, IntPtr.Zero)), to.Y, false, out side);
                 Rectangle f = FloorAt(gate.X, gate.Y);
-                var b = new Bird(kind, gate.X + side * 140 * scale, f.Top + f.Height * (0.18 + 0.2 * rnd.NextDouble()), rnd) { Group = number };
+                var b = new Bird(kind, gate.X + side * 140 * scale, f.Top + f.Height * (0.18 + 0.2 * rnd.NextDouble()), rnd) { Group = number, Female = kind.Mix(1, rnd)[0] };
                 b.Hunter = new Hunter(b, this, rnd);
                 b.Enter(new Spot { X = gate.X - side * 400 * scale, Y = b.Y }, this);
                 Birds.Add(b);
                 return;
             }
+            bool[] females = kind.Mix(size, rnd);
             for (int i = 0; i < size; i++)
             {
-                var b = new Bird(kind, gate.X + side * (20 + 50 * i) * scale, gate.Y + (rnd.NextDouble() - 0.5) * 80 * scale, rnd) { Group = number };
+                var b = new Bird(kind, gate.X + side * (20 + 50 * i) * scale, gate.Y + (rnd.NextDouble() - 0.5) * 80 * scale, rnd) { Group = number, Female = females[i] };
                 Spot s;
                 if (!WantsSide(b, IntPtr.Zero, out s) && !TryPlace(b, to, x, out s)) s = FindSpot(b);
                 b.Enter(s, this);
@@ -212,7 +214,7 @@ namespace WindoX11Toys.XBirds
 
         public Bird AddToFlock(Kind kind, double x, double y)
         {
-            var b = new Bird(kind, x, y, rnd) { Group = -1 };
+            var b = new Bird(kind, x, y, rnd) { Group = -1, Female = kind.Mix(1, rnd)[0] };
             b.StartInFlock();
             Birds.Add(b);
             return b;

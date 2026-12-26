@@ -38,6 +38,8 @@ namespace WindoX11Toys.XBirds
 
         /// <summary>Those with the same number come and go together.</summary>
         public int Group;
+        /// <summary>Only matters for how it looks.</summary>
+        public bool Female;
         /// <summary>On its way out, for good.</summary>
         public bool Departing { get; private set; }
         /// <summary>Has left and can be forgotten.</summary>

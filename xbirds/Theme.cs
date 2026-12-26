@@ -20,6 +20,8 @@ namespace WindoX11Toys.XBirds
         public const string About = "theme.txt";
         /// <summary>Stands in the place of a folder for the Australian birds, which need no files.</summary>
         public const string Australia = "australia";
+        /// <summary>Follows the name of a bird in the name of the picture of its females.</summary>
+        public const string Hen = "-female";
 
         public string Name { get; private set; }
         /// <summary>Those that come on their own, so without the young.</summary>
@@ -74,7 +76,7 @@ namespace WindoX11Toys.XBirds
                 Try(Path.GetFileName(file), () => all[name] = ReadKind(file, name));
             }
             foreach (string file in Directory.GetFiles(folder, "*.png"))
-                if (!File.Exists(Path.ChangeExtension(file, ".txt"))) Problems.Add(Path.GetFileName(file) + ": there is no text file for it");
+                if (!File.Exists(Path.ChangeExtension(file, ".txt")) && !IsOfFemale(file)) Problems.Add(Path.GetFileName(file) + ": there is no text file for it");
             // The young are named, and may come from this folder too.
             foreach (Kind k in all.Values.ToList())
             {
@@ -91,6 +93,15 @@ namespace WindoX11Toys.XBirds
             if (Kinds.Count > 0) return;
             Problems.Add("there are no birds in it");
             Kinds = Kind.All.ToList();
+        }
+
+        static string FemaleOf(string file) { return Path.Combine(Path.GetDirectoryName(file), Path.GetFileNameWithoutExtension(file) + Hen + ".png"); }
+
+        // Whether there is a bird that this picture of a female belongs to.
+        static bool IsOfFemale(string file)
+        {
+            string name = Path.GetFileNameWithoutExtension(file);
+            return name.EndsWith(Hen, StringComparison.OrdinalIgnoreCase) && File.Exists(Path.Combine(Path.GetDirectoryName(file), name.Substring(0, name.Length - Hen.Length) + ".txt"));
         }
 
         void Try(string file, Action read)
@@ -111,6 +122,7 @@ namespace WindoX11Toys.XBirds
             k.Name = name;
             // Only a bird that keeps the name of a built-in one may use its drawings.
             k.Figure = own == null ? null : own.Figure;
+            k.Female = own == null ? null : own.Female;
             k.Speed = e.Number("speed", 50, 1000, k.Speed);
             k.Beat = e.Number("beat", 0.5, 30, k.Beat);
             k.Bounds = e.Flag("bounds", k.Bounds);
@@ -123,6 +135,7 @@ namespace WindoX11Toys.XBirds
             k.Perches = e.Number("perches", 0, 1, k.Perches);
             k.Room = e.Number("room", 4, 150, k.Room);
             k.Share = e.Number("share", 0, 100, k.Share);
+            k.Females = e.Number("females", 0, 1, k.Females);
             k.Single = e.Flag("single", k.Single);
             k.Flocks = e.Flag("flocks", k.Flocks);
             k.Sides = e.Number("sides", 0, 1, k.Sides);
@@ -157,11 +170,14 @@ namespace WindoX11Toys.XBirds
                 if (a != null) anchors.Add(row, new Point(a[0], a[1]));
             }
             e.Finish();
+            // Unless that is a bird of its own.
+            string female = FemaleOf(file);
+            bool two = File.Exists(female) && !File.Exists(Path.ChangeExtension(female, ".txt"));
             if (rows == null)
             {
                 // Only other habits.
                 if (own == null) throw new ThemeException("rows: is missing");
-                if (cell != null || anchor != null || File.Exists(Path.ChangeExtension(file, ".png"))) throw new ThemeException("rows: is missing");
+                if (cell != null || anchor != null || two || File.Exists(Path.ChangeExtension(file, ".png"))) throw new ThemeException("rows: is missing");
                 return k;
             }
             if (cell == null) throw new ThemeException("cell: is missing");
@@ -173,6 +189,9 @@ namespace WindoX11Toys.XBirds
                 foreach (string n in new[] { "stand", k.Flies ? "fly" : null, k.Clings ? "cling" : null, k.Soars ? "soar-above" : null })
                     if (n != null && !names.Contains(n)) throw new ThemeException("rows: a new bird like the " + model.Name + " needs '" + n + "'");
             k.Sheet = new Sheet(Path.ChangeExtension(file, ".png"), new Size(cell[0], cell[1]), new Point(anchor[0], anchor[1]), anchors, detail, names);
+            if (!two) { k.Female = null; return k; }      // then all look like this picture
+            try { k.FemaleSheet = new Sheet(female, k.Sheet.Cell, new Point(anchor[0], anchor[1]), anchors, detail, names); }
+            catch (ThemeException wrong) { throw new ThemeException(Path.GetFileName(female) + ": " + wrong.Message); }
             return k;
         }
 

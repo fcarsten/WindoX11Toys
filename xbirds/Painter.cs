@@ -90,7 +90,7 @@ namespace WindoX11Toys.XBirds
         }
 
         /// <summary>Makes the last part larger.</summary>
-        public void Extend(double[] shape) { Fill(shape, true, edged.Count - 1, (short)(ramps.Count - 1), -1, 0); }
+        public void Extend(Ramp color, double[] shape) { Fill(shape, true, edged.Count - 1, RampNumber(color), -1, 0); }
 
         /// <summary>Colours a region of a part.</summary>
         public void Patch(int of, Ramp color, double[] shape, bool smooth = true, double brighter = 0)

@@ -15,6 +15,8 @@ A theme is a folder. Each kind of bird in it has two files with the same name:
         tern.txt
         ...
 
+If the females look different, there is a third file, for example `gull-female.png`, see [Males and females](#males-and-females).
+
 Start from the birds that are there:
 
 1. Run `xbirds -exporttheme my-birds`, or choose "Bird theme", "Save as a theme to change..." in the tray menu.
@@ -95,6 +97,7 @@ Lengths are in pixels on a screen at 100% scaling. An exported theme has the val
 | `share` | 0 to 100 | How often it comes, compared with the others. With 0 it does not come by itself. |
 | `single` | yes, no | Whether there is only one, or one group, at a time. |
 | `group` | two numbers, 1 to 20 | The smallest and the largest number that come together. |
+| `females` | 0 to 1 | How many of them are female. Only matters if they look different, see below. |
 | `flocks` | yes, no | Whether it also comes as the large flock. If several kinds do, they take turns by chance. Not for birds like the quail or the hawk. |
 | `young`, `chicks` | a name or `none`; 1 to 10 | Which bird follows it, and how many. The young bird must be like the chick. Only for birds like the quail. |
 | `speed` | 50 to 1000 | In the air, per second. Birds like the hawk use it only to land. |
@@ -116,6 +119,18 @@ Lengths are in pixels on a screen at 100% scaling. An exported theme has the val
 
 The text is UTF-8. Lines that start with `#` are comments. Lists have commas or blanks in between, and decimal numbers a point.
 To change only the habits of a built-in bird, leave out the picture, `cell`, `anchor` and `rows`.
+
+## Males and females
+
+A bird can have a second picture for the females. It has the name of the bird and `-female`, for example `sparrow-female.png`, and no text
+file of its own.
+
+- It has the same `cell`, `anchor`, `detail` and `rows` as the first picture. The number of frames in a row may differ.
+- `females` says how many there are: 0.5 for as many as males, 0.7 for more of them. Without the entry it is 0.5, or the value of the bird that
+  it is like. A group of two or more always has some of both, unless the value is 0 or 1.
+- Without the second picture all birds look like the first one. So if you replace a built-in bird, give it both pictures or only one.
+- In an exported theme these birds have one: `sparrow`, `woodpecker`, `quail`, `fairy-wren`, `magpie`, `cockatoo`, `galah`, `gang-gang`,
+  `king-parrot`, `budgerigar` and `treecreeper`.
 
 ## Rows that are missing
 

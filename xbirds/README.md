@@ -10,10 +10,13 @@ Unlike the other toys here, this is **not a remake** of an X11 program. It is ne
 - **Sparrows** hop about in small groups and are the first to flee. A **robin** runs, stops and pecks.
   **Pigeons** do not let much disturb them.
 - A **woodpecker** climbs up the sides of your windows and drums.
-- A **quail** walks past with her chicks in a line behind her.
+- A **quail** walks past with the chicks in a line behind.
 - **Starlings** sit around in small groups. Now and then they gather in a large flock, which wheels through the sky and flies off. A few of them stay.
 - A **hawk** circles, and perches on your highest window. At times it swoops: at the flock, which always gets
   away, or at a mouse pointer that lies still. There it picks up a toy lure. No bird is ever caught.
+
+Where males and females look different, both come, usually in mixed groups. The female sparrow has no black bib, the female woodpecker no
+red on the head, and the female quail only a small plume.
 
 ## Run
 
@@ -67,6 +70,9 @@ Choose "Bird theme", "Australian birds" in the tray menu, or start xbirds with `
   **crimson rosellas** like both, as do **sulphur-crested cockatoos** and **galahs**.
 - A **white-throated treecreeper** climbs up the sides of your windows. Gang-gangs cling there at times too, to look for grubs.
 - **Budgerigars** gather in the large flock.
+- A blue male **fairy-wren** comes with one or more brown females. Female **king parrots** have a green head, female **gang-gangs** a grey one,
+  and female **magpies** a grey nape. The differences are smaller for the cockatoo and the galah (reddish eyes), the treecreeper (an orange
+  spot on the cheek) and the budgerigar (brown above the beak instead of blue).
 - A **wedge-tailed eagle** does what the hawk does otherwise. The options with "swoop" in their name apply to it as well.
 - **Magpies swoop** at a mouse pointer that lies still from September to mid-November, when they defend their nests. They always leave
   empty-handed. **Kookaburras** do so all year, and fly off with a sausage. "Send in the magpie" and "Send in the kookaburra" in the

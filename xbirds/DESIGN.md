@@ -150,6 +150,8 @@ With `-stay` they turn round before the edge, and the birds present at the start
 - The fewer birds there are, the sooner the next ones come and the later any leave, and the reverse.
   Fixed limits on top: never fewer than a third of the wanted number, never more than one and a half times.
 - Family and company come and go together. At most one hawk, one flock and one quail family at a time.
+- Eleven kinds have a second drawing for the females (`Kind.Female`). Groups of two or more have both, in the share `Kind.Females`: usually half,
+  and more for the fairy-wrens, which live as one blue male with brown females.
 - Who comes next is drawn by lot, favouring kinds that are not there.
 - At the start the first birds come within two seconds, the rest during half a minute.
 - Fleeing birds may leave the screen. They count as present until they are back or replaced.

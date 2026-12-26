@@ -28,7 +28,7 @@ namespace WindoX11Toys.XBirds
             Bird b = world.Birds.FirstOrDefault(x => x.InFront && !x.IsAway);
             if (b == null) { Hide(); return; }
             int dot = dotAt(b.X, b.Y), size = Side * dot;
-            Picture p = b.Kind.ArtAt(dot).Get(b.Pose);
+            Picture p = b.Kind.ArtAt(dot, b.Female).Get(b.Pose);
             var area = new Rectangle((int)Math.Round(b.X) - size / 2, (int)Math.Round(b.Y) - size / 2, size, size);
             if (shown && p == lastPicture && area == lastArea && b.FacesLeft == lastMirror && b.Carries == lastCarries) return;
             if (window == null) window = new Layer("xbirds swoop", area);

@@ -264,8 +264,8 @@ namespace WindoX11Toys.XBirds
 
         double[] BodyShape(double l, double h)
         {
-            double s = fig.Shoulders;
-            return new[] { 1.0 * l, -0.12 * h, 0.72 * l, -(0.78 + 0.14 * s) * h, 0.15 * l, -0.98 * h, -0.45 * l, -(0.76 - 0.1 * s) * h, -0.98 * l, -0.32 * h, -1.02 * l, 0.02 * h,
+            double s = fig.Shoulders, nape = fig.Straight ? 0.6 : 0.78 + 0.14 * s, top = fig.Straight ? 0.86 : 0.98;
+            return new[] { 1.0 * l, -0.12 * h, 0.72 * l, -nape * h, 0.15 * l, -top * h, -0.45 * l, -(0.76 - 0.1 * s) * h, -0.98 * l, -0.32 * h, -1.02 * l, 0.02 * h,
                 -0.55 * l, (0.66 - 0.2 * s) * h, 0.08 * l, (1 - 0.08 * s) * h, 0.62 * l, (0.84 + 0.2 * s) * h, 0.95 * l, (0.36 + 0.2 * s) * h };
         }
 
@@ -274,7 +274,15 @@ namespace WindoX11Toys.XBirds
             // From the shoulders to the head.
             double w = fig.Neck * r * (cy > -0.6 * h ? 0.78 : 1), sx = 0.52 * l, sy = -0.28 * h, dx = cx - sx, dy = cy - sy, d = Math.Max(0.1, Math.Sqrt(dx * dx + dy * dy));
             double nx = -dy / d, ny = dx / d;
-            p.Extend(new[] { sx + nx * w * 1.35, sy + ny * w * 1.35, cx + nx * w, cy + ny * w, cx + dx / d * r * 0.3, cy + dy / d * r * 0.3, cx - nx * w, cy - ny * w, sx - nx * w * 1.35, sy - ny * w * 1.35 });
+            if (fig.Straight)
+            {
+                // From the top of the back to where that line touches the back of the head.
+                double x0 = -0.3 * l, y0 = -0.8 * h, ex = cx - x0, ey = cy - y0, e = Math.Sqrt(ex * ex + ey * ey), round = 0.93 * r;
+                double way = Math.Atan2(ey, ex) - Math.Asin(Math.Min(1, round / e)), far = Math.Sqrt(Math.Max(0, e * e - round * round));
+                p.Extend(fig.Body, new[] { 0.1 * l, 0, 0.82 * l, 0.1 * h, cx + nx * w * 0.8, cy + ny * w * 0.8, cx, cy, x0 + Math.Cos(way) * far, y0 + Math.Sin(way) * far, x0, y0 });
+                return;
+            }
+            p.Extend(fig.Body, new[] { sx + nx * w * 1.35, sy + ny * w * 1.35, cx + nx * w, cy + ny * w, cx + dx / d * r * 0.3, cy + dy / d * r * 0.3, cx - nx * w, cy - ny * w, sx - nx * w * 1.35, sy - ny * w * 1.35 });
         }
 
         // Along a curve that starts level at the breast and ends upright at the head.
@@ -295,7 +303,7 @@ namespace WindoX11Toys.XBirds
                 shape[4 * parts + 2 - 2 * i] = x + sy / d * w;
                 shape[4 * parts + 3 - 2 * i] = y - sx / d * w;
             }
-            p.Extend(shape);
+            p.Extend(fig.Body, shape);
         }
 
         int OpenWing(Painter p, WingShape w, bool behind)
@@ -477,7 +485,7 @@ namespace WindoX11Toys.XBirds
             else if (look == Look.Down) { tilt = -36; hx = 0.8; hy += 0.5; }
             else if (look != Look.Front) hx = 0.4;
             double n = fig.Neck * r;
-            p.Extend(new[] { -n * 1.15, -0.55 * v, hx - n * 0.95, hy, hx + n * 0.95, hy, n * 1.15, -0.55 * v });
+            p.Extend(fig.Body, new[] { -n * 1.15, -0.55 * v, hx - n * 0.95, hy, hx + n * 0.95, hy, n * 1.15, -0.55 * v });
             fig.MarkFront(p, body, w, v);
             if (!open)
                 for (int side = -1; side <= 1; side += 2)

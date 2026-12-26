@@ -33,7 +33,7 @@ namespace WindoX11Toys.XBirds
             {
                 int size = Math.Max(1, (int)Math.Round(dot * b.Near));
                 if (b.InFront || b.IsAway) continue;      // see Swoop
-                Picture p = b.Kind.ArtAt(size).Get(b.Pose);
+                Picture p = b.Kind.ArtAt(size, b.Female).Get(b.Pose);
                 if (b.Carries) Add(now, Lure.Get(size, b), b);
                 Add(now, p, b);
             }
