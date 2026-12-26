@@ -261,14 +261,27 @@ namespace WindoX11Toys.XBirds
             sparePart = part;
             spareRamp = ramp;
             spareTone = tone;
+            var edge = new bool[colors.Length];
+            for (int d = 0; d < edge.Length; d++) edge[d] = dotPart[d] != 0 && edged[dotPart[d]] && (Behind(d, d % Width, d / Width + 1) || Behind(d, d % Width - 1, d / Width));
             for (int y = 0; y < Height; y++)
                 for (int x = 0; x < Width; x++)
                 {
                     int d = y * Width + x;
                     if (dotPart[d] == 0) continue;
-                    if (edged[dotPart[d]] && (Behind(d, x, y + 1) || Behind(d, x - 1, y))) dotTone[d] = Math.Max(Ramp.Outline, dotTone[d] - 2);
+                    if (edge[d] && (Array.IndexOf(others, dotPart[d]) < 0 || IsLine(edge, x, y))) dotTone[d] = Math.Max(Ramp.Outline, dotTone[d] - 2);
+                    // On the lit side a soft line is enough, and only where both have the same colour.
+                    else if (Array.IndexOf(others, dotPart[d]) >= 0 && Behind(d, x + 1, y) && dotRamp[d + 1] == dotRamp[d]) dotTone[d] = Ramp.Shadow;
                     colors[d] = ramps[dotRamp[d]].Colors[dotTone[d]];
                 }
+        }
+
+        // A single dark dot would look like a hole.
+        bool IsLine(bool[] edge, int x, int y)
+        {
+            for (int j = Math.Max(0, y - 1); j <= Math.Min(Height - 1, y + 1); j++)
+                for (int i = Math.Max(0, x - 1); i <= Math.Min(Width - 1, x + 1); i++)
+                    if ((i != x || j != y) && edge[j * Width + i] && dotPart[j * Width + i] == dotPart[y * Width + x]) return true;
+            return false;
         }
 
         int Sample(int x, int y, int i) { return (y * Fine + i / Fine) * across + x * Fine + i % Fine; }
