@@ -105,6 +105,8 @@ namespace WindoX11Toys.XBirds
             yield return Group("on the ground", new Pose(Act.Stand), new Pose(Act.Stand, 0, Look.Up), new Pose(Act.Stand, 0, Look.Down), new Pose(Act.Stand, 0, Look.Front), new Pose(Act.Stand, 0, Look.Back),
                 new Pose(Act.Stand, 0, Look.BackUp), new Pose(Act.Walk, 0), new Pose(Act.Walk, 60), new Pose(Act.Walk, 120), new Pose(Act.Walk, 180), new Pose(Act.Peck, 0), new Pose(Act.Peck, 1),
                 new Pose(Act.Preen, 0), new Pose(Act.Preen, 120), new Pose(Act.Sleep), new Pose(Act.Crouch));
+            int steps = kind.Figure().Steps;
+            if (steps > BirdArt.Steps) yield return Group("walking", Enumerable.Range(0, steps).Select(i => new Pose(Act.Walk, i * Pose.FullCycle / steps)).ToArray());
             if (!kind.Flies) yield break;
             yield return Group("on a window", new Pose(Act.Perch, 0, Look.Front), new Pose(Act.Perch), new Pose(Act.Perch, 0, Look.Up), new Pose(Act.Perch, 0, Look.Down), new Pose(Act.Shuffle, 0, Look.Front),
                 new Pose(Act.Shuffle, 1, Look.Front), new Pose(Act.Groom, 0), new Pose(Act.Groom, 120), new Pose(Act.Doze), new Pose(Act.Flutter, 0, Look.Front), new Pose(Act.Flutter, 1, Look.Front));

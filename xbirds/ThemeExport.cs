@@ -76,8 +76,9 @@ namespace WindoX11Toys.XBirds
 
         static List<List<Picture>> Draw(Func<Figure> figure, string[] rows)
         {
-            var art = new BirdArt(figure(), 1);
-            return rows.Select(r => Frames(r).Select(art.Get).ToList()).ToList();
+            Figure f = figure();
+            var art = new BirdArt(f, 1);
+            return rows.Select(r => (r == "walk" ? Cycle(Act.Walk, f.Steps) : Frames(r)).Select(art.Get).ToList()).ToList();
         }
 
         static void Save(List<List<Picture>> all, string file, int width, int height, int left, int top)

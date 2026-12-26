@@ -89,6 +89,7 @@ namespace WindoX11Toys.XBirds
         readonly Figure fig;
         readonly int scale;
         readonly Dictionary<Pose, Picture> known = new Dictionary<Pose, Picture>();
+        readonly List<double[]> neck = new List<double[]>();       // the middle of a long one, up to the head
 
         /// <param name="scale">Pixels per dot.</param>
         public BirdArt(Figure fig, int scale)
@@ -99,7 +100,7 @@ namespace WindoX11Toys.XBirds
 
         public Picture Get(Pose pose)
         {
-            if (pose.IsCycle) pose.Frame = pose.Frame * (pose.Act == Act.Fly ? Flaps : pose.Act == Act.Walk ? Steps : 2) / Pose.FullCycle;
+            if (pose.IsCycle) pose.Frame = pose.Frame * (pose.Act == Act.Fly ? Flaps : pose.Act == Act.Walk ? fig.Steps : 2) / Pose.FullCycle;
             Picture pic;
             if (known.TryGetValue(pose, out pic)) return pic;
             int room = (int)Math.Max(fig.Span * 1.3 + fig.Long * 2 + fig.Tail + 6, fig.Leg + fig.High * (2 - fig.NeckY) + fig.HeadSize * 2.5 + 6);
@@ -129,7 +130,10 @@ namespace WindoX11Toys.XBirds
             double below = Math.Sqrt(Math.Pow(h * Math.Cos(turn), 2) + Math.Pow(l * 0.55 * Math.Sin(turn), 2));      // down to the lower side of the body
             double bx = 0, by = air ? 0 : act == Act.Cling ? 0 : -leg - below + 0.6;
             if (act == Act.Cling) bx = -leg - h;
-            if (act == Act.Walk && pose.Frame % 2 == 1) by -= 0.8;
+            // Long legs are steepest in the middle of a step, so the body is highest there.
+            double cycle = (double)pose.Frame / fig.Steps, swing = act == Act.Walk && fig.Pace > 0 ? Math.Cos(4 * Math.PI * (cycle - 0.05)) : 0;
+            by += 0.6 * swing;
+            if (act == Act.Walk && fig.Pace == 0 && pose.Frame % 2 == 1) by -= 0.8;
             double fat = act == Act.Sleep ? 1.1 : 1;
 
             WingShape near = null, far = null;
@@ -201,6 +205,7 @@ namespace WindoX11Toys.XBirds
                 hx = q[0] + (pose.Frame == 1 ? 1.2 : -1.4); hy = q[1] - r * 0.4;
                 tilt = pose.Frame == 1 ? 4 : 10;
             }
+            else if (act == Act.Walk && fig.Pace > 0) hx -= swing;
             else if (act == Act.Walk) hx += pose.Frame == 0 || pose.Frame == 3 ? 1.2 : -0.8;
             else if (act == Act.Crouch) { hx += 0.6; hy += 1; }
             if (!air && (act == Act.Stand || act == Act.Crouch || act == Act.Walk || act == Act.Cling))
@@ -245,7 +250,8 @@ namespace WindoX11Toys.XBirds
             p.Reduce(body, head);
             p.SetFrame(bx, by, angle);
             if (!open) fig.Feathers(p, wing);
-            else { WingFeathers(p, near, wing); }
+            else WingFeathers(p, near, wing);
+            if (fig.Skin != null) BareSkin(p, body, head, hx, hy, r, f, look == Look.Front);
             p.Surround();
             DrawEyes(p, hx, hy, tilt * f, r, f, look, act == Act.Sleep, head);
             DrawLegs(p, pose, bx, by, angle, leg, h);
@@ -321,6 +327,7 @@ namespace WindoX11Toys.XBirds
         void BentNeck(Painter p, double cx, double cy, double l, double h, double r, double degrees)
         {
             const int parts = 8;
+            neck.Clear();
             double a = degrees * Math.PI / 180, x0 = 0.5 * l, y0 = -0.15 * h, dx = cx - x0, dy = cy - y0;
             // The same way without the slant of the body.
             double ahead = dx * Math.Cos(a) + dy * Math.Sin(a) + 0.5 * r, bendX = x0 + ahead * Math.Cos(a), bendY = y0 + ahead * Math.Sin(a);
@@ -330,6 +337,7 @@ namespace WindoX11Toys.XBirds
                 double t = (double)i / parts, u = 1 - t, x = u * u * x0 + 2 * u * t * bendX + t * t * cx, y = u * u * y0 + 2 * u * t * bendY + t * t * cy;
                 double sx = u * (bendX - x0) + t * (cx - bendX), sy = u * (bendY - y0) + t * (cy - bendY), d = Math.Max(0.1, Math.Sqrt(sx * sx + sy * sy));
                 double w = fig.Neck * r * (1 + 1.5 * u * u);
+                neck.Add(p.At(x, y));
                 shape[2 * i] = x - sy / d * w;
                 shape[2 * i + 1] = y + sx / d * w;
                 shape[4 * parts + 2 - 2 * i] = x + sy / d * w;
@@ -343,6 +351,7 @@ namespace WindoX11Toys.XBirds
         void NeckLaidBack(Painter p, int body, double cx, double cy, double l, double h, double r)
         {
             const int parts = 12;
+            neck.Clear();
             double x0 = 0.62 * l, y0 = -0.2 * h, x1 = 1.35 * l, y1 = -1.0 * h, x2 = 0.95 * l, y2 = cy - 2.6 * r;
             var shape = new double[4 * parts + 4];
             for (int i = 0; i <= parts; i++)
@@ -350,18 +359,59 @@ namespace WindoX11Toys.XBirds
                 double t = (double)i / parts, u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
                 double sx = u * u * (x1 - x0) + 2 * u * t * (x2 - x1) + t * t * (cx - x2), sy = u * u * (y1 - y0) + 2 * u * t * (y2 - y1) + t * t * (cy - y2), s = Math.Max(0.1, Math.Sqrt(sx * sx + sy * sy));
                 double x = a * x0 + b * x1 + c * x2 + d * cx, y = a * y0 + b * y1 + c * y2 + d * cy, w = fig.Neck * r * (0.92 + 1.3 * u * u);
+                neck.Add(p.At(x, y));
                 shape[2 * i] = x - sy / s * w;
                 shape[2 * i + 1] = y + sx / s * w;
                 shape[4 * parts + 2 - 2 * i] = x + sy / s * w;
                 shape[4 * parts + 3 - 2 * i] = y - sx / s * w;
             }
             p.Extend(fig.Body, shape);
+            if (fig.Skin != null) return;
             // The part next to the head.
             int from = 7;
             var upper = new double[4 * (parts - from) + 4];
             Array.Copy(shape, 2 * from, upper, 0, upper.Length);
             p.Patch(body, fig.LongNeck, upper);
         }
+
+        // Thin, hairy feathers on the upper neck, with more and more skin between them. It ends nowhere sharply.
+        void BareSkin(Painter p, int body, int head, double hx, double hy, double r, double f, bool front)
+        {
+            var way = new double[neck.Count];          // to the head
+            for (int i = neck.Count - 2; i >= 0; i--) way[i] = way[i + 1] + Distance(neck[i], neck[i + 1]);
+            p.Each(body, (x, y, tone, color) =>
+            {
+                double best = double.MaxValue, along = 0, across = 0;
+                for (int i = 0; i + 1 < neck.Count; i++)
+                {
+                    double dx = neck[i + 1][0] - neck[i][0], dy = neck[i + 1][1] - neck[i][1], length = Math.Max(0.01, dx * dx + dy * dy);
+                    double t = Math.Max(0, Math.Min(1, ((x - neck[i][0]) * dx + (y - neck[i][1]) * dy) / length)), ax = x - neck[i][0] - t * dx, ay = y - neck[i][1] - t * dy, d = ax * ax + ay * ay;
+                    if (d >= best) continue;
+                    best = d;
+                    along = way[i] + t * (way[i + 1] - way[i]);
+                    across = (ax * dy - ay * dx) / Math.Sqrt(length);
+                }
+                double bare = 1 - (along - 3) / (0.62 * way[0]);
+                return best > r * r ? color : Through(color, tone, Math.Min(1, bare), across, along);
+            });
+            double cx = front ? 0 : -0.25 * r * f, cy = (front ? 0.75 : 0.45) * r;
+            p.Each(head, (x, y, tone, color) =>
+            {
+                double dx = (x - hx - cx) / (0.85 * r), dy = (y - hy - cy) / (0.6 * r);
+                return Through(color, tone, 1.1 - dx * dx - dy * dy, x - hx, y - hy);
+            });
+        }
+
+        int Through(int color, int tone, double bare, double across, double along)
+        {
+            if (bare <= 0) return color;
+            // Every feather covers a few dots along the neck.
+            int column = (int)Math.Floor(across + 50), place = (int)Math.Floor((along + 60 + column * 1.7) / 3), mix = (column * 7 + place * 5) % 8;
+            double feather = mix < 2 ? 0.15 : mix < 5 ? 0.55 : 0.9;
+            return Ramp.Mix(color, fig.Skin.Colors[Math.Min(Ramp.Light, tone)], Math.Min(0.8, bare * 1.1) * feather);
+        }
+
+        static double Distance(double[] a, double[] b) { return Math.Sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1])); }
 
         int OpenWing(Painter p, WingShape w, bool behind)
         {
@@ -488,6 +538,7 @@ namespace WindoX11Toys.XBirds
                 p.Line(-0.85 * fig.Long - fig.Tail - 4, 0.3 * h, -0.85 * fig.Long - fig.Tail - 7, 0.3 * h + 1, dark, 0);
                 return;
             }
+            if (act < Act.Fly && fig.Pace > 0) { LongLegs(p, act, (double)pose.Frame / fig.Steps, leg); return; }
             if (act >= Act.Fly || leg < 1.2) { if (act < Act.Fly) p.Line(-1, -0.5, 3, -0.5, fig.LegColor, 0); return; }
             double hip = -0.1 * fig.Long, stride = fig.Leg * 0.8 + 1;
             for (int i = 0; i < 2; i++)
@@ -503,6 +554,56 @@ namespace WindoX11Toys.XBirds
                 p.Line(x, -leg - 2, foot, -1 - lift, color, 0);
                 if (fig.LegWide) p.Line(x + 1, -leg - 2, foot + 1, -1 - lift, color, 0);
                 p.Line(foot - 1, -0.5 - lift, foot + 2, -0.5 - lift, color);
+            }
+        }
+
+        // What looks like a knee that bends backwards is the ankle. The knee is hidden in the feathers.
+        void LongLegs(Painter p, Act act, double cycle, double leg)
+        {
+            const double ground = 0.6;                 // part of the cycle in which a foot stands
+            double inside = 0.32 * fig.Leg, shin = 0.74 * fig.Leg, foot = 0.55 * fig.Leg, hipX = -0.1 * fig.Long, hipY = -leg - inside;
+            if (act == Act.Walk) hipY += 0.6 * Math.Cos(4 * Math.PI * (cycle - 0.05));
+            int dark = Ramp.Mix(fig.LegColor, 0x201828, 0.4);
+            for (int i = 0; i < 2; i++)
+            {
+                int color = i == 0 ? dark : fig.LegColor;
+                double x = hipX + (i == 0 ? 1.8 : -0.8), toeX = x + 0.6, toeY = -1, bent = 0, down = 0;     // how much the toes hang
+                if (act == Act.Walk)
+                {
+                    double t = (cycle + 0.5 * i) % 1, reach = 0.5 * ground * fig.Pace;
+                    if (t < ground)
+                    {
+                        toeX = x + 1 + reach * (1 - 2 * t / ground);
+                        // The heel comes up first.
+                        bent = Math.Max(0, t / ground - 0.8) * 5;
+                        toeY -= bent * 0.09 * fig.Leg;
+                    }
+                    else
+                    {
+                        // Pulled up behind, and stretched out in front.
+                        double u = (t - ground) / (1 - ground), s = u * u * (3 - 2 * u);
+                        toeX = x + 1 + reach * (2 * s - 1);
+                        toeY -= fig.Leg * (0.09 * (1 - u) + 0.40 * Math.Sin(Math.PI * Math.Pow(u, 0.8)) * (1 - 0.45 * u));
+                        down = Math.Max(0, 1 - 1.5 * u);
+                    }
+                }
+                double dx = toeX - x, dy = toeY - hipY, d = Math.Sqrt(dx * dx + dy * dy), most = shin + foot - 0.05;
+                double part = d >= most ? shin / (shin + foot) * d : (d * d + shin * shin - foot * foot) / (2 * d), off = d >= most ? 0 : Math.Sqrt(Math.Max(0, shin * shin - part * part));
+                double ankleX = x + (dx * part - dy * off) / d, ankleY = Math.Min(-1.5, hipY + (dy * part + dx * off) / d);
+                p.Line(x, hipY, ankleX, ankleY, color, 0);
+                p.Line(ankleX, ankleY, toeX, toeY, color, 0);
+                if (fig.LegWide)
+                {
+                    // Feathers on the upper part.
+                    int feathers = fig.Body.Colors[i == 0 ? Ramp.Outline : Ramp.Shadow];
+                    double midX = x + 0.66 * (ankleX - x), midY = hipY + 0.66 * (ankleY - hipY);
+                    p.Line(x + 1, hipY, ankleX + 1, ankleY, color, 0);
+                    p.Line(ankleX + 1, ankleY, toeX + 1, toeY, color, 0);
+                    for (int k = -1; k <= 2; k++) p.Line(x + k, hipY, midX + (k < 0 ? 0 : k > 1 ? 1 : k), midY - (k < 0 || k > 1 ? 1.5 : 0), feathers, 0);
+                }
+                double toes = Math.Max(2, 0.2 * fig.Leg), tipX = toeX + toes * (1 - 0.7 * down), tipY = Math.Min(-0.5, bent > 0 ? -0.5 : toeY + 0.5 + toes * 0.9 * down);
+                if (bent == 0 && down == 0 && toeY > -1.6) p.Line(toeX - 1, -0.5, toeX + toes, -0.5, color);
+                else p.Line(toeX, toeY, tipX, tipY, color);
             }
         }
 

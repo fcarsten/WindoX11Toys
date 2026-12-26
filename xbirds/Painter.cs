@@ -302,6 +302,14 @@ namespace WindoX11Toys.XBirds
         /// <summary>Mixes a colour into a dot of a part.</summary>
         public void Tint(double x, double y, int color, double much) { Along(x, y, x, y, d => { if (colors[d] >= 0) colors[d] = Ramp.Mix(colors[d], color, much); }); }
 
+        /// <summary>Changes the dots of a part one by one.</summary>
+        /// <param name="change">Gets the middle of the dot, its shade and its colour, and returns the new colour.</param>
+        public void Each(int of, Func<double, double, int, int, int> change)
+        {
+            for (int d = 0; d < colors.Length; d++)
+                if (dotPart[d] == of) colors[d] = change(d % Width + Left + 0.5, d / Width + Top + 0.5, dotTone[d], colors[d]);
+        }
+
         void Along(double x0, double y0, double x1, double y1, Action<int> each)
         {
             double[] a = At(x0, y0), b = At(x1, y1);

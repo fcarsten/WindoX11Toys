@@ -661,7 +661,7 @@ namespace WindoX11Toys.XBirds
 
         public Ibis()
         {
-            Long = 12.5; High = 6.8; Stance = 14; HeadSize = 3.7; HeadLong = 1.1; NeckX = 1.12; NeckY = -2.0; Neck = 0.66; NeckOut = 0.5; LongNeck = Black; SmallEye = true; Tail = 4; TailWidth = 4; TailEnd = 5; Leg = 10.5; Beak = 11; BeakHigh = 2.4; Span = 27; Chord = 11.5;
+            Long = 12.5; High = 6.8; Stance = 14; HeadSize = 3.7; HeadLong = 1.1; NeckX = 1.12; NeckY = -2.0; Neck = 0.66; NeckOut = 0.5; LongNeck = Black; SmallEye = true; Tail = 4; TailWidth = 4; TailEnd = 5; Leg = 10.5; Pace = 23; Steps = 12; Beak = 11; BeakHigh = 2.4; Span = 27; Chord = 11.5;
             Body = white; Belly = white; Head = Black; Wing = white; Flight = white; TailColor = Black; BeakColor = Black; LegColor = 0x8A5A58; EyeColor = 0x7A4A3C;
         }
 
@@ -697,18 +697,16 @@ namespace WindoX11Toys.XBirds
 
     internal sealed class Emu : Figure
     {
-        static readonly Ramp brown = new Ramp(0x7A6450), dark = new Ramp(0x54443A), blue = new Ramp(0x7C94A8);
+        static readonly Ramp brown = new Ramp(0x7A6450), dark = new Ramp(0x54443A), blue = new Ramp(0x6E9CC0);
 
         public Emu()
         {
-            Long = 16; High = 11; Stance = 8; HeadSize = 4; NeckX = 1.5; NeckY = -2.5; Neck = 0.62; NeckBent = true; LongNeck = blue; Tail = 0; Leg = 17; LegWide = true; Beak = 4; BeakHigh = 2.4; Hook = 0.2; Span = 10; Chord = 8;
+            Long = 16; High = 11; Stance = 8; HeadSize = 4; NeckX = 1.5; NeckY = -2.5; Neck = 0.62; NeckBent = true; LongNeck = brown; Skin = blue; Tail = 0; Leg = 17; LegWide = true; Pace = 33; Steps = 12; Beak = 4; BeakHigh = 2.4; Hook = 0.2; Span = 10; Chord = 8;
             Body = brown; Belly = new Ramp(0x907A62); Head = dark; Wing = brown; Flight = dark; TailColor = brown; BeakColor = Black; LegColor = 0x6E665E; EyeColor = 0xE09040;
         }
 
         public override void MarkBody(Painter p, int body)
         {
-            p.Patch(body, blue, new[] { 1.02 * Long, -4 * High, 2 * Long, -4 * High, 2 * Long, -1.65 * High, 0.95 * Long, -1.75 * High }, false);
-            p.Patch(body, blue, new[] { 1.1 * Long, 1.5 * High, 3 * Long, 1.0 * High, 3 * Long, 5 * High, 1.1 * Long, 5 * High }, false);       // with the head down
             p.Patch(body, dark, new[] { -1.4 * Long, 0.5 * High, -0.3 * Long, 0.72 * High, 0.4 * Long, 0.8 * High, 0.4 * Long, 2 * High, -1.4 * Long, 2 * High }, false);
         }
 
@@ -722,9 +720,6 @@ namespace WindoX11Toys.XBirds
             }
         }
 
-        public override void MarkHead(Painter p, int head, double r, double f) { p.Patch(head, blue, Painter.Oval(-0.2 * r * f, 0.5 * r, 0.6 * r, 0.42 * r)); }
-        public override void MarkFace(Painter p, int head, double r) { p.Patch(head, blue, Painter.Oval(0, 0.8 * r, 0.8 * r, 0.4 * r)); }
-
         public override void Crest(Painter p, double r, double f)
         {
             p.Add(dark, new[] { 0.5 * r * f, -0.7 * r, 0.1 * r * f, -1.5 * r, -0.5 * r * f, -1.35 * r, -1.1 * r * f, -1.3 * r, -1.2 * r * f, -0.4 * r, -0.6 * r * f, 0.2 * r }, false);
@@ -737,7 +732,7 @@ namespace WindoX11Toys.XBirds
 
         public EmuChick()
         {
-            Long = 6; High = 4.4; Stance = 14; HeadSize = 3; NeckX = 0.95; NeckY = -1.6; Neck = 0.75; Tail = 0; Leg = 6; Beak = 2.2; BeakHigh = 1.5; Span = 4; Chord = 3;
+            Long = 6; High = 4.4; Stance = 14; HeadSize = 3; NeckX = 0.95; NeckY = -1.6; Neck = 0.75; Tail = 0; Leg = 6; Pace = 13; Steps = 8; Beak = 2.2; BeakHigh = 1.5; Span = 4; Chord = 3;
             Body = cream; Belly = new Ramp(0xEEE2C8); Head = cream; Wing = cream; Flight = cream; TailColor = cream; BeakColor = new Ramp(0x6E5648); LegColor = 0x7A6A5C;
         }
 

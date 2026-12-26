@@ -33,6 +33,12 @@ namespace WindoX11Toys.XBirds
         public bool Straight;
         /// <summary>It never stands on the ground, so its tail can hang down lower than its feet.</summary>
         public bool Upright;
+        /// <summary>Of a bird with long legs that bend when it walks: how far it gets with a full cycle, in dots. 0 for simple legs.</summary>
+        public double Pace;
+        /// <summary>How many pictures there are of a full cycle of walking.</summary>
+        public int Steps = BirdArt.Steps;
+        /// <summary>Bare skin on the upper neck and the cheeks, that shines through thin feathers.</summary>
+        public Ramp Skin;
         /// <summary>Of a long neck that it lays back to preen and to sleep: the upper part.</summary>
         public Ramp LongNeck;
         /// <summary>Of a bird of prey from above, if it differs from the head.</summary>

@@ -202,7 +202,7 @@ xbirds shows another one of the row.
 | Row | Frames | What it shows |
 |---|---|---|
 | `stand` | 6 | The bird stands. Only the head differs: ahead, up, down, at the viewer, back over the shoulder, back and up. |
-| `walk` | any (4) | One full cycle, both feet. The bird stays in place in the cell. Not used with `hops = yes`: then it changes between `crouch` in the air and `stand`. |
+| `walk` | any (4; 12 for the ibis and the emu, 8 for its chicks) | One full cycle, both feet. The bird stays in place in the cell. Not used with `hops = yes`: then it changes between `crouch` in the air and `stand`. |
 | `peck` | 2 | Head low and looking, beak on the ground. |
 | `preen` | any (2) | Cleans its feathers, with the head turned back. |
 | `crouch` | 1 | Ducks, before it takes off. Birds like the partridge and the chick also freeze like this. |
