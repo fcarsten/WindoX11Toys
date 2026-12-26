@@ -204,7 +204,7 @@ namespace WindoX11Toys.XBirds
         Spot FindSpot(Bird b, IntPtr not = default(IntPtr))
         {
             Spot s = new Spot();
-            if (b.Kind.Clings && rnd.NextDouble() < 0.85 && FindSide(b, not, out s)) return s;
+            if (WantsSide(b, not, out s)) return s;
             for (int i = 0; i < 6; i++)
             {
                 Ledge l = PickLedge(b.Kind, not);
@@ -213,6 +213,12 @@ namespace WindoX11Toys.XBirds
             // Everything is taken. On the ground it does not matter.
             int f = rnd.Next(floors.Count);
             return new Spot { X = floors[f].Left + floors[f].Width * (0.1 + 0.8 * rnd.NextDouble()), Y = ground[f] };
+        }
+
+        bool WantsSide(Bird b, IntPtr not, out Spot spot)
+        {
+            spot = new Spot();
+            return b.Kind.Clings && rnd.NextDouble() < b.Kind.Sides && FindSide(b, not, out spot);
         }
 
         // Low, to have a way up.
@@ -251,7 +257,14 @@ namespace WindoX11Toys.XBirds
             double scale = ScaleAt(first.X, first.Y), x = first.X, y = first.Y;
             IntPtr from = first.Window;
             if (first.Kind.Soars) { first.Soar(); return; }
-            if (first.Kind.Clings) { first.FlyTo(FindSpot(first, rnd.Next(3) == 0 ? IntPtr.Zero : from)); return; }
+            if (first.Kind.Clings)
+            {
+                // One that rarely does so stays with the others otherwise.
+                Spot side;
+                IntPtr not = rnd.Next(3) == 0 ? IntPtr.Zero : from;
+                if (WantsSide(first, not, out side)) { first.FlyTo(side); return; }
+                if (first.Kind.Sides > 0.5) { first.FlyTo(FindSpot(first, not)); return; }
+            }
             Ledge to = PickLedge(first.Kind, from);
             double around = SomewhereOn(to);
             for (int i = 0; !IsSafeWay(x, y, around, to.Y); i++)
@@ -273,6 +286,7 @@ namespace WindoX11Toys.XBirds
             if (floors.Count == 0) return;
             WatchPointer(dt);
             ComeAndGo(dt);
+            WatchForRaid(dt);
             Flock.Update(dt);
             foreach (Bird b in Birds) b.Update(dt, this);
             Birds.RemoveAll(b => b.Gone || (b.Leader != null && b.Leader.Gone));

@@ -72,6 +72,8 @@ namespace WindoX11Toys.XBirds
             }
         }
 
+        static string Day(int day) { return (day / 100).ToString("00") + "-" + (day % 100).ToString("00"); }
+
         static void Write(string folder, Kind k)
         {
             var art = new BirdArt(k.Figure(), 1);
@@ -111,6 +113,13 @@ namespace WindoX11Toys.XBirds
             if (k.YoungName != null) { add("young", k.YoungName); add("chicks", k.Chicks); }
             if (k.Flies) { add("speed", k.Speed); add("beat", k.Beat); add("bounds", k.Bounds); add("perches", k.Perches); }
             if (k.Flies && !k.Soars) add("flocks", k.Flocks);
+            if (k.Clings) { add("sides", k.Sides); add("taps", k.Taps); }
+            if (k.Swoops)
+            {
+                add("swoops", true);
+                add("season", k.SeasonFrom == 0 ? "always" : Day(k.SeasonFrom) + " " + Day(k.SeasonTo));
+                add("takes", k.Takes.ToString().ToLowerInvariant());
+            }
             if (!k.Soars) { add("pace", k.Pace); add("stride", k.Stride); add("hops", k.Hops); }
             add("notice", k.Notice);
             add("shy", k.Shy);

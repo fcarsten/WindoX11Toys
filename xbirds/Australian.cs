@@ -1,3 +1,5 @@
+using System;
+
 namespace WindoX11Toys.XBirds
 {
     // The birds of the Australian theme.
@@ -93,8 +95,22 @@ namespace WindoX11Toys.XBirds
     {
         public Magpie()
         {
-            Long = 11; High = 6.6; Stance = 24; HeadSize = 4.7; NeckX = 0.92; NeckY = -0.95; Neck = 0.86; Tail = 9; TailWidth = 4.5; TailEnd = 5; Leg = 6; Beak = 6.2; BeakHigh = 2.5; Hook = 0.3; Span = 26; Chord = 11.5;
-            Body = Black; Belly = Black; Head = Black; Wing = Black; Flight = Black; TailColor = White; BeakColor = new Ramp(0x4A5464, 0x8A98AC, 0xC0CCDA, 0xDCE4EC, 0xF4F8FA); LegColor = 0x4A4854; EyeColor = 0xB0542C;
+            Long = 11.5; High = 6.2; Stance = 30; HeadSize = 4.7; HeadLong = 1.14; HeadFlat = 0.88; NeckX = 1.0; NeckY = -0.72; Neck = 1.0; SmallEye = true; Tail = 9; TailWidth = 4.5; TailEnd = 5; Leg = 6; Beak = 7.6; BeakHigh = 3.4; Span = 26; Chord = 11.5;
+            Body = Black; Belly = Black; Head = Black; Wing = Black; Flight = Black; TailColor = White; BeakColor = new Ramp(0x4A5464, 0x8A98AC, 0xC0CCDA, 0xDCE4EC, 0xF4F8FA); LegColor = 0x4A4854; EyeColor = 0xC8602C;
+        }
+
+        // A long wedge with a dark tip, that goes on from the flat forehead.
+        public override void Bill(Painter p, double r, double f)
+        {
+            double at = 0.85 * r, w = BeakHigh / 2, end = at + Beak;
+            int bill = p.Add(BeakColor, new[] { at * f, -w - 0.3, (at + Beak * 0.6) * f, -w * 0.55, end * f, 0.5, (at + Beak * 0.8) * f, 1.2, (at + Beak * 0.4) * f, w, at * f, w }, false, false, false);
+            p.Patch(bill, Black, new[] { (end - 2.4) * f, -9, (end + 2) * f, -9, (end + 2) * f, 9, (end - 2.4) * f, 9.0 }, false);
+        }
+
+        public override void BillFront(Painter p, double r)
+        {
+            int bill = p.Add(BeakColor, new[] { -1.6, 0.05 * r, 1.6, 0.05 * r, 0.6, 0.05 * r + 4.2, -0.6, 0.05 * r + 4.2 }, false, false, false);
+            p.Patch(bill, Black, new[] { -5, 0.05 * r + 3, 5, 0.05 * r + 3, 5, 9, -5, 9.0 }, false);
         }
 
         public override void MarkBody(Painter p, int body)
@@ -218,8 +234,20 @@ namespace WindoX11Toys.XBirds
 
         public Cockatoo()
         {
-            Long = 12; High = 8; Stance = 38; HeadSize = 5.6; NeckX = 0.86; NeckY = -0.8; Neck = 0.95; Tail = 8; TailWidth = 5; TailEnd = 6; Leg = 2.8; Beak = 3; BeakHigh = 4.6; Hook = 2; Span = 29; Chord = 14;
+            Long = 12.5; High = 6.5; Stance = 44; HeadSize = 5.4; NeckX = 0.9; NeckY = -0.72; Neck = 0.92; Shoulders = 0.4; Tail = 9; TailWidth = 4.5; TailEnd = 5.5; Leg = 2.8; Beak = 4.8; BeakHigh = 6.6; Hook = 2; Span = 29; Chord = 14;
             Body = white; Belly = white; Head = white; Wing = white; Flight = white; TailColor = white; BeakColor = Black; LegColor = 0x5A5864;
+        }
+
+        // High and round, with the tip bent down and in.
+        public override void Bill(Painter p, double r, double f)
+        {
+            double at = 0.66 * r, y = 0.1 * r;
+            p.Add(BeakColor, new[] { at * f, y - 3.2, (at + 3.4) * f, y - 2.8, (at + 5.6) * f, y - 0.6, (at + 5.8) * f, y + 1.8, (at + 4.6) * f, y + 4.4, (at + 4.0) * f, y + 2.6, (at + 2.8) * f, y + 3.4, at * f, y + 3.2 }, false, false, false);
+        }
+
+        public override void BillFront(Painter p, double r)
+        {
+            p.Add(BeakColor, new[] { -1.8, 0, 1.8, 0, 2.6, 1.8, 1.8, 3.8, 0.5, 5.4, -0.5, 5.4, -1.8, 3.8, -2.6, 1.8 }, false, false, false);
         }
 
         public override void MarkHead(Painter p, int head, double r, double f) { p.Patch(head, wash, Painter.Oval(-0.2 * r * f, 0.35 * r, 0.35 * r, 0.28 * r)); }
@@ -459,9 +487,23 @@ namespace WindoX11Toys.XBirds
 
         public Eagle()
         {
-            Long = 15; High = 8.2; Stance = 50; HeadSize = 5.4; NeckX = 0.98; NeckY = -0.42; Neck = 0.95; Tail = 13; TailWidth = 5; TailEnd = 5; Leg = 5; Beak = 4; BeakHigh = 3.4; Hook = 2; Span = 38; Chord = 15; Fingers = true; Wedge = true;
+            Long = 15; High = 8.4; Stance = 60; HeadSize = 5.2; HeadLong = 1.2; HeadFlat = 0.84; NeckX = 1.08; NeckY = -0.22; Neck = 1.02; Shoulders = 1; Trousers = true; Brow = true; Tail = 13; TailWidth = 5; TailEnd = 5; Leg = 6; Beak = 6.4; BeakHigh = 4.6; Hook = 2.6; Span = 38; Chord = 15; Fingers = true; Wedge = true;
             Body = soot; Belly = soot; Head = soot; Wing = soot; Flight = dark; TailColor = dark; BeakColor = new Ramp(0x4A443C, 0x9C8C74, 0xD0BC98, 0xE8DCC0, 0xFFFFFF); LegColor = 0xD8CCA8; EyeColor = 0xB87838;
             Back = soot; Tips = dark; Under = new Ramp(0x4C3A30); Bars = bar; Edge = tawny;
+        }
+
+        // Heavy, straight at first, and then with a sharp hook.
+        public override void Bill(Painter p, double r, double f)
+        {
+            double at = 0.8 * r, y = 0.15 * r;
+            int bill = p.Add(BeakColor, new[] { at * f, y - 2.5, (at + 3.4) * f, y - 2.4, (at + 5.6) * f, y - 1.2, (at + 6.6) * f, y + 1.0, (at + 6.2) * f, y + 3.1, (at + 5.2) * f, y + 1.8, (at + 3.4) * f, y + 1.7, at * f, y + 2.0 }, false, false, false);
+            p.Patch(bill, Black, new[] { (at + 4.8) * f, -9, (at + 12) * f, -9, (at + 12) * f, 12, (at + 4.8) * f, 12.0 }, false);
+        }
+
+        public override void BillFront(Painter p, double r)
+        {
+            int bill = p.Add(BeakColor, new[] { -1.9, 0, 1.9, 0, 1.7, 2.4, 0.5, 5.2, -0.5, 5.2, -1.7, 2.4 }, false, false, false);
+            p.Patch(bill, Black, new[] { -5, 3, 5, 3, 5, 12, -5, 12.0 }, false);
         }
 
         public override void MarkBody(Painter p, int body) { p.Patch(body, tawny, new[] { 0.55 * Long, -3 * High, 1.0 * Long, -3 * High, 0.95 * Long, -0.55 * High, 0.45 * Long, -0.5 * High }, false); }
@@ -485,6 +527,46 @@ namespace WindoX11Toys.XBirds
                 double x = (-0.5 + 0.5 * (i % 3)) * w + (i / 3 % 2) * 0.2 * w, y = (-0.4 + 0.4 * (i / 3)) * v;
                 p.Crease(body, x, y, x, y + 1, 1);
             }
+        }
+    }
+
+    internal sealed class Ibis : Figure
+    {
+        static readonly Ramp white = new Ramp(0x5A5660, 0xBEBCC0, 0xECE8E0, 0xF9F6EE, 0xFFFFFF);
+
+        public Ibis()
+        {
+            Long = 12.5; High = 6.8; Stance = 14; HeadSize = 3.7; HeadLong = 1.1; NeckX = 1.12; NeckY = -2.0; Neck = 0.66; NeckOut = 0.5; SmallEye = true; Tail = 4; TailWidth = 4; TailEnd = 5; Leg = 10.5; Beak = 11; BeakHigh = 2.4; Span = 27; Chord = 11.5;
+            Body = white; Belly = white; Head = Black; Wing = white; Flight = white; TailColor = Black; BeakColor = Black; LegColor = 0x8A5A58; EyeColor = 0x7A4A3C;
+        }
+
+        // Long and bent down like a sickle.
+        public override void Bill(Painter p, double r, double f)
+        {
+            double at = 0.7 * r;
+            p.Add(BeakColor, new[] { at * f, -1.3, (at + 4.5) * f, -0.7, (at + 8.5) * f, 1.6, (at + 11) * f, 5.6, (at + 10) * f, 5.8, (at + 7.4) * f, 3.0, (at + 4) * f, 1.2, at * f, 1.3 }, false, false, false);
+        }
+
+        public override void BillFront(Painter p, double r) { p.Add(BeakColor, new[] { -1.1, 0.2 * r, 1.1, 0.2 * r, 0.9, 6, 0.5, 9.5, -0.5, 9.5, -0.9, 6 }, false, false, false); }
+
+        public override void MarkBody(Painter p, int body)
+        {
+            // The bare neck, to about half way down.
+            p.Patch(body, Black, new[] { 0.95 * Long, -4 * High, 3 * Long, -4 * High, 3 * Long, 0.6 * High, 1.25 * Long, 0.2 * High, 1.1 * Long, -1.0 * High, 0.8 * Long, -1.3 * High }, false);
+        }
+
+        public override void MarkWing(Painter p, int wing)
+        {
+            // Black plumes hang over the tail.
+            p.Patch(wing, Black, new[] { -0.72 * Long, -2 * High, -0.55 * Long, 2 * High, -3 * Long, 2 * High, -3 * Long, -2 * High }, false);
+        }
+
+        public override void MarkHead(Painter p, int head, double r, double f) { p.Patch(head, new Ramp(0x6A4A50), new[] { -0.5 * r * f, -1.3 * r, -0.75 * r * f, -1.3 * r, -0.95 * r * f, 1.3 * r, -0.6 * r * f, 1.3 * r }, false); }
+        public override void MarkOpen(Painter p, int wing, WingShape w) { p.Patch(wing, Black, w.Map(0.84, -0.2, 1.3, -0.2, 1.3, 1.2, 0.72, 1.2), false); }
+
+        public override void MarkFront(Painter p, int body, double w, double v)
+        {
+            p.Patch(body, Black, new[] { -0.6 * w, -3 * v, 0.6 * w, -3 * v, 0.5 * w, -0.72 * v, 0, -0.6 * v, -0.5 * w, -0.72 * v }, false);
         }
     }
 

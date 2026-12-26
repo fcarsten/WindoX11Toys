@@ -166,7 +166,7 @@ namespace WindoX11Toys.XBirds
             double[] n = p.At(fig.NeckX * l, fig.NeckY * h);
             double hx = n[0], hy = n[1], tilt = 0, f = 1;
             Look look = pose.Look;
-            if (air) { double[] q = p.At(0.98 * l, -0.32 * h); hx = q[0]; hy = q[1]; tilt = act == Act.Brake || act == Act.Strike ? -10 : angle * 0.7; }
+            if (air) { double[] q = p.At((0.98 + fig.NeckOut) * l, -0.32 * h); hx = q[0]; hy = q[1]; tilt = act == Act.Brake || act == Act.Strike ? -10 : angle * 0.7; }
             else if (act == Act.Peck)
             {
                 double[] q = p.At(l, 0);
@@ -196,6 +196,13 @@ namespace WindoX11Toys.XBirds
             }
             else look = Look.Ahead;
 
+            if (fig.Trousers && !air && act != Act.Cling && leg > 2)
+            {
+                double hip = -0.1 * fig.Long;
+                p.SetFrame(0, 0, 0);
+                p.Add(fig.Wing, new[] { hip - 3.4, -leg - 3, hip + 5.4, -leg - 3, hip + 4.2, -leg * 0.55, hip + 2.6, -1.4, hip - 0.4, -1.4, hip - 1.8, -leg * 0.6 });
+                p.SetFrame(bx, by, angle);
+            }
             int body = p.Add(fig.Body, BodyShape(l, h * fat));
             // The neck belongs to the body, so that they share their marks.
             double[] c = Local(p, hx, hy, bx, by, angle);
@@ -236,14 +243,12 @@ namespace WindoX11Toys.XBirds
             {
                 head = p.Add(fig.Head, Painter.Oval(0, 0, r, r * 0.96), true, true);
                 fig.MarkFace(p, head, r);
-                double w = Math.Max(0.9, fig.BeakHigh * 0.45);
-                p.Add(fig.BeakColor, new[] { -w, 0.12 * r, w, 0.12 * r, 0.25, 0.12 * r + Math.Min(3, fig.Beak * 0.7) + fig.Hook * 0.3, -0.25, 0.12 * r + Math.Min(3, fig.Beak * 0.7) + fig.Hook * 0.3 }, false, false, false);
+                fig.BillFront(p, r);
             }
             else
             {
-                double b = fig.Beak, w = fig.BeakHigh / 2, at = 0.88 * r;
-                p.Add(fig.BeakColor, new[] { at * f, -w, (at + b * 0.6) * f, -w * 0.6 + 0.1, (at + b + 0.3) * f, 0.2 + fig.Hook, (at + b * 0.55) * f, w * 0.7 + fig.Hook * 0.15, at * f, w }, false, false, false);
-                head = p.Add(fig.Head, Painter.Oval(0, 0, r * 1.02, r * 0.95), true, edge);
+                fig.Bill(p, r, f);
+                head = p.Add(fig.Head, Painter.Oval(0, 0, r * 1.02 * fig.HeadLong, r * 0.95 * fig.HeadFlat), true, edge);
                 fig.MarkHead(p, head, r, f);
             }
             return head;
@@ -255,10 +260,11 @@ namespace WindoX11Toys.XBirds
             return new[] { dx * Math.Cos(a) - dy * Math.Sin(a), dx * Math.Sin(a) + dy * Math.Cos(a) };
         }
 
-        static double[] BodyShape(double l, double h)
+        double[] BodyShape(double l, double h)
         {
-            return new[] { 1.0 * l, -0.12 * h, 0.72 * l, -0.78 * h, 0.15 * l, -0.98 * h, -0.45 * l, -0.76 * h, -0.98 * l, -0.32 * h, -1.02 * l, 0.02 * h,
-                -0.55 * l, 0.66 * h, 0.08 * l, 1.0 * h, 0.62 * l, 0.84 * h, 0.95 * l, 0.36 * h };
+            double s = fig.Shoulders;
+            return new[] { 1.0 * l, -0.12 * h, 0.72 * l, -(0.78 + 0.14 * s) * h, 0.15 * l, -0.98 * h, -0.45 * l, -(0.76 - 0.1 * s) * h, -0.98 * l, -0.32 * h, -1.02 * l, 0.02 * h,
+                -0.55 * l, (0.66 - 0.2 * s) * h, 0.08 * l, (1 - 0.08 * s) * h, 0.62 * l, (0.84 + 0.2 * s) * h, 0.95 * l, (0.36 + 0.2 * s) * h };
         }
 
         void NeckShape(Painter p, double cx, double cy, double l, double h, double r)
@@ -304,14 +310,15 @@ namespace WindoX11Toys.XBirds
                 }
                 Eye(p, -x, -0.12 * r, r, false);
                 Eye(p, x, -0.12 * r, r, false);
+                if (fig.Brow) for (int side = -1; side <= 1; side += 2) p.Line(side * (x + 1), -0.12 * r - 2, side * (x - 1), -0.12 * r - 1, Figure.Eye);
                 return;
             }
             double ex = 0.34 * r * f, ey = -0.16 * r;
             if (closed) { p.Line(ex - 1, ey + 0.5, ex + 1, ey + 0.5, Figure.Eye); return; }
-            Eye(p, ex, ey, r, true);
+            Eye(p, ex, ey, r, true, f);
         }
 
-        void Eye(Painter p, double x, double y, double r, bool large)
+        void Eye(Painter p, double x, double y, double r, bool large, double f = 1)
         {
             if (!large)
             {
@@ -324,7 +331,14 @@ namespace WindoX11Toys.XBirds
             p.SetFrame(0, 0, 0);
             if (fig.HeadSize >= 4)
             {
-                if (fig.EyeColor >= 0)
+                if (fig.Brow || fig.SmallEye)
+                {
+                    int to = f < 0 ? -1 : 1;
+                    p.Dot(ex, ey, Figure.Eye);
+                    p.Dot(ex - to, ey, fig.EyeColor);
+                    if (fig.Brow) p.Line(ex - 2 * to, ey - 1, ex + 2 * to, ey - 1, Figure.Eye); else p.Dot(ex, ey - 1, fig.EyeColor);
+                }
+                else if (fig.EyeColor >= 0)
                 {
                     p.Line(ex - 1, ey, ex + 1, ey, fig.EyeColor);
                     p.Line(ex, ey - 1, ex, ey + 1, fig.EyeColor);
@@ -374,6 +388,14 @@ namespace WindoX11Toys.XBirds
                 }
                 return;
             }
+            if (act >= Act.Fly && fig.Leg > 7)
+            {
+                // Long legs trail behind the tail.
+                p.SetFrame(bx, by, angle);
+                p.Line(-0.8 * fig.Long, 0.25 * h, -0.85 * fig.Long - fig.Tail - 4, 0.3 * h, fig.LegColor, 0);
+                p.Line(-0.85 * fig.Long - fig.Tail - 4, 0.3 * h, -0.85 * fig.Long - fig.Tail - 7, 0.3 * h + 1, dark, 0);
+                return;
+            }
             if (act >= Act.Fly || leg < 1.2) { if (act < Act.Fly) p.Line(-1, -0.5, 3, -0.5, fig.LegColor, 0); return; }
             double hip = -0.1 * fig.Long, stride = fig.Leg * 0.8 + 1;
             for (int i = 0; i < 2; i++)
@@ -410,6 +432,7 @@ namespace WindoX11Toys.XBirds
             }
             var wings = new WingShape[2];
             var parts = new int[2];
+            double s = fig.Shoulders, top = 0.6 + 0.24 * s, broad = 0.94 + 0.1 * s, low = 0.96 - 0.1 * s, foot = 0.62 - 0.12 * s;
             bool open = act == Act.Flutter;
             if (open)
                 for (int i = 0; i < 2; i++)
@@ -420,8 +443,8 @@ namespace WindoX11Toys.XBirds
                     parts[i] = OpenWing(p, wings[i], true);
                 }
 
-            int body = p.Add(fig.Body, new[] { 0, -v, 0.60 * w, -0.76 * v, 0.94 * w, -0.15 * v, 0.96 * w, 0.32 * v, 0.62 * w, 0.86 * v, 0, v,
-                -0.62 * w, 0.86 * v, -0.96 * w, 0.32 * v, -0.94 * w, -0.15 * v, -0.60 * w, -0.76 * v });
+            int body = p.Add(fig.Body, new[] { 0, -v, top * w, -0.76 * v, broad * w, -0.15 * v, low * w, 0.32 * v, foot * w, 0.86 * v, 0, v,
+                -foot * w, 0.86 * v, -low * w, 0.32 * v, -broad * w, -0.15 * v, -top * w, -0.76 * v });
             // Where the head goes.
             double hx = 0, hy = -0.98 * v - r * (0.22 - (fig.NeckY + 0.95) * 0.6), tilt = 0;
             Look look = doze ? Look.Front : pose.Look;
@@ -436,7 +459,7 @@ namespace WindoX11Toys.XBirds
             if (!open)
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    int wing = p.Add(fig.Wing, new[] { side * 0.52 * w, -0.78 * v, side * 0.98 * w, -0.52 * v, side * 1.14 * w, 0.08 * v, side * 1.0 * w, 0.62 * v, side * 0.66 * w, 1.0 * v, side * 0.74 * w, 0.3 * v, side * 0.72 * w, -0.3 * v }, true, true);
+                    int wing = p.Add(fig.Wing, new[] { side * 0.52 * w, -0.78 * v, side * (0.98 + 0.18 * s) * w, -(0.52 + 0.14 * s) * v, side * 1.14 * w, 0.08 * v, side * (1 - 0.1 * s) * w, 0.62 * v, side * 0.66 * w, (1 + 0.12 * s) * v, side * 0.74 * w, 0.3 * v, side * 0.72 * w, -0.3 * v }, true, true);
                     p.Patch(wing, fig.Flight, new[] { -2 * w, 0.42 * v, 2 * w, 0.42 * v, 2 * w, 2 * v, -2 * w, 2 * v }, false);
                     fig.MarkFlank(p, wing, side, w, v);
                 }
@@ -497,7 +520,7 @@ namespace WindoX11Toys.XBirds
             double from = (half + 1) * cos, to = Math.Sin(roll) >= 0 ? 20 : -20;       // the back, as far as it shows
             if (to < 0) from = -from;
             if (pose.Frame % Rolls != FromBelow) p.Patch(body, fig.Back, new[] { -2 * l, from, 2 * l, from, 2 * l, to, -2 * l, to }, false);
-            p.Add(fig.BeakColor, new[] { 1.35 * l, -1.2, 1.35 * l + 2.6, 0, 1.35 * l, 1.2 }, false, false, false);
+            p.Add(fig.BeakColor, new[] { 1.35 * l, -1.2, 1.35 * l + Math.Max(2.6, fig.Beak * 0.7), 0, 1.35 * l, 1.2 }, false, false, false);
             p.Add(fig.Head, Painter.Oval(1.1 * l, 0, fig.HeadSize * 0.85, fig.HeadSize * 0.75), true, cos < 0);
             p.Reduce();
             p.SetFrame(0, 0, pose.Angle);

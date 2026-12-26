@@ -43,7 +43,7 @@ is no large flock.
 
 `builtin` is `all`, `australia`, `none`, or a list such as `sparrow, robin, emu`. Without the entry, or without `theme.txt`, `all`
 applies. That means the kinds above. `australia` means the Australian ones, which are built in as well: `fairy-wren`, `noisy-miner`,
-`magpie`, `kookaburra`, `cockatoo`, `galah`, `gang-gang`, `king-parrot`, `rosella`, `lorikeet`, `budgerigar`, `treecreeper`, `emu`, `emu-chick` and
+`magpie`, `kookaburra`, `cockatoo`, `galah`, `gang-gang`, `king-parrot`, `rosella`, `lorikeet`, `budgerigar`, `treecreeper`, `ibis`, `emu`, `emu-chick` and
 `eagle`. Everything that this document says about built-in birds holds for them too.
 
 A folder that is itself called `australia` needs a path: `xbirds -theme .\australia`.
@@ -55,7 +55,7 @@ Every bird is **like** one of the built-in ones and does what that one does. An 
 | `like` | How it lives |
 |---|---|
 | `sparrow`, `robin`, `pigeon`, `starling`, and all others | On the ground, on windows and on icons. They differ only in the numbers below. |
-| `woodpecker`, `treecreeper` | The same, but mostly on the sides of windows, where it climbs and drums. |
+| `woodpecker`, `treecreeper`, `gang-gang` | The same, but mostly on the sides of windows, where it climbs and drums. |
 | `quail`, `emu` | On the ground only. It cannot fly, runs from danger, and may have young. |
 | `chick`, `emu-chick` | Follows a bird like the quail, and comes only with it. |
 | `hawk`, `eagle` | Circles, perches high up, and swoops at the flock and the mouse pointer. There is never more than one bird like this at a time. |
@@ -103,6 +103,11 @@ Lengths are in pixels on a screen at 100% scaling. An exported theme has the val
 | `pace` | 5 to 400 | On the ground, per second. |
 | `stride` | 4 to 400 | How far it gets with one round of `walk`. If the feet seem to slide, change this. |
 | `hops` | yes, no | Whether it hops instead of walking. |
+| `sides` | 0 to 1 | For birds like the woodpecker: how likely it lands on the side of a window. |
+| `taps` | 1 to 30 | For birds like the woodpecker: how often it taps there, per second. |
+| `swoops` | yes, no | Whether it swoops at a mouse pointer that lies still now and then. Birds like the hawk do so anyway. Not for birds like the quail. |
+| `season` | two days, or `always` | When it swoops, for example `09-01 11-15` for 1 September to 15 November. The second day may be in the next year. |
+| `takes` | `nothing`, `lure`, `sausage` | What it carries off then. |
 | `perches` | 0 to 1 | How likely it lands on a window or an icon rather than on the ground. |
 | `notice` | 0 to 600 | How near the pointer has to be until it looks at it. |
 | `shy` | 0 to 600 | How near a fast pointer may come. |

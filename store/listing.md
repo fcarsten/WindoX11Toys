@@ -98,7 +98,7 @@ area, possibly behind the ^ arrow. Its menu has the settings and Exit.
 
 - xsnow and xantfarm draw on the desktop, below all windows. If all screens are covered by maximized
   windows, there is nothing to see. Snow needs some minutes to pile up.
-- xbirds stays below the windows as well, except for a hawk that swoops at the mouse pointer now and then, when there was no
+- xbirds stays below the windows as well, except for a bird that swoops at the mouse pointer now and then, when there was no
   input for 20 seconds and no program is in full screen. To see it, choose "Send in the hawk" in the menu and leave the mouse
   alone. It is only a picture: clicks go through it, and it does not move the pointer.
 - xroach also stays below the windows. Minimize them to see the roaches run.

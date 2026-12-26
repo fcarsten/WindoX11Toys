@@ -18,6 +18,8 @@ namespace WindoX11Toys.XBirds
         public void Restart(int count)
         {
             Birds.Clear();
+            nextRaid = 90 + 210 * rnd.NextDouble();
+            raidWish = 0;
             Flock.Reset();
             wanted = count;
             arriving = true;
@@ -123,7 +125,7 @@ namespace WindoX11Toys.XBirds
             {
                 var b = new Bird(kind, gate.X + side * (20 + 50 * i) * scale, gate.Y + (rnd.NextDouble() - 0.5) * 80 * scale, rnd) { Group = number };
                 Spot s;
-                if (kind.Clings || !TryPlace(b, to, x, out s)) s = FindSpot(b);
+                if (!WantsSide(b, IntPtr.Zero, out s) && !TryPlace(b, to, x, out s)) s = FindSpot(b);
                 b.Enter(s, this);
                 Birds.Add(b);
             }
@@ -131,7 +133,7 @@ namespace WindoX11Toys.XBirds
 
         void Leave(int most)
         {
-            List<Bird[]> can = Birds.Where(b => !b.Departing && !b.OfFlock && !(b.Kind.Soars && (b.Hunter.Sent || b.Hunter.Hunting))).GroupBy(b => b.Group).Select(g => g.ToArray()).Where(g => g.Length <= most).ToList();
+            List<Bird[]> can = Birds.Where(b => !b.Departing && !b.OfFlock && !(b.Hunter != null && (b.Hunter.Sent || b.Hunter.Hunting))).GroupBy(b => b.Group).Select(g => g.ToArray()).Where(g => g.Length <= most).ToList();
             if (can.Count == 0) return;
             foreach (Bird b in can[rnd.Next(can.Count)]) b.Depart(ExitFor(b));
         }

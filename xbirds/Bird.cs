@@ -23,7 +23,7 @@ namespace WindoX11Toys.XBirds
         bool Leaving { get { return doing == Doing.Leap || doing == Doing.Fly; } }
         public bool InAir { get { return doing == Doing.Fly || doing == Doing.Soar || doing == Doing.Flock; } }
 
-        /// <summary>Flies it, if it is a bird of prey.</summary>
+        /// <summary>Flies it, if it is a bird of prey or swoops at the pointer now. Otherwise null.</summary>
         public Hunter Hunter;
         /// <summary>Drawn in front of the windows.</summary>
         public bool InFront { get { return Hunter != null && Hunter.InFront; } }
@@ -111,6 +111,20 @@ namespace WindoX11Toys.XBirds
             fromPerch = perched;
             doing = Doing.Leap;
             left = 0.16;
+        }
+
+        /// <summary>Whether it could swoop at the pointer now.</summary>
+        public bool CanRaid { get { return !Departing && !OfFlock && Leader == null && Kind.Flies && (Settled || (doing == Doing.Fly && !escaping && Near >= 1)); } }
+
+        /// <summary>Takes off to swoop at the pointer.</summary>
+        public void Raid()
+        {
+            if (homeLeft <= 0 && Settled) Home = new Spot { X = X, Y = Y, Window = Window, Side = Side };
+            homeLeft = 0;
+            joining = false;
+            rush = 1;
+            Side = 0;
+            Soar();
         }
 
         void StartSoaring()
@@ -253,7 +267,7 @@ namespace WindoX11Toys.XBirds
             Departing = true;
             if (IsAway) { Gone = true; return; }
             if (Leader != null) return;                // goes with it
-            if (Kind.Soars) { Soar(); return; }       // the hunter finds the way
+            if (Kind.Soars || Hunter != null) { Soar(); return; }       // the hunter finds the way
             if (Kind.Flies) { FlyTo(exit); return; }
             goalX = exit.X;
             doing = Doing.Walk;
@@ -308,7 +322,7 @@ namespace WindoX11Toys.XBirds
                 vx = (FacesLeft ? -1 : 1) * speed * 0.35;
                 vy = -speed * 0.55;
                 beat = 0;
-                if (Kind.Soars) StartSoaring(); else doing = Doing.Fly;
+                if (Hunter != null) StartSoaring(); else doing = Doing.Fly;
                 return;
             }
             if (doing == Doing.Alert)
@@ -458,7 +472,7 @@ namespace WindoX11Toys.XBirds
                 case Doing.Drum:
                     // Quick bursts, and between them it listens.
                     double beat = left % 1.9;
-                    Pose = beat < 0.75 ? new Pose(Act.Cling, (int)(clock * 26) % 2) : new Pose(Act.Cling, 0, beat < 1.3 ? Look.Ahead : Look.Front);
+                    Pose = beat < 0.75 ? new Pose(Act.Cling, (int)(clock * Kind.Taps) % 2) : new Pose(Act.Cling, 0, beat < 1.3 ? Look.Ahead : Look.Front);
                     break;
                 default: Pose = new Pose(Act.Cling, 0, look); break;
             }

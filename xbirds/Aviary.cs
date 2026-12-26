@@ -34,7 +34,7 @@ namespace WindoX11Toys.XBirds
                 int size = Math.Max(1, (int)Math.Round(dot * b.Near));
                 if (b.InFront || b.IsAway) continue;      // see Swoop
                 Picture p = b.Kind.ArtAt(size).Get(b.Pose);
-                if (b.Carries) Add(now, Lure.Get(size, b.Pose.Act), b);
+                if (b.Carries) Add(now, Lure.Get(size, b), b);
                 Add(now, p, b);
             }
             bool same = now.Count == shown.Count;
@@ -168,6 +168,7 @@ namespace WindoX11Toys.XBirds
             double now = clock.Elapsed.TotalMilliseconds;
             if (world.Idle < 1.5 && !world.PointerHunt) busy = false;
             else if (now - lastLook > 500) { lastLook = now; busy = FullScreen.BusyScreens().Count > 0; }
+            world.Today = DateTime.Today;
             world.MayHunt = known && info.Flags == Showing && !busy && !Still;
         }
 
@@ -241,17 +242,27 @@ namespace WindoX11Toys.XBirds
             AddBehindIcons(menu);
         }
 
-        // The last three entries say which birds the theme has for this.
+        // The last three entries say which birds the theme has for this. Others that swoop get an entry of their own.
         void NameHunter(ToolStrip strip)
         {
             int last = strip.Items.Count - 1;
             ToolStripItem send = strip.Items[last - 2], pointer = strip.Items[last - 1], flock = strip.Items[last];
+            var others = new List<ToolStripItem>();
             ((ContextMenuStrip)strip).Opening += delegate
             {
+                foreach (ToolStripItem i in others) i.Dispose();
+                others.Clear();
+                foreach (Kind k in theme.Kinds.Where(k => k.Swoops))
+                {
+                    Kind kind = k;
+                    var item = new ToolStripMenuItem("Send in the " + kind.Name, null, delegate { world.SendRaider(kind); });
+                    others.Add(item);
+                    strip.Items.Insert(strip.Items.IndexOf(send) + others.Count, item);
+                }
                 Kind hunter = theme.Kinds.FirstOrDefault(k => k.Soars), prey = theme.Kinds.FirstOrDefault(k => k.Flocks);
                 string name = hunter == null ? "hawk" : hunter.Name, start = char.ToUpperInvariant(name[0]) + name.Substring(1) + " swoops ";
                 send.Text = "Send in the &" + name;
-                pointer.Text = start + "mouse p&ointer";
+                pointer.Text = others.Count > 0 ? "Birds swoop mouse p&ointer" : start + "mouse p&ointer";
                 flock.Text = start + (prey == null ? "s&tarlings" : prey.Name.Insert(1, "&") + "s");
             };
         }

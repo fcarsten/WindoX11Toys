@@ -28,7 +28,7 @@ Double-click `bin\xbirds.exe`, or start it with options:
 | `-without list` | kinds that do not come, for example `quail,hawk` | |
 | `-flock n` | birds in the large flock, up to 200, 0 for none | 40 |
 | `-noalarm` | the mouse pointer and windows that open or close do not frighten the birds | off |
-| `-noswoop` | the hawk does not swoop at the mouse pointer | off |
+| `-noswoop` | no bird swoops at the mouse pointer | off |
 | `-noflockswoop` | the hawk does not swoop at the flock | off |
 | `-size x` | scale of everything, 0.5 to 4 | 1.0 |
 | `-theme australia` | [Australian birds](#australian-birds) | |
@@ -53,7 +53,8 @@ in the [main README](../README.md).
 - If you use the mouse or the keyboard, it pulls up and leaves.
 - It never moves, hides or clicks the real pointer.
 
-If you do not like it, untick "Hawk swoops mouse pointer" in the tray menu.
+If you do not like it, untick "Hawk swoops mouse pointer" in the tray menu. With the Australian birds it is called "Birds swoop
+mouse pointer", because magpies and kookaburras do it as well. The same rules apply to them.
 
 ## Australian birds
 
@@ -61,12 +62,15 @@ Choose "Bird theme", "Australian birds" in the tray menu, or start xbirds with `
 
 ![The birds of the Australian theme](australia.png)
 
-- **Emus** stride past with their striped chicks. **Magpies** walk about on the ground, and **superb fairy-wrens** hop there.
+- **Emus** stride past with their striped chicks. **Magpies** and **white ibises** walk about on the ground, and **superb fairy-wrens** hop there.
 - **Kookaburras**, **gang-gang cockatoos** and **rainbow lorikeets** prefer your windows and icons. **Noisy miners**, **king parrots** and
   **crimson rosellas** like both, as do **sulphur-crested cockatoos** and **galahs**.
-- A **white-throated treecreeper** climbs up the sides of your windows.
+- A **white-throated treecreeper** climbs up the sides of your windows. Gang-gangs cling there at times too, to look for grubs.
 - **Budgerigars** gather in the large flock.
 - A **wedge-tailed eagle** does what the hawk does otherwise. The options with "swoop" in their name apply to it as well.
+- **Magpies swoop** at a mouse pointer that lies still from September to mid-November, when they defend their nests. They always leave
+  empty-handed. **Kookaburras** do so all year, and fly off with a sausage. "Send in the magpie" and "Send in the kookaburra" in the
+  tray menu show it at any time. Then leave the mouse alone for a few seconds.
 
 ## Other birds
 

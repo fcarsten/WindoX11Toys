@@ -29,14 +29,14 @@ namespace WindoX11Toys.XBirds
 
         Bird Hawk { get { return Birds.FirstOrDefault(b => b.Kind.Soars && !b.Departing); } }
 
-        /// <summary>A bird of prey is after the pointer, or on its way back from there.</summary>
-        public bool PointerHunt { get { return Birds.Any(b => b.Kind.Soars && b.Hunter.Hunting); } }
+        /// <summary>A bird is after the pointer, or on its way back from there.</summary>
+        public bool PointerHunt { get { return Birds.Any(b => b.Hunter != null && b.Hunter.Hunting); } }
 
         /// <summary>One flies fast, in front of the windows or at the flock.</summary>
-        public bool Swoops { get { return Birds.Any(b => b.Kind.Soars && (b.InFront || b.Hunter.Dives)); } }
+        public bool Swoops { get { return Birds.Any(b => b.Hunter != null && (b.InFront || b.Hunter.Dives)); } }
 
         /// <summary>The user has sent one, which has not swooped yet.</summary>
-        public bool HawkSent { get { Bird h = Hawk; return h != null && h.Hunter.Sent; } }
+        public bool HawkSent { get { Bird h = Hawk; return raidWish > 0 || (h != null && h.Hunter.Sent); } }
 
         public string HawkState { get { Bird h = Hawk; return h == null ? "none" : h.IsAway ? "away" : h.InAir ? h.Hunter.State : "perched"; } }
 
@@ -53,15 +53,62 @@ namespace WindoX11Toys.XBirds
             if (h.Settled) h.Soar();
         }
 
-        /// <summary>Goes on while windows hide everything: only a bird of prey may notice the pointer.</summary>
+        /// <summary>Goes on while windows hide everything: only birds that swoop may notice the pointer.</summary>
         public void WaitHidden(double dt)
         {
+            WatchForRaid(dt);
             Bird h = Hawk;
             if (h != null && h.InAir && h.Window == IntPtr.Zero) h.Hunter.Wait(dt);
         }
 
+        // ---- Birds that are not birds of prey, and swoop at the pointer all the same ----
+
+        /// <summary>Some only swoop at a certain time of the year.</summary>
+        public DateTime Today = DateTime.Today;
+        double nextRaid, raidWish;           // seconds
+        Kind sent;
+
+        /// <summary>The user wants to see such a swoop, in any season.</summary>
+        public void SendRaider(Kind kind)
+        {
+            if (floors.Count == 0) return;
+            sent = kind;
+            raidWish = 120;
+            Bird b = Birds.Where(o => o.Kind == kind && !o.Departing).OrderBy(o => o.IsAway).FirstOrDefault();
+            if (b == null) AddGroup(kind, 1); else b.HurryBack();
+        }
+
+        /// <summary>Whether the pointer is on a screen, or on its taskbar.</summary>
+        public bool PointerOnScreen { get { return Enumerable.Range(0, floors.Count).Any(i => Rectangle.Inflate(floors[i], 0, (int)(80 * scales[i])).Contains(Pointer)); } }
+
+        void WatchForRaid(double dt)
+        {
+            // One that was about to land when the user sent it.
+            Bird hawk = Hawk;
+            if (hawk != null && hawk.Hunter.Sent && hawk.Settled) hawk.Soar();
+            nextRaid -= dt;
+            raidWish -= dt;
+            bool wish = raidWish > 0;
+            if (!MayHunt || PointerHunt || !(wish ? Idle > 2 : SwoopsAtPointer && nextRaid <= 0 && Idle >= 20)) return;
+            if (!PointerOnScreen) return;
+            List<Bird> can = Birds.Where(b => b.Hunter == null && b.CanRaid && (wish ? b.Kind == sent : b.Kind.Swoops && b.Kind.IsSeason(Today))).ToList();
+            if (can.Count == 0) return;
+            nextRaid = 300 + 500 * rnd.NextDouble();
+            raidWish = 0;
+            Bird one = can[rnd.Next(can.Count)];
+            one.Hunter = new Hunter(one, this, rnd);
+            one.Raid();
+        }
+
+        /// <summary>A bird has given up its swoop, and lives on like before.</summary>
+        public void GoOn(Bird b, double speedX, double speedY)
+        {
+            b.Hunter = null;
+            b.FlyFrom(b.Departing ? ExitFor(b) : FindSpot(b), speedX, speedY);
+        }
+
         /// <summary>Nothing may be in front of the windows any longer.</summary>
-        public void CallOffHunt() { foreach (Bird b in Birds) if (b.Kind.Soars) b.Hunter.CallOff(); }
+        public void CallOffHunt() { foreach (Bird b in Birds) if (b.Hunter != null) b.Hunter.CallOff(); }
 
         /// <summary>A bird of prey comes. Birds that fly flee, others do not move.</summary>
         public void Frighten(double x, double y, double reach)
@@ -77,7 +124,7 @@ namespace WindoX11Toys.XBirds
         }
 
         // It has lost the place where it wanted to land.
-        void Redirect(Bird b) { if (b.Kind.Soars) b.Soar(); else b.FlyTo(FindSpot(b)); }
+        void Redirect(Bird b) { if (b.Kind.Soars || b.Hunter != null) b.Soar(); else b.FlyTo(FindSpot(b)); }
 
         // A bird of prey that was out of sight comes back.
         void Return(Bird b)

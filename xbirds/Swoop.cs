@@ -5,7 +5,7 @@ using System.Linq;
 namespace WindoX11Toys.XBirds
 {
     /// <summary>
-    /// The small window in front of all others in which the bird of prey swoops at the pointer.
+    /// The small window in front of all others in which a bird swoops at the pointer.
     /// Clicks go through it, and it is there only for those few seconds.
     /// </summary>
     internal sealed class Swoop : IDisposable
@@ -37,7 +37,7 @@ namespace WindoX11Toys.XBirds
             c.Clear(c.Area);
             if (b.Carries)
             {
-                Picture m = Lure.Get(dot, b.Pose.Act);
+                Picture m = Lure.Get(dot, b);
                 c.Draw(m.Sprite, m.LeftOf(size / 2, b.FacesLeft), size / 2 - m.FeetY, c.Area, b.FacesLeft);
             }
             c.Draw(p.Sprite, p.LeftOf(size / 2, b.FacesLeft), size / 2 - p.FeetY, c.Area, b.FacesLeft);

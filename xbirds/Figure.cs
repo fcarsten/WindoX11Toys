@@ -1,3 +1,5 @@
+using System;
+
 namespace WindoX11Toys.XBirds
 {
     /// <summary>
@@ -22,6 +24,14 @@ namespace WindoX11Toys.XBirds
         /// <summary>How far the tail points up on the ground, in degrees from the line of the body.</summary>
         public double Cocked;
         public bool Wedge, LegWide;          // the end of the tail; thick legs
+        public double HeadLong = 1, HeadFlat = 1;      // how long and how high the head is from the side, 1 for nearly round
+        /// <summary>From 0 to 1: broad shoulders and a deep chest, and narrow further back.</summary>
+        public double Shoulders;
+        public bool Trousers;                // feathers down to the feet
+        public bool Brow;                    // over the eye, for a stern look
+        public bool SmallEye;                // with its colour only in one corner
+        /// <summary>How far the neck is stretched out in flight, in halves of the body.</summary>
+        public double NeckOut;
         /// <summary>Of a bird of prey from above and below.</summary>
         public Ramp Back = Hawk.Brown, Tips = Hawk.Dark, Under = Hawk.Pale, Bars = Hawk.Bar, Edge = Hawk.Tan;
 
@@ -41,6 +51,18 @@ namespace WindoX11Toys.XBirds
         public virtual void MarkFace(Painter p, int head, double r) { }
         /// <summary>What sticks out of the head. The head hides its lower end.</summary>
         public virtual void Crest(Painter p, double r, double f) { }
+        /// <summary>The beak from the side. The head hides its root. f = -1 if it looks back.</summary>
+        public virtual void Bill(Painter p, double r, double f)
+        {
+            double b = Beak, w = BeakHigh / 2, at = 0.88 * r;
+            p.Add(BeakColor, new[] { at * f, -w, (at + b * 0.6) * f, -w * 0.6 + 0.1, (at + b + 0.3) * f, 0.2 + Hook, (at + b * 0.55) * f, w * 0.7 + Hook * 0.15, at * f, w }, false, false, false);
+        }
+        /// <summary>The beak from the front.</summary>
+        public virtual void BillFront(Painter p, double r)
+        {
+            double w = Math.Max(0.9, BeakHigh * 0.45), end = 0.12 * r + Math.Min(3, Beak * 0.7) + Hook * 0.3;
+            p.Add(BeakColor, new[] { -w, 0.12 * r, w, 0.12 * r, 0.25, end, -0.25, end }, false, false, false);
+        }
         /// <summary>On the open wing. The numbers run from the shoulder to the tip and from the front to the back.</summary>
         public virtual void MarkOpen(Painter p, int wing, WingShape w) { }
         public virtual void MarkTail(Painter p, int tail) { }

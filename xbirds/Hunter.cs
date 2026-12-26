@@ -6,19 +6,19 @@ namespace WindoX11Toys.XBirds
     /// <summary>
     /// Flies the bird of prey: it circles and climbs, glides to the next place to circle, and now and
     /// then swoops at the flock or at a pointer that lies still. It never touches the real pointer.
+    /// Other birds that swoop get one only for the time of a single swoop at the pointer.
     /// </summary>
     internal sealed class Hunter
     {
-        enum Phase { Circle, Glide, Stalk, Hover, Dive, Strike, Leave }
+        enum Phase { Circle, Glide, Stalk, Hover, Dive, Strike, Leave, Done }
 
         const double Flat = 0.16;                  // circles are seen nearly from the side
         const double Slow = 150, Fast = 250;       // circling and gliding, in pixels per second
-        // In a picture of the strike, from the middle of the bird to its claws.
-        const double ClawX = 22, ClawY = 24;
 
         readonly Bird bird;
         readonly World world;
         readonly Random rnd;
+        readonly bool once;                        // no bird of prey
         Phase phase = Phase.Glide;
         double vx, vy, clock, left, scale = 1;
         double goalX, goalY;
@@ -35,16 +35,17 @@ namespace WindoX11Toys.XBirds
             this.bird = bird;
             this.world = world;
             this.rnd = rnd;
+            once = !bird.Kind.Soars;
             nextFlock = Between(8, 40);
             nextSwoop = Between(90, 300);
         }
 
         /// <summary>It is drawn in front of the windows.</summary>
         public bool InFront { get; private set; }
-        /// <summary>It has a lure in its claws.</summary>
+        /// <summary>It has what it wanted in its claws or its beak.</summary>
         public bool Carries { get; private set; }
         /// <summary>It is after the pointer, or on its way back from there.</summary>
-        public bool Hunting { get { return InFront || (atPointer && Attacks); } }
+        public bool Hunting { get { return InFront || (atPointer && Attacks) || (once && phase == Phase.Glide); } }
         /// <summary>The user has sent it, and it waits for the pointer to lie still.</summary>
         public bool Sent { get { return wish > 0; } }
         public double SpeedX { get { return vx; } }
@@ -65,13 +66,13 @@ namespace WindoX11Toys.XBirds
             vy = speedY;
             InFront = Carries = false;
             scale = world.ScaleAt(bird.X, bird.Y);
-            PickThermal();
+            if (once) Stalk(true); else PickThermal();
         }
 
         /// <summary>Takes it from in front of the windows at once.</summary>
         public void CallOff()
         {
-            if (!InFront) { if (Hunting) PickThermal(); return; }
+            if (!InFront) { if (Hunting) GiveUp(); return; }
             EndOutside();
         }
 
@@ -100,7 +101,7 @@ namespace WindoX11Toys.XBirds
             else if (Attacks && phase != Phase.Strike)
             {
                 // The pointer has moved, or there is something else to be careful of.
-                if (atPointer && (!world.MayHunt || world.Idle < 0.4)) { if (InFront) Leave(); else PickThermal(); }
+                if (atPointer && (!world.MayHunt || world.Idle < 0.4)) { if (InFront) Leave(); else GiveUp(); }
                 else if (!atPointer && !(world.SwoopsAtFlock && world.Flock.IsPrey)) PickThermal();
             }
             switch (phase)
@@ -112,7 +113,7 @@ namespace WindoX11Toys.XBirds
                 case Phase.Dive: Dive(dt); break;
                 case Phase.Strike:
                     Move(dt);
-                    bird.Show(new Pose(Act.Strike), vx < 0);
+                    bird.Show(once ? Beating(0) : new Pose(Act.Strike), vx < 0);
                     if (left <= 0) Leave();
                     break;
                 case Phase.Leave: Leave(dt); break;
@@ -163,6 +164,14 @@ namespace WindoX11Toys.XBirds
         {
             PickGoal();
             phase = Phase.Glide;
+        }
+
+        // Before it was in front of the windows.
+        void GiveUp()
+        {
+            if (!once) { PickThermal(); return; }
+            phase = Phase.Done;
+            world.GoOn(bird, vx, vy);
         }
 
         // Far enough to one side that the way is not steep.
@@ -231,7 +240,8 @@ namespace WindoX11Toys.XBirds
         void EndOutside()
         {
             InFront = Carries = false;
-            phase = Phase.Glide;
+            phase = once ? Phase.Done : Phase.Glide;
+            if (once) bird.Hunter = null;
             bird.StayAway(Between(20, 60));
         }
 
@@ -241,10 +251,8 @@ namespace WindoX11Toys.XBirds
         {
             get
             {
-                if (bird.Departing || !world.MayHunt || !(Sent ? world.Idle > 2 : world.SwoopsAtPointer && nextSwoop <= 0 && world.Idle >= 20)) return false;
-                Rectangle f = world.FloorAt(world.Pointer.X, world.Pointer.Y);
-                f.Inflate(0, (int)(80 * scale));       // the taskbar
-                return f.Contains(world.Pointer);
+                if (bird.Departing || !world.MayHunt || world.PointerHunt || !(Sent ? world.Idle > 2 : world.SwoopsAtPointer && nextSwoop <= 0 && world.Idle >= 20)) return false;
+                return world.PointerOnScreen;
             }
         }
 
@@ -300,7 +308,7 @@ namespace WindoX11Toys.XBirds
 
         void Stalk(double dt)
         {
-            if (left <= 0) { if (InFront) Leave(); else PickThermal(); return; }
+            if (left <= 0) { if (InFront) Leave(); else GiveUp(); return; }
             if (viaOutside)
             {
                 Steer(goalX, goalY, 330, 2, dt);
@@ -316,7 +324,7 @@ namespace WindoX11Toys.XBirds
             Steer(startX, startY, (atPointer ? 300 : 380) * Math.Min(1, 0.2 + far / (180 * scale)), 2.6, dt);
             ShowFlight();
             if (far > (atPointer ? 26 : 60) * scale) return;
-            if (atPointer) { InFront = true; phase = Phase.Hover; left = Between(1.1, 1.8); }
+            if (atPointer) { InFront = true; phase = Phase.Hover; left = once ? Between(0.5, 0.9) : Between(1.1, 1.8); }
             else BeginDive();
         }
 
@@ -326,7 +334,7 @@ namespace WindoX11Toys.XBirds
             vx *= stop;
             vy = vy * stop + Math.Sin(clock * 5) * 30 * scale * dt;
             Move(dt);
-            bird.Show(Pose.Cycle(Act.Fly, clock * 5.5, 30), aimX < bird.X);
+            bird.Show(Pose.Cycle(Act.Fly, clock * Math.Max(5.5, bird.Kind.Beat), 30), aimX < bird.X);
             if (left <= 0) BeginDive();
         }
 
@@ -337,7 +345,7 @@ namespace WindoX11Toys.XBirds
             startY = bird.Y;
             along = clock = 0;
             speed = Math.Max(120 * scale, Speed);
-            world.Frighten(aimX, aimY, 1300 * scale);
+            world.Frighten(aimX, aimY, (once ? 200 : 1300) * scale);
         }
 
         // On a curve that is steep at first and then flattens.
@@ -345,7 +353,7 @@ namespace WindoX11Toys.XBirds
         {
             Aim();
             double toX = aimX, toY = aimY;
-            if (atPointer) { toX += side * ClawX * scale; toY -= ClawY * scale; }        // so that the claws get there
+            if (atPointer) { toX += side * bird.Kind.GrabX * scale; toY -= bird.Kind.GrabY * scale; }        // so that the claws or the beak get there
             double dx = toX - startX, dy = toY - startY, bendX = startX + 0.35 * dx, bendY = startY + 0.8 * dy;
             speed = Math.Min(950 * scale, speed + 1500 * scale * dt);
             double sx, sy, slope;
@@ -357,19 +365,25 @@ namespace WindoX11Toys.XBirds
             Slope(bendX, bendY, toX, toY, out sx, out sy, out slope);
             vx = sx / slope * speed;
             vy = sy / slope * speed;
+            if (once)
+            {
+                // Seen from the side. It closes its wings on the steep part.
+                int angle = (int)Math.Round(Math.Max(-60, Math.Min(0, -Math.Atan2(vy, Math.Abs(vx) + 1) * 180 / Math.PI)) / 15) * 15;
+                bird.Show(clock < 0.2 ? Beating(angle) : new Pose(angle < -30 ? Act.Bound : Act.Glide, 0, Look.Ahead, angle), aimX < bird.X);
+            }
             // It turns over at the start, folds its wings, and rolls once on the way.
             double rest = Math.Sqrt((toX - bird.X) * (toX - bird.X) + (toY - bird.Y) * (toY - bird.Y));
             double roll = clock < 0.16 ? 3 + 3 * clock / 0.16 : clock > 0.32 && clock < 0.72 ? 6 + 12 * (clock - 0.32) / 0.4 : 6;
             Act act = clock < 0.16 ? Act.Soar : clock < 0.26 || rest < 110 * scale ? Act.Tuck : Act.Dive;
-            bird.Show(new Pose(act, (int)Math.Round(roll) % BirdArt.Rolls, Look.Ahead, BirdArt.Heading(Math.Atan2(-vy, vx) * 180 / Math.PI)), false);
+            if (!once) bird.Show(new Pose(act, (int)Math.Round(roll) % BirdArt.Rolls, Look.Ahead, BirdArt.Heading(Math.Atan2(-vy, vx) * 180 / Math.PI)), false);
             if (along < 1) return;
             if (!atPointer) { PickThermal(); return; }
             phase = Phase.Strike;
-            left = 0.24;
-            vx = -side * 190 * scale;
+            left = once ? 0.12 : 0.24;
+            vx = -side * (once ? 420 : 190) * scale;
             vy = 0;
-            Carries = true;
-            if (world.MayLeave) bird.LeaveForGood();
+            Carries = bird.Kind.Takes != Prize.Nothing;
+            if (world.MayLeave && !once) bird.LeaveForGood();
         }
 
         void Slope(double bendX, double bendY, double toX, double toY, out double x, out double y, out double length)
@@ -397,12 +411,12 @@ namespace WindoX11Toys.XBirds
             bird.Y += vy * dt;
         }
 
-        Pose Beating(int angle) { return Pose.Cycle(Act.Fly, clock * 2.6, angle); }
+        Pose Beating(int angle) { return Pose.Cycle(Act.Fly, clock * (once ? bird.Kind.Beat : 2.6), angle); }
 
         // While it is still fast from a dive it is seen from above, like before.
         void ShowFlight()
         {
-            if (Speed > 520 * scale && !Carries)
+            if (Speed > 520 * scale && !Carries && !once)
             {
                 bird.Show(new Pose(Speed > 750 * scale ? Act.Tuck : Act.Soar, BirdArt.FromAbove, Look.Ahead, BirdArt.Heading(Math.Atan2(-vy, vx) * 180 / Math.PI)), false);
                 return;

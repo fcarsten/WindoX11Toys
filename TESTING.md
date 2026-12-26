@@ -64,6 +64,8 @@ message, and the tray icons are there.
 - [ ] Choose "Send in the hawk" in the tray menu of xbirds and leave the mouse alone: within about 20 seconds the hawk swoops
       at the pointer, in front of the windows, and flies away with a striped ball. Do it again and move the mouse when it hovers: it pulls
       up. Clicks go through it.
+- [ ] Choose "Bird theme", "Australian birds", and then "Send in the kookaburra": it swoops in the same way, and flies off with a
+      sausage in its beak. "Send in the magpie" does the same without one.
 - [ ] Choose "Start a murmuration" in the tray menu of xbirds: a flock of starlings comes and wheels about.
 - [ ] Under "Bird theme", save the built-in birds as a theme in an empty folder, and then choose that folder: the birds look as before.
       Delete `robin.png` there and choose "Reload": a message says so, and the other birds still come.

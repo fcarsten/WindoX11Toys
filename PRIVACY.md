@@ -14,7 +14,7 @@ To do what they are for, the programs read some things from Windows while they r
 - in xeyes, whether Shift, Alt or a mouse button is held down, so that you can drag the eyes. In
   xroach, the clicks on a roach, if you switch squishing on. The programs do not record what you type.
 - in xbirds, how long ago the mouse or the keyboard was last used, but not for what, and whether the pointer is
-  visible. The hawk swoops at it only when nobody is using the PC.
+  visible. Birds swoop at it only when nobody is using the PC.
 - where windows and desktop icons are, and what kind of window each is. They do not read what is
   in the windows, or their titles. To recognize an icon that has moved, xsnow, xneko and xbirds keep a
   number calculated from what Windows calls it, only while they run.

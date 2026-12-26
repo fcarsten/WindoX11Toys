@@ -125,6 +125,12 @@ namespace WindoX11Toys.XBirds
             k.Share = e.Number("share", 0, 100, k.Share);
             k.Single = e.Flag("single", k.Single);
             k.Flocks = e.Flag("flocks", k.Flocks);
+            k.Sides = e.Number("sides", 0, 1, k.Sides);
+            k.Taps = e.Number("taps", 1, 30, k.Taps);
+            k.Swoops = e.Flag("swoops", k.Swoops);
+            ReadSeason(e.Text("season"), k);
+            string takes = e.Text("takes");
+            if (takes != null && (!Enum.TryParse(takes, true, out k.Takes) || !Enum.IsDefined(typeof(Prize), k.Takes))) throw new ThemeException("takes: needs nothing, lure or sausage");
             int[] group = e.Numbers("group", 2, 1, 20);
             if (group != null)
             {
@@ -137,6 +143,7 @@ namespace WindoX11Toys.XBirds
             if (young != null) { k.YoungName = young == "none" ? null : young.ToLowerInvariant(); k.Young = null; }
             if (k.YoungName != null && (k.Flies || k.IsYoung)) throw new ThemeException("young: only birds like the quail can have some");
             if (k.Flocks && (!k.Flies || k.Soars)) throw new ThemeException("flocks: not for birds like the " + model.Name);
+            if (k.Swoops && (!k.Flies || k.Soars)) throw new ThemeException("swoops: not for birds like the " + model.Name);
             e.Text("author");
             e.Text("license");
 
@@ -167,6 +174,24 @@ namespace WindoX11Toys.XBirds
                     if (n != null && !names.Contains(n)) throw new ThemeException("rows: a new bird like the " + model.Name + " needs '" + n + "'");
             k.Sheet = new Sheet(Path.ChangeExtension(file, ".png"), new Size(cell[0], cell[1]), new Point(anchor[0], anchor[1]), anchors, detail, names);
             return k;
+        }
+
+        // Two days like 09-01 11-15, or always.
+        static void ReadSeason(string text, Kind k)
+        {
+            if (text == null) return;
+            k.SeasonFrom = k.SeasonTo = 0;
+            if (text.ToLowerInvariant() == "always") return;
+            var days = new List<DateTime>();
+            foreach (string part in Entries.List(text))
+            {
+                DateTime day;
+                // In a leap year.
+                if (DateTime.TryParseExact("2000-" + part, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out day)) days.Add(day);
+            }
+            if (days.Count != 2 || Entries.List(text).Length != 2) throw new ThemeException("season: needs always, or two days like 09-01 11-15");
+            k.SeasonFrom = days[0].Month * 100 + days[0].Day;
+            k.SeasonTo = days[1].Month * 100 + days[1].Day;
         }
 
         /// <summary>A text file with a name and a value in each line.</summary>

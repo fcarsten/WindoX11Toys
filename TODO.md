@@ -32,3 +32,10 @@ The package was installed on a second PC and works in general. Before submitting
   on the branch `feature/xbirds`.
 - Before version 1.2.0: take a screenshot of xbirds, see [store/listing.md](store/listing.md).
 - Policy 10.2.8 could rule out drawing behind the icons. If so, make `-infront` the default in the package.
+
+## xbirds
+
+- Add the other sex of birds where it looks clearly different. The drawings show the more colourful one now, which is
+  usually the male. In the Australian theme: superb fairy-wren (brown female), king parrot (green head), gang-gang (grey head), magpie
+  (grey nape), and small differences for the galah, the cockatoo (eye colour) and the treecreeper. In the usual one: sparrow, and the
+  red of the woodpecker. Groups should be mixed, for example one blue fairy-wren with several brown ones.

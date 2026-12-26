@@ -32,8 +32,11 @@ Seven kinds instead of more, because every kind needs its own drawings and habit
 
 The Australian theme (`-theme australia`) is a second set with the same ways of living: the eagle for the hawk, budgerigars
 for the starlings of the flock, a treecreeper for the woodpecker (Australia has none), emus for the quail, and
-ten others in between. It is drawn by the program like the first set, so it is sharp at any size and needs no files. It is
+eleven others in between. It is drawn by the program like the first set, so it is sharp at any size and needs no files. It is
 in `Australian.cs`, and its numbers are in `Kind.cs`. See [australia.png](australia.png).
+
+Its magpies (1 September to 15 November) and kookaburras swoop at the pointer as well, under the same rules as the hawk. Such a
+bird gets a `Hunter` for a single swoop, flies off the screen, and is an ordinary bird again when it comes back.
 
 ## Behaviour
 
@@ -208,7 +211,7 @@ The birds still seem to stand on windows, since the desktop is visible above the
 | `-theme folder` | other birds, see [GRAPHICS.md](GRAPHICS.md) | the built-in ones |
 | `-exporttheme folder` | save the built-in birds as a theme | |
 | `-size x` | 1 is the usual size | 1 |
-| `-noswoop` | the hawk does not swoop at the mouse pointer | off |
+| `-noswoop` | no bird swoops at the mouse pointer | off |
 | `-noflockswoop` | the hawk does not swoop at the flock | off |
 | `-noalarm` | birds ignore the mouse and the windows | off |
 
