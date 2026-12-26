@@ -88,7 +88,7 @@ namespace WindoX11Toys.XBirds
             get { return base.Problem ?? (theme.Problems.Count == 0 ? null : "Theme: " + theme.Problems[0] + (theme.Problems.Count > 1 ? " (and " + (theme.Problems.Count - 1) + " more)" : "")); }
         }
 
-        /// <param name="folder">Null for the built-in birds.</param>
+        /// <param name="folder">Null for the usual birds, or <see cref="Theme.Australia"/>.</param>
         void UseTheme(string folder)
         {
             opt.Theme = folder;
@@ -110,13 +110,16 @@ namespace WindoX11Toys.XBirds
                 if (ask.ShowDialog() == DialogResult.OK) use(ask.SelectedPath);
         }
 
+        bool FromFolder { get { return opt.Theme != null && opt.Theme != Theme.Australia; } }
+
         void AddThemes(ToyMenu menu)
         {
             menu.Submenu("Bird them&e",
                 Tuple.Create<string, Func<bool>, Action>("&Built-in birds", () => opt.Theme == null, () => ShowTheme(null)),
-                Tuple.Create<string, Func<bool>, Action>("&From a folder...", () => opt.Theme != null, () => AskForFolder("The folder with the theme", opt.Theme, ShowTheme)),
+                Tuple.Create<string, Func<bool>, Action>("&Australian birds", () => opt.Theme == Theme.Australia, () => ShowTheme(Theme.Australia)),
+                Tuple.Create<string, Func<bool>, Action>("&From a folder...", () => FromFolder, () => AskForFolder("The folder with the theme", FromFolder ? opt.Theme : null, ShowTheme)),
                 Tuple.Create<string, Func<bool>, Action>("&Reload", () => false, () => ShowTheme(opt.Theme)),
-                Tuple.Create<string, Func<bool>, Action>("&Save the built-in birds as a theme...", () => false, () => AskForFolder("An empty folder for the theme", null, f => Program.Export(f))));
+                Tuple.Create<string, Func<bool>, Action>("&Save as a theme to change...", () => false, () => AskForFolder("An empty folder for the theme", null, f => Program.Export(f, opt.Theme))));
         }
 
         public override void Dispose()
@@ -233,8 +236,24 @@ namespace WindoX11Toys.XBirds
             menu.Command("Send in the &hawk", () => world.SendHawk());
             menu.Toggle("Hawk swoops mouse p&ointer", () => !opt.NoSwoop, on => opt.NoSwoop = !on);
             menu.Toggle("Hawk swoops s&tarlings", () => !opt.NoFlockSwoop, on => opt.NoFlockSwoop = !on);
+            NameHunter(menu.Strip);
             menu.Separator();
             AddBehindIcons(menu);
+        }
+
+        // The last three entries say which birds the theme has for this.
+        void NameHunter(ToolStrip strip)
+        {
+            int last = strip.Items.Count - 1;
+            ToolStripItem send = strip.Items[last - 2], pointer = strip.Items[last - 1], flock = strip.Items[last];
+            ((ContextMenuStrip)strip).Opening += delegate
+            {
+                Kind hunter = theme.Kinds.FirstOrDefault(k => k.Soars), prey = theme.Kinds.FirstOrDefault(k => k.Flocks);
+                string name = hunter == null ? "hawk" : hunter.Name, start = char.ToUpperInvariant(name[0]) + name.Substring(1) + " swoops ";
+                send.Text = "Send in the &" + name;
+                pointer.Text = start + "mouse p&ointer";
+                flock.Text = start + (prey == null ? "s&tarlings" : prey.Name.Insert(1, "&") + "s");
+            };
         }
 
         // Those of the theme, which may have changed since the menu was last open.
@@ -263,25 +282,27 @@ namespace WindoX11Toys.XBirds
 
         public override Bitmap IconImage() { return Icon(32); }
 
-        /// <summary>A robin, in any size.</summary>
+        /// <summary>A robin, in any size. Small icons only show its head and breast, which fill them.</summary>
         public static Bitmap Icon(int size)
         {
-            // Dots of whole pixels are crisp. Where they do not fill the picture, it is reduced from a larger one.
-            const int width = 29;
-            int dot = size / width;
-            bool crisp = dot * width > size * 0.86;
-            Sprite s = new BirdArt(new Robin(), crisp ? dot : 12).Get(new Pose(Act.Stand)).Sprite;
+            const int portrait = 16, fine = 12;            // dots of the picture, and pixels per dot to reduce from
+            bool small = size <= 48;
+            Sprite s = new BirdArt(new Robin(), fine).Get(new Pose(Act.Stand)).Sprite;
             var bmp = new Bitmap(size, size, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
             using (var bird = new Bitmap(s.Width, s.Height, System.Drawing.Imaging.PixelFormat.Format32bppPArgb))
             using (Graphics g = Graphics.FromImage(bmp))
             {
                 for (int y = 0; y < s.Height; y++)
                     for (int x = 0; x < s.Width; x++) bird.SetPixel(x, y, Color.FromArgb((int)s.Pixels[y * s.Width + x]));
-                double scale = crisp ? 1 : (double)size / Math.Max(s.Width, s.Height);
-                int w = (int)Math.Round(s.Width * scale), h = (int)Math.Round(s.Height * scale);
-                g.InterpolationMode = crisp ? System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor : System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                int dots = small ? portrait : Math.Max(s.Width, s.Height) / fine, side = dots * fine;
+                // Dots of whole pixels are crisp.
+                int fill = small || size < dots ? size : size / dots * dots;
+                if (fill < size * 0.86) fill = size;
+                g.InterpolationMode = fill % dots == 0 ? System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor : System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
                 g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
-                g.DrawImage(bird, new Rectangle((size - w) / 2, (size - h) / 2, w, h));
+                // The head is at the upper right.
+                var part = small ? new Rectangle(s.Width - side, 0, side, side) : new Rectangle((s.Width - side) / 2, (s.Height - side) / 2, side, side);
+                g.DrawImage(bird, new Rectangle((size - fill) / 2, (size - fill) / 2, fill, fill), part, GraphicsUnit.Pixel);
             }
             return bmp;
         }

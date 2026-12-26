@@ -62,6 +62,7 @@ in front of them.
 - A pair of eyes that watches the mouse pointer
 - An ant farm on your desktop, in modern or classic pixel art
 - Birds that sit on your windows, flock, and flee from the mouse pointer
+- Australian birds in xbirds: cockatoos, kookaburras, emus and more
 - Your own birds in xbirds, from a folder with pictures
 - Six separate programs: run one, or all at the same time
 - Works with several screens and with display scaling

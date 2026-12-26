@@ -7,17 +7,18 @@ makes PNG files, and a text editor. This describes format 1.
 
 A theme is a folder. Each kind of bird in it has two files with the same name:
 
-    australia/
+    seaside/
         theme.txt       about the theme, and which built-in birds stay
-        magpie.png      all pictures of the magpie, in a grid
-        magpie.txt      how the grid is laid out, and what the magpie is like
-        emu.png
-        emu.txt
+        gull.png        all pictures of the gull, in a grid
+        gull.txt        how the grid is laid out, and what the gull is like
+        tern.png
+        tern.txt
         ...
 
 Start from the birds that are there:
 
-1. Run `xbirds -exporttheme my-birds`, or choose "Bird theme", "Save the built-in birds as a theme..." in the tray menu.
+1. Run `xbirds -exporttheme my-birds`, or choose "Bird theme", "Save as a theme to change..." in the tray menu.
+   To start from the Australian birds, choose those first, or add `-theme australia`.
 2. Change the files.
 3. Run `xbirds -theme my-birds`, or choose "Bird theme", "From a folder...". After every change choose "Reload".
 
@@ -35,12 +36,17 @@ number of each type, also none. Without a bird like the hawk nothing swoops, and
 is no large flock.
 
     # theme.txt
-    name    = Australia
+    name    = Seaside
     author  = Jo Example
     license = CC BY 4.0
     builtin = none
 
-`builtin` is `all`, `none`, or a list such as `sparrow, robin, hawk`. Without the entry, or without `theme.txt`, all of them stay.
+`builtin` is `all`, `australia`, `none`, or a list such as `sparrow, robin, emu`. Without the entry, or without `theme.txt`, `all`
+applies. That means the kinds above. `australia` means the Australian ones, which are built in as well: `fairy-wren`, `noisy-miner`,
+`magpie`, `kookaburra`, `cockatoo`, `galah`, `gang-gang`, `king-parrot`, `rosella`, `lorikeet`, `budgerigar`, `treecreeper`, `emu`, `emu-chick` and
+`eagle`. Everything that this document says about built-in birds holds for them too.
+
+A folder that is itself called `australia` needs a path: `xbirds -theme .\australia`.
 
 ## What a bird is like
 
@@ -48,16 +54,16 @@ Every bird is **like** one of the built-in ones and does what that one does. An 
 
 | `like` | How it lives |
 |---|---|
-| `sparrow`, `robin`, `pigeon`, `starling` | On the ground, on windows and on icons. They differ only in the numbers below. |
-| `woodpecker` | The same, but mostly on the sides of windows, where it climbs and drums. |
-| `quail` | On the ground only. It cannot fly, runs from danger, and may have young. |
-| `chick` | Follows a bird like the quail, and comes only with it. |
-| `hawk` | Circles, perches high up, and swoops at the flock and the mouse pointer. There is never more than one bird like this at a time. |
+| `sparrow`, `robin`, `pigeon`, `starling`, and all others | On the ground, on windows and on icons. They differ only in the numbers below. |
+| `woodpecker`, `treecreeper` | The same, but mostly on the sides of windows, where it climbs and drums. |
+| `quail`, `emu` | On the ground only. It cannot fly, runs from danger, and may have young. |
+| `chick`, `emu-chick` | Follows a bird like the quail, and comes only with it. |
+| `hawk`, `eagle` | Circles, perches high up, and swoops at the flock and the mouse pointer. There is never more than one bird like this at a time. |
 
-    # emu.txt
+    # ostrich.txt
     format  = 1
     like    = quail
-    young   = emu-chick
+    young   = ostrich-chick
     chicks  = 6
     group   = 1 2
     pace    = 60

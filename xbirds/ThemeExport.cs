@@ -13,16 +13,17 @@ namespace WindoX11Toys.XBirds
     internal static class ThemeExport
     {
         /// <summary>Writes the files, or throws an <see cref="IOException"/> if any of them is there already.</summary>
-        public static void Write(string folder)
+        /// <param name="kinds">With the young.</param>
+        public static void Write(string folder, IEnumerable<Kind> kinds)
         {
-            string[] files = Kind.BuiltIn.SelectMany(k => new[] { k.Name + ".png", k.Name + ".txt" }).Concat(new[] { Theme.About }).ToArray();
+            string[] files = kinds.SelectMany(k => new[] { k.Name + ".png", k.Name + ".txt" }).Concat(new[] { Theme.About }).ToArray();
             foreach (string f in files) if (File.Exists(Path.Combine(folder, f))) throw new IOException("There is a file " + f + " in this folder already. Nothing was written.");
             Directory.CreateDirectory(folder);
-            foreach (Kind k in Kind.BuiltIn) Write(folder, k);
+            foreach (Kind k in kinds) Write(folder, k);
             File.WriteAllText(Path.Combine(folder, Theme.About), string.Join("\r\n",
                 "# A theme for xbirds. Every bird in this folder has a text file and a picture.",
                 "name    = " + Path.GetFileName(folder.TrimEnd('\\', '/')),
-                "# The built-in birds that also come, unless there are files with their name: all, none, or a list.",
+                "# The built-in birds that also come, unless there are files with their name: all, australia, none, or a list.",
                 "builtin = none", ""));
         }
 

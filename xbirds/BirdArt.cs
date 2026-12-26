@@ -102,7 +102,7 @@ namespace WindoX11Toys.XBirds
             if (pose.IsCycle) pose.Frame = pose.Frame * (pose.Act == Act.Fly ? Flaps : pose.Act == Act.Walk ? Steps : 2) / Pose.FullCycle;
             Picture pic;
             if (known.TryGetValue(pose, out pic)) return pic;
-            int room = (int)(fig.Span * 1.3 + fig.Long * 2 + fig.Tail + 6);
+            int room = (int)Math.Max(fig.Span * 1.3 + fig.Long * 2 + fig.Tail + 6, fig.Leg + fig.High * (2 - fig.NeckY) + fig.HeadSize * 2.5 + 6);
             var p = new Painter(-room, -room, room, room);
             if (pose.Act >= Act.Soar) DrawRolling(p, pose);
             else if (pose.Act >= Act.Perch && pose.Act <= Act.Flutter) DrawFront(p, pose);
@@ -151,8 +151,15 @@ namespace WindoX11Toys.XBirds
                 double end = act == Act.Brake || act == Act.Strike ? fig.TailEnd * 2 : fig.TailEnd, lift = act == Act.Cling ? -h * 0.35 : 0;
                 double a = (act == Act.Brake ? -25 : act == Act.Cling ? -14 : fig.TailAngle) * Math.PI / 180, x0 = -0.72 * l, y0 = -0.18 * h, x1 = -0.8 * l - fig.Tail;
                 double drop = -Math.Tan(a) * fig.Tail - lift * 0;
-                int tail = p.Add(fig.TailColor, new[] { x0, y0 - fig.TailWidth / 2, x1, y0 + drop - end / 2, x1 - 0.7, y0 + drop, x1, y0 + drop + end / 2, x0, y0 + fig.TailWidth / 2 }, false);
+                if (fig.Cocked > 0 && !air && act != Act.Cling)
+                {
+                    double[] root = p.At(-0.78 * l, -0.25 * h);
+                    p.SetFrame(root[0] - x0 * Math.Cos(turn - fig.Cocked * Math.PI / 180), root[1] + x0 * Math.Sin(turn - fig.Cocked * Math.PI / 180), angle - fig.Cocked);
+                    y0 = drop = 0;
+                }
+                int tail = p.Add(fig.TailColor, new[] { x0, y0 - fig.TailWidth / 2, x1 + (fig.Wedge ? fig.Tail * 0.3 : 0), y0 + drop - end / 2, x1 - 0.7, y0 + drop, x1 + (fig.Wedge ? fig.Tail * 0.3 : 0), y0 + drop + end / 2, x0, y0 + fig.TailWidth / 2 }, false);
                 fig.MarkTail(p, tail);
+                p.SetFrame(bx, by, angle);
             }
 
             // Where the head goes.
@@ -380,6 +387,7 @@ namespace WindoX11Toys.XBirds
                     lift = step == 3 ? 1.6 : 0;
                 }
                 p.Line(x, -leg - 2, foot, -1 - lift, color, 0);
+                if (fig.LegWide) p.Line(x + 1, -leg - 2, foot + 1, -1 - lift, color, 0);
                 p.Line(foot - 1, -0.5 - lift, foot + 2, -0.5 - lift, color);
             }
         }
@@ -463,8 +471,8 @@ namespace WindoX11Toys.XBirds
             // Seen at a slant, so the wings are shorter when it flies sideways.
             double lean = 0.80 + 0.20 * Math.Abs(Math.Sin(heading)), end = l * 0.85 + fig.Tail, fan = (dive ? 2.6 : tuck ? 4 : 6.5) * lean * Math.Max(0.3, Math.Abs(cos));
             p.Depth = 0.35;
-            int tail = p.Add(fig.TailColor, new[] { -0.6 * l, -2.2, -end, -fan, -end - 1.3, 0, -end, fan, -0.6 * l, 2.2 }, false);
-            p.Patch(tail, cos < 0 ? Hawk.Dark : Hawk.Bar, new[] { -end + 0.8, -12, -end + 2.2, -12, -end + 2.2, 12, -end + 0.8, 12.0 }, false);
+            int tail = p.Add(fig.TailColor, new[] { -0.6 * l, -2.2, -end + (fig.Wedge ? fig.Tail * 0.35 : 0), -fan, -end - 1.3, 0, -end + (fig.Wedge ? fig.Tail * 0.35 : 0), fan, -0.6 * l, 2.2 }, false);
+            if (!fig.Wedge) p.Patch(tail, cos < 0 ? fig.Tips : fig.Bars, new[] { -end + 0.8, -12, -end + 2.2, -12, -end + 2.2, 12, -end + 0.8, 12.0 }, false);
             var wings = new List<KeyValuePair<WingShape, int>>();
             for (int side = -1; side <= 1; side += 2)
             {
@@ -476,19 +484,19 @@ namespace WindoX11Toys.XBirds
                     new WingShape(0.55 * l, root, tuck ? -0.46 * s : -0.04 * s, reach * s, -fig.Chord * (tuck ? 0.85 : 1.05), 0);
                 double[] shape = dive ? w.Map(0, 0, 0.10, 0.75, 0.24, 1.1, 0.45, 1.05, 0.75, 0.6, 1.0, 0.1, 0.8, -0.1, 0.4, -0.1) :
                     w.Map(0, 0, 0.30, -0.16, 0.52, -0.16, 0.80, 0.0, 1.02, 0.12, 0.90, 0.20, 1.06, 0.32, 0.90, 0.35, 1.02, 0.52, 0.86, 0.50, 0.92, 0.68, 0.74, 0.66, 0.52, 0.86, 0.25, 0.98, 0, 0.92);
-                int wing = p.Add(above ? Hawk.Brown : Hawk.Pale, shape, dive, above, true, side < 0 ? 0.05 : -0.08);
+                int wing = p.Add(above ? fig.Back : fig.Under, shape, dive, above, true, side < 0 ? 0.05 : -0.08);
                 wings.Add(new KeyValuePair<WingShape, int>(w, above ? wing : 0));
-                if (dive) p.Patch(wing, above ? Hawk.Dark : Hawk.Brown, w.Map(0.46, -0.3, 0.42, 1.4, 1.2, 1.4, 1.2, -0.3), false);
+                if (dive) p.Patch(wing, above ? fig.Tips : fig.Back, w.Map(0.46, -0.3, 0.42, 1.4, 1.2, 1.4, 1.2, -0.3), false);
                 else if (above) MarkAbove(p, wing, w);
                 else MarkBelow(p, wing, w);
             }
             p.Depth = 1;
             double half = dive ? 4.2 : 4.6;
             int body = p.Add(fig.Body, new[] { 1.0 * l, 0, 0.72 * l, -0.83 * half, 0.1 * l, -half, -0.6 * l, -0.6 * half, -0.85 * l, 0, -0.6 * l, 0.6 * half, 0.1 * l, half, 0.72 * l, 0.83 * half });
-            for (int i = 0; i < 4; i++) p.Patch(body, Hawk.Brown, Painter.Oval(-0.05 * l + (i % 2) * 2, -3 + 2 * i, 1.6, 0.7));
+            for (int i = 0; i < 4; i++) p.Patch(body, fig.Back, Painter.Oval(-0.05 * l + (i % 2) * 2, -3 + 2 * i, 1.6, 0.7));
             double from = (half + 1) * cos, to = Math.Sin(roll) >= 0 ? 20 : -20;       // the back, as far as it shows
             if (to < 0) from = -from;
-            if (pose.Frame % Rolls != FromBelow) p.Patch(body, Hawk.Brown, new[] { -2 * l, from, 2 * l, from, 2 * l, to, -2 * l, to }, false);
+            if (pose.Frame % Rolls != FromBelow) p.Patch(body, fig.Back, new[] { -2 * l, from, 2 * l, from, 2 * l, to, -2 * l, to }, false);
             p.Add(fig.BeakColor, new[] { 1.35 * l, -1.2, 1.35 * l + 2.6, 0, 1.35 * l, 1.2 }, false, false, false);
             p.Add(fig.Head, Painter.Oval(1.1 * l, 0, fig.HeadSize * 0.85, fig.HeadSize * 0.75), true, cos < 0);
             p.Reduce();
@@ -499,20 +507,20 @@ namespace WindoX11Toys.XBirds
             p.Surround();
         }
 
-        static void MarkBelow(Painter p, int wing, WingShape w)
+        void MarkBelow(Painter p, int wing, WingShape w)
         {
-            p.Patch(wing, Hawk.Brown, w.Map(-0.1, -0.4, 0.5, -0.4, 0.46, 0.06, 0.1, 0.16, -0.1, 0.16), false);        // the dark front edge
-            p.Patch(wing, Hawk.Dark, w.Map(0.88, -0.2, 1.2, -0.2, 1.2, 0.9, 0.84, 0.9), false);                      // the finger tips
-            p.Patch(wing, Hawk.Brown, w.Map(-0.1, 0.84, 0.3, 0.86, 0.55, 0.74, 0.78, 0.56, 0.9, 0.7, 0.5, 1.2, -0.1, 1.2), false);
-            p.Patch(wing, Hawk.Dark, w.Area(0.56, 0.02, 0.62, 0.28), false);
-            for (int i = 0; i < 2; i++) p.Patch(wing, Hawk.Bar, w.Map(0.08, 0.42 + 0.2 * i, 0.55, 0.36 + 0.18 * i, 0.84, 0.30 + 0.14 * i, 0.84, 0.36 + 0.14 * i, 0.55, 0.43 + 0.18 * i, 0.08, 0.50 + 0.2 * i), false);
+            p.Patch(wing, fig.Back, w.Map(-0.1, -0.4, 0.5, -0.4, 0.46, 0.06, 0.1, 0.16, -0.1, 0.16), false);        // the dark front edge
+            p.Patch(wing, fig.Tips, w.Map(0.88, -0.2, 1.2, -0.2, 1.2, 0.9, 0.84, 0.9), false);                      // the finger tips
+            p.Patch(wing, fig.Back, w.Map(-0.1, 0.84, 0.3, 0.86, 0.55, 0.74, 0.78, 0.56, 0.9, 0.7, 0.5, 1.2, -0.1, 1.2), false);
+            p.Patch(wing, fig.Tips, w.Area(0.56, 0.02, 0.62, 0.28), false);
+            for (int i = 0; i < 2; i++) p.Patch(wing, fig.Bars, w.Map(0.08, 0.42 + 0.2 * i, 0.55, 0.36 + 0.18 * i, 0.84, 0.30 + 0.14 * i, 0.84, 0.36 + 0.14 * i, 0.55, 0.43 + 0.18 * i, 0.08, 0.50 + 0.2 * i), false);
         }
 
-        static void MarkAbove(Painter p, int wing, WingShape w)
+        void MarkAbove(Painter p, int wing, WingShape w)
         {
             // Dark flight feathers behind brown ones, and a lighter row where they meet.
-            p.Patch(wing, Hawk.Dark, w.Map(-0.1, 0.52, 0.45, 0.40, 0.72, 0.16, 0.80, -0.2, 1.2, -0.2, 1.2, 1.2, -0.1, 1.2), false);
-            p.Patch(wing, Hawk.Tan, w.Map(-0.1, 0.44, 0.44, 0.33, 0.70, 0.11, 0.74, 0.18, 0.48, 0.43, -0.1, 0.55), false);
+            p.Patch(wing, fig.Tips, w.Map(-0.1, 0.52, 0.45, 0.40, 0.72, 0.16, 0.80, -0.2, 1.2, -0.2, 1.2, 1.2, -0.1, 1.2), false);
+            p.Patch(wing, fig.Edge, w.Map(-0.1, 0.44, 0.44, 0.33, 0.70, 0.11, 0.74, 0.18, 0.48, 0.43, -0.1, 0.55), false);
         }
     }
 }

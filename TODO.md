@@ -10,9 +10,6 @@ On a second PC, with Windows 11 25H2, the desktop has no separate window for the
 program asks for it. The toys now do that, and xsnow and xantfarm work as expected there. Still to check
 on that PC, unless already done: both after Explorer has restarted, and after signing in.
 
-## xbirds: General
-- The image in the taskbar icon looks too small
-
 ## Signing
 
 - Consider signing the programs. The README explains the warnings for now. Signing gets them past

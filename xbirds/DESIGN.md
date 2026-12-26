@@ -30,6 +30,11 @@ Unlike the other toys this is not a remake of an X11 program, and the README has
 
 Seven kinds instead of more, because every kind needs its own drawings and habits to be worth it.
 
+The Australian theme (`-theme australia`) is a second set with the same ways of living: the eagle for the hawk, budgerigars
+for the starlings of the flock, a treecreeper for the woodpecker (Australia has none), emus for the quail, and
+ten others in between. It is drawn by the program like the first set, so it is sharp at any size and needs no files. It is
+in `Australian.cs`, and its numbers are in `Kind.cs`. See [australia.png](australia.png).
+
 ## Behaviour
 
 ### One bird
@@ -181,7 +186,7 @@ The birds still seem to stand on windows, since the desktop is visible above the
     xbirds/Lure.cs      the toy that it carries off
     xbirds/Alarm.cs     what frightens birds, and how they get used to it
     xbirds/Visitors.cs  who comes and goes
-    xbirds/Painter.cs, Figure.cs, BirdArt.cs      the drawings
+    xbirds/Painter.cs, Figure.cs, Australian.cs, BirdArt.cs      the drawings
     xbirds/SheetArt.cs  drawings from a file
     xbirds/Theme.cs, ThemeExport.cs      reads and writes themes
     xbirds/Swoop.cs     the small window in front of the others
@@ -199,6 +204,7 @@ The birds still seem to stand on windows, since the desktop is visible above the
 | `-stay` | birds neither leave nor enter | off |
 | `-without list` | kinds that do not come, for example `quail,hawk` | none |
 | `-flock n` | size of the flock, 0 for none | 40 |
+| `-theme australia` | the Australian birds | |
 | `-theme folder` | other birds, see [GRAPHICS.md](GRAPHICS.md) | the built-in ones |
 | `-exporttheme folder` | save the built-in birds as a theme | |
 | `-size x` | 1 is the usual size | 1 |

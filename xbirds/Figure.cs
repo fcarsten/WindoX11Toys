@@ -19,6 +19,11 @@ namespace WindoX11Toys.XBirds
         public Ramp Body, Belly, Head, Wing, Flight, TailColor, BeakColor;
         public int LegColor = 0x8A5A44, EyeColor = -1;
         public bool Fingers;                 // at the tip of the wing
+        /// <summary>How far the tail points up on the ground, in degrees from the line of the body.</summary>
+        public double Cocked;
+        public bool Wedge, LegWide;          // the end of the tail; thick legs
+        /// <summary>Of a bird of prey from above and below.</summary>
+        public Ramp Back = Hawk.Brown, Tips = Hawk.Dark, Under = Hawk.Pale, Bars = Hawk.Bar, Edge = Hawk.Tan;
 
         /// <summary>On the body, before the wing.</summary>
         public virtual void MarkBody(Painter p, int body) { }

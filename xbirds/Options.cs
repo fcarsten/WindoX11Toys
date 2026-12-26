@@ -13,7 +13,7 @@ namespace WindoX11Toys.XBirds
         /// <summary>The kinds of birds that do not come, in alphabetical order.</summary>
         public readonly SortedSet<string> Without = new SortedSet<string>(StringComparer.Ordinal);
         public int Flock = 40;
-        /// <summary>A folder with other birds, or null.</summary>
+        /// <summary>A folder with other birds, <see cref="XBirds.Theme.Australia"/>, or null.</summary>
         public string Theme;
         /// <summary>A folder to write the built-in birds to, or null. Not a setting.</summary>
         public string ExportTo;
@@ -33,8 +33,9 @@ namespace WindoX11Toys.XBirds
                     "-noswoop\tthe hawk does not swoop at the mouse pointer\n" +
                     "-noflockswoop\tthe hawk does not swoop at the flock of starlings\n" +
                     "-size x\t\tscale of everything (default 1.0)\n" +
+                    "-theme australia\tAustralian birds\n" +
                     "-theme folder\tother birds, from a folder\n" +
-                    "-exporttheme folder\tsave the built-in birds there, to draw others\n";
+                    "-exporttheme folder\tsave the built-in or Australian birds there, to draw others\n";
             }
         }
 
@@ -51,16 +52,17 @@ namespace WindoX11Toys.XBirds
                 case "-noalarm": NoAlarm = true; return true;
                 case "-noswoop": NoSwoop = true; return true;
                 case "-noflockswoop": NoFlockSwoop = true; return true;
-                case "-theme": Theme = Folder(name, args); return true;
+                case "-theme": Theme = Folder(name, args, XBirds.Theme.Australia); return true;
                 case "-exporttheme": ExportTo = Folder(name, args); return true;
                 case "-size": Size = args.Number(0.5, 4, false); return true;
             }
             return false;
         }
 
-        static string Folder(string name, ArgReader args)
+        static string Folder(string name, ArgReader args, string word = null)
         {
             string folder = args.Value();
+            if (string.Equals(folder, word, StringComparison.OrdinalIgnoreCase)) return word;
             try { return Path.GetFullPath(folder); }
             catch (Exception) { throw new ArgumentException(name + ": cannot use the folder name '" + folder + "'"); }
         }

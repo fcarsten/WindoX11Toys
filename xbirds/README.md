@@ -31,8 +31,9 @@ Double-click `bin\xbirds.exe`, or start it with options:
 | `-noswoop` | the hawk does not swoop at the mouse pointer | off |
 | `-noflockswoop` | the hawk does not swoop at the flock | off |
 | `-size x` | scale of everything, 0.5 to 4 | 1.0 |
-| `-theme folder` | other birds, see [below](#other-birds) | |
-| `-exporttheme folder` | save the built-in birds in this folder, to draw others | |
+| `-theme australia` | [Australian birds](#australian-birds) | |
+| `-theme folder` | birds of your own, see [below](#other-birds) | |
+| `-exporttheme folder` | save the birds in this folder, to draw others; with `-theme australia` the Australian ones | |
 | `-infront` | draw in front of the desktop icons, not [behind them](../README.md#behind-the-desktop-icons) | |
 | `-delay min` | minutes to wait before the birds come | 0 |
 | `-log file` | log once a second which windows it sees | off |
@@ -54,12 +55,25 @@ in the [main README](../README.md).
 
 If you do not like it, untick "Hawk swoops mouse pointer" in the tray menu.
 
+## Australian birds
+
+Choose "Bird theme", "Australian birds" in the tray menu, or start xbirds with `-theme australia`.
+
+![The birds of the Australian theme](australia.png)
+
+- **Emus** stride past with their striped chicks. **Magpies** walk about on the ground, and **superb fairy-wrens** hop there.
+- **Kookaburras**, **gang-gang cockatoos** and **rainbow lorikeets** prefer your windows and icons. **Noisy miners**, **king parrots** and
+  **crimson rosellas** like both, as do **sulphur-crested cockatoos** and **galahs**.
+- A **white-throated treecreeper** climbs up the sides of your windows.
+- **Budgerigars** gather in the large flock.
+- A **wedge-tailed eagle** does what the hawk does otherwise. The options with "swoop" in their name apply to it as well.
+
 ## Other birds
 
 xbirds can load other birds from a folder: other drawings for the birds that it has, or whole new species with habits of
 their own. [GRAPHICS.md](GRAPHICS.md) describes how to make such a theme.
 
-- "Bird theme" in the tray menu loads one, and saves the built-in birds as one to start from.
+- "Bird theme" in the tray menu loads one. It also saves the usual or the Australian birds as one to start from.
 - "Kinds of birds" switches single kinds on and off, also those of a theme.
 
 ## Known limits

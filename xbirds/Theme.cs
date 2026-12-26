@@ -18,6 +18,8 @@ namespace WindoX11Toys.XBirds
     internal sealed class Theme
     {
         public const string About = "theme.txt";
+        /// <summary>Stands in the place of a folder for the Australian birds, which need no files.</summary>
+        public const string Australia = "australia";
 
         public string Name { get; private set; }
         /// <summary>Those that come on their own, so without the young.</summary>
@@ -25,12 +27,18 @@ namespace WindoX11Toys.XBirds
         /// <summary>What is wrong, one line each.</summary>
         public readonly List<string> Problems = new List<string>();
 
-        /// <param name="folder">Null for the built-in birds.</param>
+        /// <param name="folder">Null for the usual birds, or <see cref="Australia"/>.</param>
         public Theme(string folder)
         {
             Name = "Built-in birds";
             Kinds = Kind.All.ToList();
             if (folder == null) return;
+            if (folder == Australia)
+            {
+                Name = "Australian birds";
+                Kinds = Kind.Australian.ToList();
+                return;
+            }
             Name = Path.GetFileName(folder.TrimEnd('\\', '/'));
             try { Load(folder); }
             catch (Exception e)
@@ -54,8 +62,8 @@ namespace WindoX11Toys.XBirds
                 e.Text("license");
                 string keep = e.Text("builtin") ?? "all";
                 string[] names = Entries.List(keep);
-                foreach (string n in names) if (n != "all" && n != "none" && built.All(k => k.Name != n)) throw new ThemeException("builtin: there is no built-in bird '" + n + "'");
-                if (keep != "all") built.RemoveAll(k => !names.Contains(k.Name));
+                foreach (string n in names) if (n != "all" && n != "none" && n != Australia && Kind.Known.All(k => k.Name != n)) throw new ThemeException("builtin: there is no built-in bird '" + n + "'");
+                built = Kind.Known.Where(k => names.Contains(k.Name) || names.Contains(Kind.BuiltIn.Contains(k) ? "all" : Australia)).ToList();
                 e.Finish();
             });
             var all = built.ToDictionary(k => k.Name);
@@ -72,7 +80,7 @@ namespace WindoX11Toys.XBirds
             {
                 if (k.YoungName == null) continue;
                 Kind young;
-                if (!all.TryGetValue(k.YoungName, out young)) young = Kind.BuiltIn.FirstOrDefault(b => b.Name == k.YoungName);
+                if (!all.TryGetValue(k.YoungName, out young)) young = Kind.Known.FirstOrDefault(b => b.Name == k.YoungName);
                 if (young != null && !young.IsYoung) young = null;
                 if (young == null) Problems.Add(k.Name + ".txt: young: there is no '" + k.YoungName + "' that is like a chick");
                 Kind with = k.Copy();
@@ -97,7 +105,7 @@ namespace WindoX11Toys.XBirds
             Entries e = Entries.Read(file);
             if (e.Number("format", 1, 1000, 0) != 1) throw new ThemeException("format: only 1 is known");
             string like = e.Text("like");
-            Kind own = Kind.BuiltIn.FirstOrDefault(b => b.Name == name), model = like == null ? own : Kind.BuiltIn.FirstOrDefault(b => b.Name == like);
+            Kind own = Kind.Known.FirstOrDefault(b => b.Name == name), model = like == null ? own : Kind.Known.FirstOrDefault(b => b.Name == like);
             if (model == null) throw new ThemeException(like == null ? "like: needs the name of a built-in bird, because '" + name + "' is none" : "like: there is no built-in bird '" + like + "'");
             Kind k = model.Copy();
             k.Name = name;

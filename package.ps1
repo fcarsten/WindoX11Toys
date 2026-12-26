@@ -28,7 +28,7 @@ try {
     foreach ($p in $programs) {
         New-Item -ItemType Directory "dist\$name\$p" | Out-Null
         Copy-Item "$p\README.md" "dist\$name\$p"
-        foreach ($more in "GRAPHICS.md", "sheet.png") { if (Test-Path "$p\$more") { Copy-Item "$p\$more" "dist\$name\$p" } }
+        foreach ($more in "GRAPHICS.md", "sheet.png", "australia.png") { if (Test-Path "$p\$more") { Copy-Item "$p\$more" "dist\$name\$p" } }
         if (Test-Path "$p\LICENSE") { Copy-Item "$p\LICENSE" "dist\$name\$p" }
         Copy-Item "bin\$p.exe" "dist\$name\bin"
     }
