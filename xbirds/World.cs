@@ -31,7 +31,7 @@ namespace WindoX11Toys.XBirds
 
         public readonly Flock Flock;
         /// <summary>That may come.</summary>
-        public List<Kind> Kinds = Kind.All.ToList();
+        public List<Kind> Kinds = Kind.European.ToList();
 
         public World(Random rnd)
         {

@@ -67,7 +67,7 @@ message, and the tray icons are there.
 - [ ] Choose "Bird theme", "Australian birds", and then "Send in the kookaburra": it swoops in the same way, and flies off with a
       sausage in its beak. "Send in the magpie" does the same without one.
 - [ ] Choose "Start a murmuration" in the tray menu of xbirds: a flock of starlings comes and wheels about.
-- [ ] Under "Bird theme", save the built-in birds as a theme in an empty folder, and then choose that folder: the birds look as before.
+- [ ] Under "Bird theme", choose the European birds, save them as a theme in an empty folder, and then choose that folder: the birds look as before.
       Delete `robin.png` there and choose "Reload": a message says so, and the other birds still come.
 - [ ] Change something in every tray menu, and move the eyes. Exit the toys and start them again
       without options: everything is as you left it. Start one with an option, for example

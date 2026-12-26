@@ -33,9 +33,9 @@ namespace WindoX11Toys.XBirds
                     "-noswoop\tno bird swoops at the mouse pointer\n" +
                     "-noflockswoop\tthe hawk does not swoop at the flock of starlings\n" +
                     "-size x\t\tscale of everything (default 1.0)\n" +
-                    "-theme australia\tAustralian birds\n" +
+                    "-theme australia\tAustralian birds, or europe for the European ones\n" +
                     "-theme folder\tother birds, from a folder\n" +
-                    "-exporttheme folder\tsave the built-in or Australian birds there, to draw others\n";
+                    "-exporttheme folder\tsave the European or Australian birds there, to draw others\n";
             }
         }
 
@@ -52,17 +52,20 @@ namespace WindoX11Toys.XBirds
                 case "-noalarm": NoAlarm = true; return true;
                 case "-noswoop": NoSwoop = true; return true;
                 case "-noflockswoop": NoFlockSwoop = true; return true;
-                case "-theme": Theme = Folder(name, args, XBirds.Theme.Australia); return true;
+                case "-theme":
+                    Theme = Folder(name, args, XBirds.Theme.Australia, XBirds.Theme.Europe);
+                    if (Theme == XBirds.Theme.Europe) Theme = null;
+                    return true;
                 case "-exporttheme": ExportTo = Folder(name, args); return true;
                 case "-size": Size = args.Number(0.5, 4, false); return true;
             }
             return false;
         }
 
-        static string Folder(string name, ArgReader args, string word = null)
+        static string Folder(string name, ArgReader args, params string[] words)
         {
             string folder = args.Value();
-            if (string.Equals(folder, word, StringComparison.OrdinalIgnoreCase)) return word;
+            foreach (string word in words) if (string.Equals(folder, word, StringComparison.OrdinalIgnoreCase)) return word;
             try { return Path.GetFullPath(folder); }
             catch (Exception) { throw new ArgumentException(name + ": cannot use the folder name '" + folder + "'"); }
         }

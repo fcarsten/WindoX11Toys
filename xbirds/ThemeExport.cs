@@ -23,7 +23,7 @@ namespace WindoX11Toys.XBirds
             File.WriteAllText(Path.Combine(folder, Theme.About), string.Join("\r\n",
                 "# A theme for xbirds. Every bird in this folder has a text file and a picture.",
                 "name    = " + Path.GetFileName(folder.TrimEnd('\\', '/')),
-                "# The built-in birds that also come, unless there are files with their name: all, australia, none, or a list.",
+                "# The built-in birds that also come, unless there are files with their name: europe, australia, none, or a list.",
                 "builtin = none", ""));
         }
 

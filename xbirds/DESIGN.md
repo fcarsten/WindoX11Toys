@@ -21,6 +21,8 @@ Unlike the other toys this is not a remake of an X11 program, and the README has
 |---|---|---|---|---|
 | Sparrow | 3 to 6 | ground, window tops, icons | hops, never walks; restless; the first to flee and to return | 1 |
 | Robin | alone | ground, window tops | runs, stops, listens, pulls a worm; chases off other robins | 1 |
+| Blackbird | one or two | ground, window tops | hops; the female is brown | 1 |
+| Blue tit | 2 or 3 | window tops, icons | small and restless | 1 |
 | Pigeon | 2 to 4 | ground, window tops | walks and nods; hard to impress; flies up late, with a clatter of wings | 1 |
 | Quail | mother and chicks | ground only | chicks follow in a line; runs instead of flying, freezes when a hawk is near | 1 |
 | Woodpecker | alone | window sides | lands on a side edge, hitches upward, drums, looks around the corner | 1 |
@@ -28,7 +30,7 @@ Unlike the other toys this is not a remake of an X11 program, and the README has
 | Hawk | alone, at most one | air, highest window top | circles, soars, glides, swoops | 1 |
 | Owl, crow, swallows, geese in a V | | | the owl at night, by the clock of the PC | later |
 
-Seven kinds instead of more, because every kind needs its own drawings and habits to be worth it.
+Nine kinds instead of more, because every kind needs its own drawings and habits to be worth it.
 
 The Australian theme (`-theme australia`) is a second set with the same ways of living: the eagle for the hawk, budgerigars
 for the starlings of the flock, a treecreeper for the woodpecker (Australia has none), emus for the quail, and
@@ -150,7 +152,7 @@ With `-stay` they turn round before the edge, and the birds present at the start
 - The fewer birds there are, the sooner the next ones come and the later any leave, and the reverse.
   Fixed limits on top: never fewer than a third of the wanted number, never more than one and a half times.
 - Family and company come and go together. At most one hawk, one flock and one quail family at a time.
-- Eleven kinds have a second drawing for the females (`Kind.Female`). Groups of two or more have both, in the share `Kind.Females`: usually half,
+- Twelve kinds have a second drawing for the females (`Kind.Female`). Groups of two or more have both, in the share `Kind.Females`: usually half,
   and more for the fairy-wrens, which live as one blue male with brown females.
 - Who comes next is drawn by lot, favouring kinds that are not there.
 - At the start the first birds come within two seconds, the rest during half a minute.
@@ -210,8 +212,8 @@ The birds still seem to stand on windows, since the desktop is visible above the
 | `-without list` | kinds that do not come, for example `quail,hawk` | none |
 | `-flock n` | size of the flock, 0 for none | 40 |
 | `-theme australia` | the Australian birds | |
-| `-theme folder` | other birds, see [GRAPHICS.md](GRAPHICS.md) | the built-in ones |
-| `-exporttheme folder` | save the built-in birds as a theme | |
+| `-theme folder` | other birds, see [GRAPHICS.md](GRAPHICS.md) | the European ones |
+| `-exporttheme folder` | save the European or Australian birds as a theme | |
 | `-size x` | 1 is the usual size | 1 |
 | `-noswoop` | no bird swoops at the mouse pointer | off |
 | `-noflockswoop` | the hawk does not swoop at the flock | off |

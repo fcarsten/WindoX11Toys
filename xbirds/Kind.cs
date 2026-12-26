@@ -114,19 +114,21 @@ namespace WindoX11Toys.XBirds
 
         public static readonly Kind Chick = new Kind { Name = "chick", Figure = () => new Chick(), Pace = 60, Notice = 150, Room = 7, Flies = false, IsYoung = true };
 
-        public static readonly Kind[] All =
+        /// <summary>The birds of the European theme, without the young.</summary>
+        public static readonly Kind[] European =
         {
             new Kind { Name = "sparrow", Figure = () => new Sparrow(), Female = () => new Sparrow(true), Speed = 330, Beat = 13, Bounds = true, Hops = true, Pace = 60, Notice = 230, Shy = 170, Close = 80, Perches = 0.55, GroupLeast = 3, GroupMost = 5, Share = 4 },
             new Kind { Name = "robin", Figure = () => new Robin(), Speed = 300, Beat = 12, Pace = 85, Notice = 200, Shy = 125, Close = 65, Perches = 0.45, Share = 2 },
+            new Kind { Name = "blackbird", Figure = () => new Blackbird(), Female = () => new Blackbird(true), Speed = 340, Beat = 9, Pace = 80, Hops = true, Notice = 210, Shy = 135, Close = 70, Perches = 0.4, Room = 15, GroupMost = 2, Share = 2 },
+            new Kind { Name = "blue-tit", Figure = () => new BlueTit(), Speed = 300, Beat = 15, Bounds = true, Hops = true, Pace = 55, Notice = 200, Shy = 130, Close = 60, Perches = 0.75, Room = 11, GroupLeast = 2, GroupMost = 3, Share = 2 },
             new Kind { Name = "pigeon", Figure = () => new Pigeon(), Speed = 380, Beat = 7, Pace = 30, Notice = 95, Shy = 85, Close = 50, Perches = 0.6, Room = 18, GroupLeast = 2, GroupMost = 3, Share = 3 },
             new Kind { Name = "starling", Figure = () => new Starling(), Speed = 400, Beat = 11, Pace = 48, Notice = 210, Shy = 160, Close = 75, Perches = 0.75, Room = 12, GroupLeast = 2, GroupMost = 4, Share = 2, Flocks = true },
             new Kind { Name = "woodpecker", Figure = () => new Woodpecker(), Female = () => new Woodpecker(true), Speed = 340, Beat = 9, Bounds = true, Pace = 30, Notice = 200, Shy = 130, Close = 65, Perches = 0.85, Clings = true, Single = true },
             new Kind { Name = "quail", Figure = () => new Quail(), Female = () => new Quail(true), Pace = 44, Notice = 190, Room = 18, Flies = false, Young = Chick, YoungName = "chick", Single = true },
-            new Kind { Name = "hawk", Figure = () => new Hawk(), Speed = 290, Beat = 3.5, Notice = 260, Shy = 150, Close = 90, Perches = 1, Room = 32, Soars = true, Single = true, Takes = Prize.Lure, GrabX = 22, GrabY = 24 },
+            new Kind { Name = "hawk", Figure = () => new Hawk(), Speed = 290, Beat = 3.5, Notice = 260, Shy = 150, Close = 90, Perches = 1, Room = 32, Soars = true, Single = true, Takes = Prize.Lure, GrabX = 22, GrabY = 22 },
         };
 
-        /// <summary>With the young.</summary>
-        public static IEnumerable<Kind> BuiltIn { get { return All.Concat(new[] { Chick }); } }
+        public static IEnumerable<Kind> EuropeanWithYoung { get { return European.Concat(new[] { Chick }); } }
 
         static readonly Kind emuChick = new Kind { Name = "emu-chick", Figure = () => new EmuChick(), Pace = 80, Stride = 26, Notice = 150, Room = 9, Flies = false, IsYoung = true };
 
@@ -153,6 +155,6 @@ namespace WindoX11Toys.XBirds
         public static IEnumerable<Kind> AustralianWithYoung { get { return Australian.Concat(new[] { emuChick }); } }
 
         /// <summary>All that this program can draw.</summary>
-        public static IEnumerable<Kind> Known { get { return BuiltIn.Concat(AustralianWithYoung); } }
+        public static IEnumerable<Kind> Known { get { return EuropeanWithYoung.Concat(AustralianWithYoung); } }
     }
 }

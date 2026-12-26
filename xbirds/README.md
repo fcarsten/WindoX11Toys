@@ -5,18 +5,25 @@ preen, doze and look at the mouse pointer. Come too close, and they fly off. Aft
 
 Unlike the other toys here, this is **not a remake** of an X11 program. It is new, in the same spirit.
 
-![The birds of xbirds in all their poses](sheet.png)
+## European birds
+
+These come if you do not choose others.
+
+![The European birds in all their poses](sheet.png)
 
 - **Sparrows** hop about in small groups and are the first to flee. A **robin** runs, stops and pecks.
   **Pigeons** do not let much disturb them.
+- **Blackbirds** hop about on the ground. **Blue tits** come in twos and threes, mostly to your windows and icons.
 - A **woodpecker** climbs up the sides of your windows and drums.
 - A **quail** walks past with the chicks in a line behind.
 - **Starlings** sit around in small groups. Now and then they gather in a large flock, which wheels through the sky and flies off. A few of them stay.
 - A **hawk** circles, and perches on your highest window. At times it swoops: at the flock, which always gets
   away, or at a mouse pointer that lies still. There it picks up a toy lure. No bird is ever caught.
 
-Where males and females look different, both come, usually in mixed groups. The female sparrow has no black bib, the female woodpecker no
-red on the head, and the female quail only a small plume.
+Where males and females look different, both come, usually in mixed groups. The female sparrow has no black bib, the female blackbird is
+brown, the female woodpecker has no red on the head, and the female quail only a small plume.
+
+Two of them are guests from North America: the quail is a California quail, and the hawk a red-tailed hawk.
 
 ## Run
 
@@ -34,7 +41,7 @@ Double-click `bin\xbirds.exe`, or start it with options:
 | `-noswoop` | no bird swoops at the mouse pointer | off |
 | `-noflockswoop` | the hawk does not swoop at the flock | off |
 | `-size x` | scale of everything, 0.5 to 4 | 1.0 |
-| `-theme australia` | [Australian birds](#australian-birds) | |
+| `-theme australia` | [Australian birds](#australian-birds), or `europe` for the [European ones](#european-birds) | `europe` |
 | `-theme folder` | birds of your own, see [below](#other-birds) | |
 | `-exporttheme folder` | save the birds in this folder, to draw others; with `-theme australia` the Australian ones | |
 | `-infront` | draw in front of the desktop icons, not [behind them](../README.md#behind-the-desktop-icons) | |
@@ -83,7 +90,7 @@ Choose "Bird theme", "Australian birds" in the tray menu, or start xbirds with `
 xbirds can load other birds from a folder: other drawings for the birds that it has, or whole new species with habits of
 their own. [GRAPHICS.md](GRAPHICS.md) describes how to make such a theme.
 
-- "Bird theme" in the tray menu loads one. It also saves the usual or the Australian birds as one to start from.
+- "Bird theme" in the tray menu loads one. It also saves the European or the Australian birds as one to start from.
 - "Kinds of birds" switches single kinds on and off, also those of a theme.
 
 ## Known limits

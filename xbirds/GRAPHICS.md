@@ -33,7 +33,9 @@ If a file has a mistake, xbirds leaves out that bird and says what is wrong: in 
 - **Replace** a built-in kind: use its name for the files.
 - **Remove** built-in kinds: say in `theme.txt` which ones stay.
 
-The built-in kinds are `sparrow`, `robin`, `pigeon`, `starling`, `woodpecker`, `quail`, `chick` and `hawk`. A theme can have any
+The European kinds are `sparrow`, `robin`, `blackbird`, `blue-tit`, `pigeon`, `starling`, `woodpecker`, `quail`, `chick` and `hawk`. The Australian
+kinds are `fairy-wren`, `noisy-miner`, `magpie`, `kookaburra`, `cockatoo`, `galah`, `gang-gang`, `king-parrot`, `rosella`, `lorikeet`, `budgerigar`,
+`treecreeper`, `ibis`, `emu`, `emu-chick` and `eagle`. All of them are built in. A theme can have any
 number of each type, also none. Without a bird like the hawk nothing swoops, and without a kind that has `flocks = yes` there
 is no large flock.
 
@@ -43,12 +45,10 @@ is no large flock.
     license = CC BY 4.0
     builtin = none
 
-`builtin` is `all`, `australia`, `none`, or a list such as `sparrow, robin, emu`. Without the entry, or without `theme.txt`, `all`
-applies. That means the kinds above. `australia` means the Australian ones, which are built in as well: `fairy-wren`, `noisy-miner`,
-`magpie`, `kookaburra`, `cockatoo`, `galah`, `gang-gang`, `king-parrot`, `rosella`, `lorikeet`, `budgerigar`, `treecreeper`, `ibis`, `emu`, `emu-chick` and
-`eagle`. Everything that this document says about built-in birds holds for them too.
+`builtin` says which built-in birds come as well: `europe`, `australia`, `none`, or a list such as `sparrow, robin, emu` or
+`europe, emu`. Without the entry, or without `theme.txt`, `europe` applies. `all` means the same as `europe`.
 
-A folder that is itself called `australia` needs a path: `xbirds -theme .\australia`.
+A folder that is itself called `australia` or `europe` needs a path: `xbirds -theme .\australia`.
 
 ## What a bird is like
 
@@ -179,13 +179,15 @@ to draw birds that fit together.
 | Kind | Left | Right | Above | Below | A cell that fits | Its anchor |
 |---|---|---|---|---|---|---|
 | sparrow | 14 | 16 | 19 | 14 | 48 48 | 22 26 |
-| robin | 14 | 16 | 21 | 12 | 48 48 | 22 26 |
+| robin | 14 | 18 | 21 | 12 | 48 48 | 22 26 |
+| blackbird | 17 | 19 | 21 | 17 | 48 48 | 22 26 |
+| blue-tit | 13 | 15 | 18 | 11 | 48 48 | 22 26 |
 | starling | 14 | 16 | 20 | 13 | 48 48 | 22 26 |
-| woodpecker | 17 | 20 | 22 | 17 | 48 48 | 22 26 |
+| woodpecker | 17 | 20 | 21 | 17 | 48 48 | 22 26 |
 | pigeon | 22 | 22 | 28 | 22 | 56 60 | 26 32 |
-| quail | 15 | 22 | 30 | 3 | 48 48 | 22 36 |
+| quail | 12 | 22 | 28 | 0 | 48 48 | 22 36 |
 | chick | 6 | 11 | 14 | 1 | 32 32 | 12 20 |
-| hawk | 29 | 29 | 38 | 30 | 72 80 | 34 42 |
+| hawk | 29 | 29 | 37 | 30 | 72 80 | 34 42 |
 
 Birds of the large flock are half as large in the air. They should still look like birds then.
 

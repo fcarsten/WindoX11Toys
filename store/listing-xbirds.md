@@ -27,8 +27,8 @@ when the mouse pointer comes too close.
 Birds live on your desktop. They peck about on the ground, sit on your windows and icons like on a wire,
 preen, doze and look at the mouse pointer. Come too close, and they fly off. After a while they are back.
 
-Sparrows hop about in small groups, a robin runs and pecks, and pigeons do not let much disturb them. A
-woodpecker climbs up the sides of your windows. A quail walks past with her chicks in a line behind.
+Sparrows hop about in small groups, a robin runs and pecks, and pigeons do not let much disturb them. Blackbirds
+and blue tits come too. A woodpecker climbs up the sides of your windows. A quail walks past with her chicks in a line behind.
 
 Now and then starlings gather in a large flock, which wheels through the sky. A hawk circles above. At times
 it swoops at the flock, which always gets away, or at a mouse pointer that lies still, to pick up a toy. No

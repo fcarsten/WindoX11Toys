@@ -98,7 +98,7 @@ namespace WindoX11Toys.XBirds
             get { return base.Problem ?? (theme.Problems.Count == 0 ? null : "Theme: " + theme.Problems[0] + (theme.Problems.Count > 1 ? " (and " + (theme.Problems.Count - 1) + " more)" : "")); }
         }
 
-        /// <param name="folder">Null for the usual birds, or <see cref="Theme.Australia"/>.</param>
+        /// <param name="folder">Null for the European birds, or <see cref="Theme.Australia"/>.</param>
         void UseTheme(string folder)
         {
             opt.Theme = folder;
@@ -125,7 +125,7 @@ namespace WindoX11Toys.XBirds
         void AddThemes(ToyMenu menu)
         {
             menu.Submenu("Bird them&e",
-                Tuple.Create<string, Func<bool>, Action>("&Built-in birds", () => opt.Theme == null, () => ShowTheme(null)),
+                Tuple.Create<string, Func<bool>, Action>("&European birds", () => opt.Theme == null, () => ShowTheme(null)),
                 Tuple.Create<string, Func<bool>, Action>("&Australian birds", () => opt.Theme == Theme.Australia, () => ShowTheme(Theme.Australia)),
                 Tuple.Create<string, Func<bool>, Action>("&From a folder...", () => FromFolder, () => AskForFolder("The folder with the theme", FromFolder ? opt.Theme : null, ShowTheme)),
                 Tuple.Create<string, Func<bool>, Action>("&Reload", () => false, () => ShowTheme(opt.Theme)),

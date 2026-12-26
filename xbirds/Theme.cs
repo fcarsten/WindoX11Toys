@@ -20,6 +20,8 @@ namespace WindoX11Toys.XBirds
         public const string About = "theme.txt";
         /// <summary>Stands in the place of a folder for the Australian birds, which need no files.</summary>
         public const string Australia = "australia";
+        /// <summary>The same for the European birds, which also come if there is no theme. "all" is the older name in theme.txt.</summary>
+        public const string Europe = "europe";
         /// <summary>Follows the name of a bird in the name of the picture of its females.</summary>
         public const string Hen = "-female";
 
@@ -29,11 +31,11 @@ namespace WindoX11Toys.XBirds
         /// <summary>What is wrong, one line each.</summary>
         public readonly List<string> Problems = new List<string>();
 
-        /// <param name="folder">Null for the usual birds, or <see cref="Australia"/>.</param>
+        /// <param name="folder">Null for the European birds, or <see cref="Australia"/>.</param>
         public Theme(string folder)
         {
-            Name = "Built-in birds";
-            Kinds = Kind.All.ToList();
+            Name = "European birds";
+            Kinds = Kind.European.ToList();
             if (folder == null) return;
             if (folder == Australia)
             {
@@ -47,14 +49,14 @@ namespace WindoX11Toys.XBirds
             {
                 if (!(e is IOException || e is UnauthorizedAccessException || e is System.Security.SecurityException || e is ArgumentException || e is NotSupportedException)) throw;
                 Problems.Add("cannot read the folder: " + e.Message);
-                Kinds = Kind.All.ToList();
+                Kinds = Kind.European.ToList();
             }
         }
 
         void Load(string folder)
         {
             if (!Directory.Exists(folder)) { Problems.Add("there is no folder '" + folder + "'"); return; }
-            List<Kind> built = Kind.BuiltIn.ToList();
+            List<Kind> built = Kind.EuropeanWithYoung.ToList();
             string about = Path.Combine(folder, About);
             if (File.Exists(about)) Try(About, () =>
             {
@@ -64,8 +66,8 @@ namespace WindoX11Toys.XBirds
                 e.Text("license");
                 string keep = e.Text("builtin") ?? "all";
                 string[] names = Entries.List(keep);
-                foreach (string n in names) if (n != "all" && n != "none" && n != Australia && Kind.Known.All(k => k.Name != n)) throw new ThemeException("builtin: there is no built-in bird '" + n + "'");
-                built = Kind.Known.Where(k => names.Contains(k.Name) || names.Contains(Kind.BuiltIn.Contains(k) ? "all" : Australia)).ToList();
+                foreach (string n in names) if (n != "all" && n != "none" && n != Europe && n != Australia && Kind.Known.All(k => k.Name != n)) throw new ThemeException("builtin: there is no built-in bird '" + n + "'");
+                built = Kind.Known.Where(k => names.Contains(k.Name) || (Kind.EuropeanWithYoung.Contains(k) ? names.Contains("all") || names.Contains(Europe) : names.Contains(Australia))).ToList();
                 e.Finish();
             });
             var all = built.ToDictionary(k => k.Name);
@@ -92,7 +94,7 @@ namespace WindoX11Toys.XBirds
             Kinds = all.Values.Where(k => !k.IsYoung).ToList();
             if (Kinds.Count > 0) return;
             Problems.Add("there are no birds in it");
-            Kinds = Kind.All.ToList();
+            Kinds = Kind.European.ToList();
         }
 
         static string FemaleOf(string file) { return Path.Combine(Path.GetDirectoryName(file), Path.GetFileNameWithoutExtension(file) + Hen + ".png"); }
