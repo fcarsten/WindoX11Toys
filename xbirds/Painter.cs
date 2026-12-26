@@ -17,7 +17,10 @@ namespace WindoX11Toys.XBirds
         /// <summary>Makes the others from the middle one: shadows are cooler, lights are warmer.</summary>
         public Ramp(int middle)
             : this(Mix(Scale(middle, 0.30), 0x1E1430, 0.35), Mix(Scale(middle, 0.72), 0x32285A, 0.14), middle,
-                Mix(middle, 0xFFF2CC, 0.26), Mix(middle, 0xFFFBEE, 0.55)) { }
+                Mix(middle, 0xFFF2CC, 0.26 * Gloss(middle)), Mix(middle, 0xFFFBEE, 0.55 * Gloss(middle))) { }
+
+        // Dark colours get weaker lights, or the tips of dark wings and tails would look pale.
+        static double Gloss(int c) { return Math.Min(1, 0.4 + ((c >> 16 & 255) * 0.3 + (c >> 8 & 255) * 0.59 + (c & 255) * 0.11) / 220); }
 
         static int Scale(int c, double f) { return Mix(0, c, f); }
 
@@ -203,7 +206,8 @@ namespace WindoX11Toys.XBirds
         }
 
         /// <summary>Turns the shapes into dots. Only lines and dots can be added after that.</summary>
-        public void Reduce()
+        /// <param name="body">Single dots that stick out of it or of the head go away.</param>
+        public void Reduce(int body = -1, int head = -1)
         {
             dotPart = new short[colors.Length];
             dotRamp = new short[colors.Length];
@@ -237,6 +241,21 @@ namespace WindoX11Toys.XBirds
                     dotRamp[d] = ramp[best];
                     double t = sum / bestCount;
                     dotTone[d] = t < 0.34 ? Ramp.Shadow : t < 0.70 ? Ramp.Middle : t < 0.88 ? Ramp.Light : Ramp.Highlight;
+                }
+            for (int y = 1; y < Height - 1; y++)
+                for (int x = 1; x < Width - 1; x++)
+                {
+                    int d = y * Width + x;
+                    if (dotPart[d] == 0 || dotPart[d] != body && dotPart[d] != head) continue;
+                    int beside = 0, same = 0, other = 0;
+                    foreach (int o in new[] { d - 1, d + 1, d - Width, d + Width })
+                    {
+                        if (dotPart[o] == 0) continue;
+                        beside++;
+                        if (dotPart[o] == dotPart[d]) same++; else if (dotPart[o] == body) other = o;
+                    }
+                    if (beside < 2) dotPart[d] = 0;
+                    else if (dotPart[d] == head && same < 2 && other > 0) { dotPart[d] = dotPart[other]; dotRamp[d] = dotRamp[other]; dotTone[d] = dotTone[other]; }
                 }
             sparePart = part;
             spareRamp = ramp;

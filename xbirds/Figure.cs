@@ -50,6 +50,9 @@ namespace WindoX11Toys.XBirds
         /// <summary>How far the head turns to look up, in degrees.</summary>
         public double LookUp = 32;
 
+        /// <summary>Whether it raises its crest in the picture that is drawn now.</summary>
+        public bool Alert;
+
         /// <summary>On the body, before the wing.</summary>
         public virtual void MarkBody(Painter p, int body) { }
         /// <summary>On the folded wing.</summary>
@@ -94,6 +97,13 @@ namespace WindoX11Toys.XBirds
             // With light on top. All dark it would look like an open mouth.
             p.Add(billAbove, new[] { -1, y, 1, y, 1, y + 3, -1, y + 3.0 }, false, false, false);
             p.Add(billShine, new[] { -1, y, 1, y, 1, y + 1, 0, y + 1, 0, y + 2, -1, y + 2.0 }, false, false, false);
+        }
+
+        /// <summary>The high beak of a parrot from the side, with the tip bent down.</summary>
+        protected void ParrotBill(Painter p, double r, double f, double length, double high)
+        {
+            double at = 0.72 * r, l = length + 0.28 * r, y = 0.1 * r, h = high / 2;
+            p.Add(BeakColor, new[] { at * f, y - h, (at + 0.6 * l) * f, y - 0.85 * h, (at + l) * f, y - 0.1 * h, (at + l) * f, y + 0.75 * h, (at + 0.8 * l) * f, y + 1.4 * h, (at + 0.6 * l) * f, y + 0.85 * h, at * f, y + h }, false, false, false);
         }
 
         /// <summary>The high, round beak of a parrot from the front.</summary>
@@ -370,7 +380,7 @@ namespace WindoX11Toys.XBirds
         {
             Long = 9; High = 4.5; Stance = 30; HeadSize = 4.4; NeckX = 0.95; NeckY = -0.55; Neck = 0.85; Tail = 7.5; TailWidth = 3.5; TailEnd = 1.5; Leg = 2.6; Beak = 5.2; BeakHigh = 1.7;
             Span = 20; Chord = 9.5;
-            Body = Black; Belly = cream; Head = Black; Wing = Black; Flight = Black; TailColor = Black; BeakColor = new Ramp(0x4E4C5A); LegColor = 0x6A6468;
+            Body = Black; Belly = cream; Head = Black; Wing = Black; Flight = Black; TailColor = Black; BeakColor = new Ramp(0x4E4C5A); LegColor = 0x8C868A;
             this.female = female;
         }
 

@@ -233,6 +233,7 @@ namespace WindoX11Toys.XBirds
                 fig.MarkWing(p, wing);
             }
 
+            fig.Alert = look == Look.Up || look == Look.Front || act == Act.Crouch || act == Act.Brake;
             int head = AddHead(p, hx, hy, tilt, f, r, look, act == Act.Peck || act == Act.Preen || act == Act.Sleep || f < 0);
 
             if (near != null)
@@ -241,7 +242,7 @@ namespace WindoX11Toys.XBirds
                 wing = OpenWing(p, near, false);
             }
 
-            p.Reduce();
+            p.Reduce(body, head);
             p.SetFrame(bx, by, angle);
             if (!open) fig.Feathers(p, wing);
             else { WingFeathers(p, near, wing); }
@@ -512,6 +513,7 @@ namespace WindoX11Toys.XBirds
             Act act = pose.Act;
             bool doze = act == Act.Doze, odd = pose.Frame % 2 == 1;
             double r = fig.HeadSize, w = fig.High * (doze ? 1.08 : 0.98), v = fig.Long * 0.62 + fig.High * 0.25, leg = doze ? 0.4 : Math.Min(2, fig.Leg * 0.45);
+            if (leg > 0.5 && leg < 1.4) leg++;             // or its feet would not show
             double cx = act == Act.Shuffle && odd ? 0.8 : 0, cy = -leg - v;
 
             // The tail hangs down behind the wire.
@@ -558,23 +560,29 @@ namespace WindoX11Toys.XBirds
                 }
             hx += cx;
             hy += cy;
+            fig.Alert = !doze && (open || look == Look.Up || look == Look.Front);
             int head = AddHead(p, hx, hy, tilt, 1, r, look, true);
 
-            p.Reduce();
+            p.Reduce(body, head);
             p.SetFrame(cx, cy, 0);
             fig.FrontFeathers(p, body, w, v);
             if (open) for (int i = 0; i < 2; i++) WingFeathers(p, wings[i], parts[i]);
             p.Surround();
             DrawEyes(p, hx, hy, tilt, r, 1, look, doze, head);
             p.SetFrame(0, 0, 0);
+            // The feet are in front of the tail, so they need another brightness.
+            int feet = fig.LegColor;
+            if (Math.Abs(Brightness(feet) - Brightness(fig.TailColor.Colors[Ramp.Middle])) < 45) feet = Ramp.Mix(feet, 0xF0DCC4, 0.45);
             for (int side = -1; side <= 1; side += 2)
             {
                 double x = side * Math.Max(1.6, 0.36 * w) + (act != Act.Shuffle ? 0 : odd ? (side > 0 ? 1.4 : 0) : (side < 0 ? 0.6 : 0));
-                if (leg > 1) p.Line(x, -leg - 0.5, x, -1, fig.LegColor);
-                p.Line(x - 1, -0.5, x + 1, -0.5, fig.LegColor);
-                p.Dot(x, 0.5, Ramp.Mix(fig.LegColor, 0x201828, 0.4));       // the toes around the wire
+                if (leg > 1) p.Line(x, -leg - 0.5, x, -1, feet);
+                p.Line(x - 1, -0.5, x + 1, -0.5, feet);
+                p.Dot(x, 0.5, Ramp.Mix(feet, 0x201828, 0.4));       // the toes around the wire
             }
         }
+
+        static double Brightness(int c) { return (c >> 16 & 255) * 0.3 + (c >> 8 & 255) * 0.59 + (c & 255) * 0.11; }
 
         // ---- From below or above, and anything in between while it rolls ----
 

@@ -20,6 +20,10 @@ namespace WindoX11Toys.XBirds
             Body = Head = brown; Belly = new Ramp(0xE4D8C8); TailColor = new Ramp(0x6A6068); BeakColor = new Ramp(0xD8743C);
         }
 
+        // The male's would be lost between its dark throat and the outline.
+        public override void Bill(Painter p, double r, double f) { if (female) base.Bill(p, r, f); else FineBill(p, r, f); }
+        public override void BillFront(Painter p, double r) { if (female) base.BillFront(p, r); else FineBillFront(p, 0); }
+
         public override void MarkBody(Painter p, int body)
         {
             p.Patch(body, Belly, new[] { -1.4 * Long, 0.1 * High, 0.35 * Long, 0.2 * High, 0.6 * Long, 2 * High, -1.4 * Long, 2 * High }, false);
@@ -263,6 +267,7 @@ namespace WindoX11Toys.XBirds
             p.Patch(head, pale, new[] { 1.0 * r * f, -0.45 * r, 0.6 * r * f, -1.3 * r, -1.3 * r * f, -1.3 * r, -1.3 * r * f, 0.1 * r, -0.6 * r * f, -0.45 * r }, false);
         }
 
+        public override void Bill(Painter p, double r, double f) { ParrotBill(p, r, f, 2.8, 4.2); }
         public override void BillFront(Painter p, double r) { ParrotBillFront(p, r, 2.4, 4.8); }
 
         public override void MarkFace(Painter p, int head, double r) { p.Patch(head, pale, new[] { -1.3 * r, -0.45 * r, 1.3 * r, -0.45 * r, 1.3 * r, -1.3 * r, -1.3 * r, -1.3 * r }, false); }
@@ -306,6 +311,16 @@ namespace WindoX11Toys.XBirds
 
         public override void Crest(Painter p, double r, double f)
         {
+            if (!Alert)
+            {
+                // Laid back, with the tips up.
+                for (int i = 1; i >= 0; i--)
+                {
+                    double x = -0.3 * i * r, y = 0.42 * i * r;
+                    p.Add(yellow, new[] { (x + 0.45 * r) * f, y - 0.7 * r, (x - 0.3 * r) * f, y - 1.2 * r, (x - 1.0 * r) * f, y - 1.1 * r, (x - 1.75 * r) * f, y - 1.3 * r, (x - 1.25 * r) * f, y - 0.65 * r, (x - 0.5 * r) * f, y - 0.4 * r }, true, true);
+                }
+                return;
+            }
             // Long feathers that bend forwards at the tips.
             for (int i = 0; i < 3; i++)
             {
@@ -446,6 +461,7 @@ namespace WindoX11Toys.XBirds
             p.Patch(head, blue, new[] { 1.2 * r * f, 0.45 * r, 0.6 * r * f, 0.32 * r, -0.4 * r * f, 0.28 * r, -0.65 * r * f, 0.9 * r, 0, 1.4 * r, 1.2 * r * f, 1.4 * r }, false);
         }
 
+        public override void Bill(Painter p, double r, double f) { ParrotBill(p, r, f, 2.4, 3.6); }
         public override void BillFront(Painter p, double r) { ParrotBillFront(p, r, 2, 3.8); }
 
         public override void MarkFace(Painter p, int head, double r) { p.Patch(head, blue, new[] { -1.3 * r, 0.4 * r, 1.3 * r, 0.4 * r, 1.3 * r, 1.3 * r, -1.3 * r, 1.3 * r }, false); }
@@ -465,6 +481,7 @@ namespace WindoX11Toys.XBirds
             Body = orange; Belly = blue; Head = blue; Wing = green; Flight = new Ramp(0x2C7C30); TailColor = green; BeakColor = red; LegColor = 0x7A6E68; EyeColor = 0xE84830;
         }
 
+        public override void Bill(Painter p, double r, double f) { ParrotBill(p, r, f, 2.6, 3.6); }
         public override void BillFront(Painter p, double r) { ParrotBillFront(p, r, 2, 4); }
 
         public override void MarkBody(Painter p, int body)
@@ -506,6 +523,8 @@ namespace WindoX11Toys.XBirds
             Body = green; Belly = green; Head = yellow; Wing = new Ramp(0xD8D040); Flight = new Ramp(0x5E6C38); TailColor = new Ramp(0x2C5C8C); BeakColor = new Ramp(0x8A9048); LegColor = 0x7A7C88;
             this.female = female;
         }
+
+        public override void Bill(Painter p, double r, double f) { ParrotBill(p, r, f, 2, 2.8); }
 
         public override void MarkBody(Painter p, int body)
         {
