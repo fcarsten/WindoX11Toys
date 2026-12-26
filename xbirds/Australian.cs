@@ -95,7 +95,7 @@ namespace WindoX11Toys.XBirds
     {
         public Magpie()
         {
-            Long = 11.5; High = 6.2; Stance = 30; HeadSize = 4.7; HeadLong = 1.14; HeadFlat = 0.88; NeckX = 1.0; NeckY = -0.72; Neck = 1.0; SmallEye = true; Tail = 9; TailWidth = 4.5; TailEnd = 5; Leg = 6; Beak = 7.6; BeakHigh = 3.4; Span = 26; Chord = 11.5;
+            Long = 13; High = 6.2; Stance = 30; HeadSize = 4.7; HeadLong = 1.14; HeadFlat = 0.88; NeckX = 1.0; NeckY = -0.72; Neck = 1.0; SmallEye = true; Tail = 9.5; TailWidth = 4.5; TailEnd = 5; Leg = 6; Beak = 9; BeakHigh = 3.4; Span = 26; Chord = 11.5;
             Body = Black; Belly = Black; Head = Black; Wing = Black; Flight = Black; TailColor = White; BeakColor = new Ramp(0x4A5464, 0x8A98AC, 0xC0CCDA, 0xDCE4EC, 0xF4F8FA); LegColor = 0x4A4854; EyeColor = 0xC8602C;
         }
 
@@ -103,7 +103,7 @@ namespace WindoX11Toys.XBirds
         public override void Bill(Painter p, double r, double f)
         {
             double at = 0.85 * r, w = BeakHigh / 2, end = at + Beak;
-            int bill = p.Add(BeakColor, new[] { at * f, -w - 0.3, (at + Beak * 0.6) * f, -w * 0.55, end * f, 0.5, (at + Beak * 0.8) * f, 1.2, (at + Beak * 0.4) * f, w, at * f, w }, false, false, false);
+            int bill = p.Add(BeakColor, new[] { at * f, -w - 0.3, (at + Beak * 0.6) * f, -w * 0.6, end * f, -0.1, end * f, 1.1, (at + Beak * 0.8) * f, 1.5, (at + Beak * 0.4) * f, w, at * f, w }, false, false, false);
             p.Patch(bill, Black, new[] { (end - 2.4) * f, -9, (end + 2) * f, -9, (end + 2) * f, 9, (end - 2.4) * f, 9.0 }, false);
         }
 
@@ -272,9 +272,17 @@ namespace WindoX11Toys.XBirds
 
         public GangGang()
         {
-            Long = 9.6; High = 7.2; Stance = 34; HeadSize = 5.2; NeckX = 0.82; NeckY = -0.82; Neck = 0.94; Tail = 7; TailWidth = 4; TailEnd = 4.5; Leg = 2.3; Beak = 2.2; BeakHigh = 3.8; Hook = 1.7; Span = 24; Chord = 11.5;
+            Long = 10; High = 6; Stance = 42; HeadSize = 5; NeckX = 0.88; NeckY = -0.72; Neck = 0.92; Shoulders = 0.4; Tail = 7.5; TailWidth = 4; TailEnd = 4.5; Leg = 2.3; Beak = 3.6; BeakHigh = 5; Hook = 1.7; Span = 24; Chord = 11.5;
             Body = slate; Belly = slate; Head = red; Wing = slate; Flight = new Ramp(0x50535F); TailColor = new Ramp(0x565A66); BeakColor = new Ramp(0x5A544C, 0xA89C88, 0xCCC0A8, 0xE4DCC8, 0xFFFFFF); LegColor = 0x5C5860;
         }
+
+        public override void Bill(Painter p, double r, double f)
+        {
+            double at = 0.72 * r, y = 0.12 * r;
+            p.Add(BeakColor, new[] { at * f, y - 2.6, (at + 2.6) * f, y - 2.3, (at + 4.4) * f, y - 0.4, (at + 4.6) * f, y + 1.6, (at + 3.7) * f, y + 3.5, (at + 3.0) * f, y + 2.0, (at + 2.0) * f, y + 2.6, at * f, y + 2.5 }, false, false, false);
+        }
+
+        public override void BillFront(Painter p, double r) { p.Add(BeakColor, new[] { -1.5, 0.05 * r, 1.5, 0.05 * r, 2.1, 1.9, 1.4, 3.6, 0.5, 4.8, -0.5, 4.8, -1.4, 3.6, -2.1, 1.9 }, false, false, false); }
 
         public override void MarkBody(Painter p, int body)
         {
@@ -315,9 +323,19 @@ namespace WindoX11Toys.XBirds
 
         public KingParrot()
         {
-            Long = 10; High = 6; Stance = 42; HeadSize = 4.9; NeckX = 0.92; NeckY = -0.62; Neck = 0.94; Tail = 11; TailWidth = 3.5; TailEnd = 4.5; Leg = 2.4; Beak = 2.4; BeakHigh = 3.2; Hook = 1.4; Span = 23; Chord = 10;
+            Long = 10.4; High = 5.2; Stance = 46; HeadSize = 4.5; HeadLong = 1.12; HeadFlat = 0.88; NeckX = 0.98; NeckY = -0.42; Neck = 0.76; Shoulders = 0.3; Tail = 11.5; TailWidth = 3.4; TailEnd = 4.4; Leg = 2.4; Beak = 3.2; BeakHigh = 4; Hook = 1.4; Span = 23; Chord = 10;
             Body = red; Belly = red; Head = red; Wing = green; Flight = new Ramp(0x1E5A34); TailColor = new Ramp(0x24303C); BeakColor = new Ramp(0x6A2418, 0xC8542C, 0xF08040, 0xFFAA70, 0xFFD8B0); LegColor = 0x5A5058; EyeColor = 0xF0D060;
         }
+
+        public override void Bill(Painter p, double r, double f)
+        {
+            double at = 0.72 * r, y = 0.12 * r;
+            // The upper half hangs over the small dark lower one.
+            p.Add(Black, new[] { at * f, y + 0.4, (at + 2.4) * f, y + 0.6, (at + 1.9) * f, y + 2.6, at * f, y + 2.4 }, false, false, false);
+            p.Add(BeakColor, new[] { at * f, y - 2.2, (at + 2.2) * f, y - 1.9, (at + 3.9) * f, y - 0.2, (at + 4.0) * f, y + 1.6, (at + 3.3) * f, y + 3.4, (at + 2.6) * f, y + 1.3, at * f, y + 0.8 }, false, false, false);
+        }
+
+        public override void BillFront(Painter p, double r) { p.Add(BeakColor, new[] { -1.3, 0.05 * r, 1.3, 0.05 * r, 1.7, 1.6, 1.1, 3, 0.5, 4.2, -0.5, 4.2, -1.1, 3, -1.7, 1.6 }, false, false, false); }
 
         public override void MarkBody(Painter p, int body)
         {
@@ -576,13 +594,14 @@ namespace WindoX11Toys.XBirds
 
         public Emu()
         {
-            Long = 16; High = 11; Stance = 8; HeadSize = 4; NeckX = 1.15; NeckY = -2.7; Neck = 0.62; Tail = 0; Leg = 17; LegWide = true; Beak = 4; BeakHigh = 2.4; Hook = 0.2; Span = 10; Chord = 8;
+            Long = 16; High = 11; Stance = 8; HeadSize = 4; NeckX = 1.5; NeckY = -2.5; Neck = 0.62; NeckBent = true; Tail = 0; Leg = 17; LegWide = true; Beak = 4; BeakHigh = 2.4; Hook = 0.2; Span = 10; Chord = 8;
             Body = brown; Belly = new Ramp(0x907A62); Head = dark; Wing = brown; Flight = dark; TailColor = brown; BeakColor = Black; LegColor = 0x6E665E; EyeColor = 0xE09040;
         }
 
         public override void MarkBody(Painter p, int body)
         {
-            p.Patch(body, blue, new[] { 1.02 * Long, -4 * High, 2 * Long, -4 * High, 2 * Long, -1.25 * High, 0.95 * Long, -1.35 * High }, false);
+            p.Patch(body, blue, new[] { 1.02 * Long, -4 * High, 2 * Long, -4 * High, 2 * Long, -1.65 * High, 0.95 * Long, -1.75 * High }, false);
+            p.Patch(body, blue, new[] { 1.1 * Long, 1.5 * High, 3 * Long, 1.0 * High, 3 * Long, 5 * High, 1.1 * Long, 5 * High }, false);       // with the head down
             p.Patch(body, dark, new[] { -1.4 * Long, 0.5 * High, -0.3 * Long, 0.72 * High, 0.4 * Long, 0.8 * High, 0.4 * Long, 2 * High, -1.4 * Long, 2 * High }, false);
         }
 

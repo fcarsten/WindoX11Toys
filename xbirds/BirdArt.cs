@@ -173,6 +173,8 @@ namespace WindoX11Toys.XBirds
                 hx = q[0] + r * (pose.Frame == 0 ? 1.0 : 0.75);
                 hy = pose.Frame == 0 ? Math.Min(q[1] - r * 0.3, -r * 1.9) : -r * 0.8 - fig.Beak * 0.75;
                 tilt = pose.Frame == 0 ? -30 : -58;
+                // A long neck reaches out.
+                if (fig.NeckBent) { hx += r * (pose.Frame == 0 ? 2.2 : 1.2); if (pose.Frame == 0) hy = q[1] * 0.55; }
             }
             else if (act == Act.Preen)
             {
@@ -206,7 +208,7 @@ namespace WindoX11Toys.XBirds
             int body = p.Add(fig.Body, BodyShape(l, h * fat));
             // The neck belongs to the body, so that they share their marks.
             double[] c = Local(p, hx, hy, bx, by, angle);
-            if (!(act == Act.Preen || act == Act.Sleep)) NeckShape(p, c[0], c[1], l, h, r);
+            if (!(act == Act.Preen || act == Act.Sleep)) { if (fig.NeckBent) BentNeck(p, c[0], c[1], l, h, r, angle); else NeckShape(p, c[0], c[1], l, h, r); }
             else p.Patch(body, fig.Body, new double[] { 0, 0, 0, 0, 0, 0 }, false);
             fig.MarkBody(p, body);
 
@@ -273,6 +275,27 @@ namespace WindoX11Toys.XBirds
             double w = fig.Neck * r * (cy > -0.6 * h ? 0.78 : 1), sx = 0.52 * l, sy = -0.28 * h, dx = cx - sx, dy = cy - sy, d = Math.Max(0.1, Math.Sqrt(dx * dx + dy * dy));
             double nx = -dy / d, ny = dx / d;
             p.Extend(new[] { sx + nx * w * 1.35, sy + ny * w * 1.35, cx + nx * w, cy + ny * w, cx + dx / d * r * 0.3, cy + dy / d * r * 0.3, cx - nx * w, cy - ny * w, sx - nx * w * 1.35, sy - ny * w * 1.35 });
+        }
+
+        // Along a curve that starts level at the breast and ends upright at the head.
+        void BentNeck(Painter p, double cx, double cy, double l, double h, double r, double degrees)
+        {
+            const int parts = 8;
+            double a = degrees * Math.PI / 180, x0 = 0.5 * l, y0 = -0.15 * h, dx = cx - x0, dy = cy - y0;
+            // The same way without the slant of the body.
+            double ahead = dx * Math.Cos(a) + dy * Math.Sin(a) + 0.5 * r, bendX = x0 + ahead * Math.Cos(a), bendY = y0 + ahead * Math.Sin(a);
+            var shape = new double[4 * parts + 4];
+            for (int i = 0; i <= parts; i++)
+            {
+                double t = (double)i / parts, u = 1 - t, x = u * u * x0 + 2 * u * t * bendX + t * t * cx, y = u * u * y0 + 2 * u * t * bendY + t * t * cy;
+                double sx = u * (bendX - x0) + t * (cx - bendX), sy = u * (bendY - y0) + t * (cy - bendY), d = Math.Max(0.1, Math.Sqrt(sx * sx + sy * sy));
+                double w = fig.Neck * r * (1 + 1.5 * u * u);
+                shape[2 * i] = x - sy / d * w;
+                shape[2 * i + 1] = y + sx / d * w;
+                shape[4 * parts + 2 - 2 * i] = x + sy / d * w;
+                shape[4 * parts + 3 - 2 * i] = y - sx / d * w;
+            }
+            p.Extend(shape);
         }
 
         int OpenWing(Painter p, WingShape w, bool behind)

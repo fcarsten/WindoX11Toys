@@ -30,6 +30,8 @@ namespace WindoX11Toys.XBirds
         public bool Trousers;                // feathers down to the feet
         public bool Brow;                    // over the eye, for a stern look
         public bool SmallEye;                // with its colour only in one corner
+        /// <summary>A long neck that first goes forward and then bends up or down to the head.</summary>
+        public bool NeckBent;
         /// <summary>How far the neck is stretched out in flight, in halves of the body.</summary>
         public double NeckOut;
         /// <summary>Of a bird of prey from above and below.</summary>

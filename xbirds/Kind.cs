@@ -113,7 +113,7 @@ namespace WindoX11Toys.XBirds
         {
             new Kind { Name = "fairy-wren", Figure = () => new FairyWren(), Speed = 290, Beat = 15, Hops = true, Pace = 65, Notice = 200, Shy = 150, Close = 70, Perches = 0.35, Room = 11, GroupLeast = 2, GroupMost = 4, Share = 2 },
             new Kind { Name = "noisy-miner", Figure = () => new NoisyMiner(), Speed = 350, Beat = 11, Hops = true, Pace = 55, Notice = 230, Shy = 110, Close = 60, Perches = 0.65, GroupLeast = 2, GroupMost = 4, Share = 2 },
-            new Kind { Name = "magpie", Figure = () => new Magpie(), Speed = 360, Beat = 7, Pace = 50, Stride = 30, Notice = 240, Shy = 95, Close = 55, Perches = 0.3, Room = 18, GroupMost = 2, Share = 2.5, Swoops = true, SeasonFrom = 901, SeasonTo = 1115, GrabX = 46, GrabY = -4 },
+            new Kind { Name = "magpie", Figure = () => new Magpie(), Speed = 360, Beat = 7, Pace = 50, Stride = 30, Notice = 240, Shy = 95, Close = 55, Perches = 0.3, Room = 18, GroupMost = 2, Share = 2.5, Swoops = true, SeasonFrom = 901, SeasonTo = 1115, GrabX = 52, GrabY = -4 },
             new Kind { Name = "kookaburra", Figure = () => new Kookaburra(), Speed = 320, Beat = 7, Pace = 26, Hops = true, Notice = 220, Shy = 90, Close = 55, Perches = 0.92, Room = 17, GroupMost = 2, Share = 1.5, Swoops = true, Takes = Prize.Sausage, GrabX = 45, GrabY = -4 },
             new Kind { Name = "cockatoo", Figure = () => new Cockatoo(), Speed = 350, Beat = 5.5, Pace = 30, Notice = 200, Shy = 100, Close = 60, Perches = 0.55, Room = 19, GroupLeast = 2, GroupMost = 3, Share = 1.5 },
             new Kind { Name = "galah", Figure = () => new Galah(), Speed = 370, Beat = 7, Pace = 30, Notice = 170, Shy = 110, Close = 60, Perches = 0.4, Room = 16, GroupLeast = 2, GroupMost = 4, Share = 1.5 },
