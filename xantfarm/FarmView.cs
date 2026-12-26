@@ -44,7 +44,7 @@ namespace WindoX11Toys.XAntFarm
             dot = CellSize / Look.Dots;
             look = Look.Create(farm, opt, floor.X, background);
             Paint(Back.Area);
-            farm.Changed = Rectangle.Empty;
+            farm.Changed.Clear();
             Front.CopyFrom(Back, Back.Area);
             Layer.Present(Back.Area);
         }
@@ -57,25 +57,31 @@ namespace WindoX11Toys.XAntFarm
             look = now;
             arts.Clear();
             sprites.Clear();
-            Farm.Changed = new Rectangle(0, 0, Farm.Width, Farm.Height);
+            Farm.Changed.Clear();
+            Farm.Changed.Add(new Rectangle(0, 0, Farm.Width, Farm.Height));
         }
 
         /// <summary>Brings the layer up to date.</summary>
         public void Render(double passed)
         {
-            Rectangle dirty = Rectangle.Empty;
-            if (!Farm.Changed.IsEmpty)
+            var changed = new List<Rectangle>();
+            if (Farm.Changed.Count > 0)
             {
-                Rectangle r = Farm.Changed;
-                Farm.Changed = Rectangle.Empty;
-                r.Inflate(Look.Reach, Look.Reach);
-                r = new Rectangle(r.X * CellSize, r.Y * CellSize, r.Width * CellSize, r.Height * CellSize);
-                r.Intersect(Back.Area);
-                Paint(r);
-                Front.CopyFrom(Back, r);
-                dirty = r;
+                foreach (Rectangle cells in Farm.Changed)
+                {
+                    Rectangle r = Rectangle.Inflate(cells, Look.Reach, Look.Reach);
+                    changed.Add(new Rectangle(r.X * CellSize, r.Y * CellSize, r.Width * CellSize, r.Height * CellSize));
+                }
+                Farm.Changed.Clear();
+                changed = Patches.Join(changed, Back.Area);
+                foreach (Rectangle r in changed)
+                {
+                    Paint(r);
+                    Front.CopyFrom(Back, r);
+                }
             }
-            foreach (Rectangle r in drawn) { Front.CopyFrom(Back, r); dirty = Join(dirty, r); }
+            foreach (Rectangle r in drawn) Front.CopyFrom(Back, r);
+            changed.AddRange(drawn);
             drawn.Clear();
             foreach (Ant a in Ants)
             {
@@ -85,12 +91,11 @@ namespace WindoX11Toys.XAntFarm
                     ((int)Math.Round((a.Y + 0.5) * Look.Dots) - art.PivotY) * dot, s.Width, s.Height);
                 Front.Draw(s, r.X, r.Y, Front.Area);
                 drawn.Add(r);
-                dirty = Join(dirty, r);
             }
-            if (!dirty.IsEmpty) Layer.Present(dirty);
+            changed.AddRange(drawn);
+            changed = Patches.Join(changed, Front.Area);
+            if (changed.Count > 0) Layer.Present(changed);
         }
-
-        static Rectangle Join(Rectangle a, Rectangle b) { return a.IsEmpty ? b : Rectangle.Union(a, b); }
 
         // ---- Ants -------------------------------------------------------------------------
 

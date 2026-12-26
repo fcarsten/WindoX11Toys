@@ -25,7 +25,9 @@ namespace WindoX11Toys
     internal sealed class DesktopIcons
     {
         // Someone who moves icons should not have to wait for a reaction.
-        const int EveryMs = 2000, SoonMs = 200, RecentMs = 1500;
+        const int EveryMs = 2000, SoonMs = 200, RecentMs = 1500, IdleMs = 20000;
+        readonly object gate = new object();
+        bool wanted, running;                // guarded by gate
         volatile List<DesktopIcon> found = new List<DesktopIcon>();
         volatile bool asking;
         double last = -1e9;
@@ -39,16 +41,40 @@ namespace WindoX11Toys
             if (asking || nowMs < last + SoonMs || (nowMs < last + EveryMs && !DesktopInUse())) return;
             last = nowMs;
             asking = true;
-            var t = new Thread(() =>
+            lock (gate)
             {
+                wanted = true;
+                Monitor.Pulse(gate);
+                if (running) return;
+                running = true;
+            }
+            var t = new Thread(Work) { IsBackground = true, Name = "desktop icons" };
+            t.SetApartmentState(ApartmentState.STA);
+            t.Start();
+        }
+
+        // One thread for all the questions: the handles of a thread that has ended stay open until
+        // the next garbage collection, and that can take hours. It ends when nobody asks any more.
+        void Work()
+        {
+            while (true)
+            {
+                lock (gate)
+                {
+                    while (!wanted)
+                        if (!Monitor.Wait(gate, IdleMs) && !wanted)
+                        {
+                            running = false;
+                            return;
+                        }
+                    wanted = false;
+                }
                 List<DesktopIcon> now;
                 try { now = Ask(); }
                 catch (Exception) { now = new List<DesktopIcon>(); }     // no Explorer, for example
                 if (!now.SequenceEqual(found)) found = now;
                 asking = false;
-            }) { IsBackground = true, Name = "desktop icons" };
-            t.SetApartmentState(ApartmentState.STA);
-            t.Start();
+            }
         }
 
         // To move icons, the desktop has to be the active window.

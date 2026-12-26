@@ -40,7 +40,7 @@ namespace WindoX11Toys.XAntFarm
         public readonly Field Outside = new Field { Age = 1e9 };
         public int Dug { get; private set; }
         /// <summary>Changes since they were last drawn, in cells.</summary>
-        public Rectangle Changed;
+        public readonly List<Rectangle> Changed = new List<Rectangle>();
         /// <summary>Counts the changes.</summary>
         public int Version { get; private set; }
 
@@ -136,8 +136,13 @@ namespace WindoX11Toys.XAntFarm
         void Set(int x, int y, Cell c)
         {
             cells[y * Width + x] = c;
-            var r = new Rectangle(x, y, 1, 1);
-            Changed = Changed.IsEmpty ? r : Rectangle.Union(Changed, r);
+            if (Changed.Count >= 1000)
+            {
+                Rectangle all = Changed.Aggregate(Rectangle.Union);
+                Changed.Clear();
+                Changed.Add(all);
+            }
+            Changed.Add(new Rectangle(x, y, 1, 1));
             Version++;
         }
 
