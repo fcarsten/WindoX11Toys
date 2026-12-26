@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- package-store.ps1 fills in {VERSION} and {APPLICATIONS}. The identity is from Partner Center. -->
+<!-- package-store.ps1 fills in the parts in braces. The publisher is from Partner Center. -->
 <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
   xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   IgnorableNamespaces="uap uap3 desktop rescap">
-  <Identity Name="Carsten.RetroX11DesktopToys" Publisher="CN=AF0C603D-FF1C-4769-BF60-36B3A63849E5"
+  <Identity Name="{IDENTITY}" Publisher="CN=AF0C603D-FF1C-4769-BF60-36B3A63849E5"
     Version="{VERSION}" ProcessorArchitecture="neutral" />
   <Properties>
-    <DisplayName>Retro X11 Desktop Toys</DisplayName>
+    <DisplayName>{NAME}</DisplayName>
     <PublisherDisplayName>Carsten</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>

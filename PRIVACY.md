@@ -1,7 +1,7 @@
 # Privacy policy
 
-This is for Retro X11 Desktop Toys from the Microsoft Store and for the same programs from GitHub
-(WindoX11Toys): xroach, xsnow, xneko, xeyes, xantfarm and xbirds. Last changed on 26 December 2026.
+This is for Retro X11 Desktop Toys (xroach, xsnow, xneko, xeyes and xantfarm) and xbirds, both from the
+Microsoft Store, and for the same programs from GitHub (WindoX11Toys). Last changed on 26 December 2026.
 
 **The programs do not collect any personal information, and they send nothing anywhere.** They do
 not connect to the internet, and have no accounts, no advertising and no usage statistics.

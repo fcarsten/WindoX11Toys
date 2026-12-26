@@ -1,7 +1,7 @@
 # Draws the icons for the Store package with the code of the programs in bin\.
 # package-store.ps1 runs it, in Windows PowerShell because the programs use the .NET Framework.
-# With -Logo it only draws the logo for the Store page.
-param([Parameter(Mandatory)][string]$Out, [switch]$Logo)
+# With -Logo it only draws the logos for the Store pages.
+param([Parameter(Mandatory)][string]$Out, [string]$Programs = 'xroach,xsnow,xneko,xeyes,xantfarm', [switch]$Logo)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $any = [Reflection.BindingFlags]'Public,NonPublic,Static,Instance'
@@ -78,8 +78,8 @@ function Save-Tile([string]$program, [int]$size, [double]$part, [string]$name) {
     Save-Picture $picture $name
 }
 
-# For the whole package: four of the toys on a winter night.
-function Save-Logo([int]$size, [string]$name) {
+# For a whole package: four of the toys on a winter day, or its only program.
+function Save-Logo([int]$size, [string]$name, [string[]]$show) {
     $picture = New-Picture $size
     $g = Open-Picture $picture
     $path = New-Object Drawing.Drawing2D.GraphicsPath
@@ -88,11 +88,13 @@ function Save-Logo([int]$size, [string]$name) {
     $path.CloseFigure()
     $sky = New-Object Drawing.Drawing2D.LinearGradientBrush (New-Object Drawing.Rectangle 0, 0, $size, $size), ([Drawing.Color]::FromArgb(125, 180, 225)), ([Drawing.Color]::FromArgb(205, 226, 242)), 90
     $g.FillPath($sky, $path)
-    $each = [int]($size * 0.38)
+    $alone = $show.Count -eq 1
+    $each = [int]($size * $(if ($alone) { 0.76 } else { 0.38 }))
     $i = 0
-    foreach ($program in 'xeyes', 'xsnow', 'xneko', 'xroach') {
+    foreach ($program in $show) {
         $icon = Get-Icon $program $each
-        $g.DrawImage($icon, [int]($size * (0.1 + 0.42 * ($i % 2))), [int]($size * (0.1 + 0.42 * [Math]::Floor($i / 2))), $each, $each)
+        $from = if ($alone) { 0.12 } else { 0.1 }
+        $g.DrawImage($icon, [int]($size * ($from + 0.42 * ($i % 2))), [int]($size * ($from + 0.42 * [Math]::Floor($i / 2))), $each, $each)
         $icon.Dispose()
         $i++
     }
@@ -101,8 +103,10 @@ function Save-Logo([int]$size, [string]$name) {
 }
 
 New-Item -ItemType Directory -Force $Out | Out-Null
-if ($Logo) { Save-Logo 300 'logo-300'; return }
-foreach ($program in 'xroach', 'xsnow', 'xneko', 'xeyes', 'xantfarm', 'xbirds') {
+$four = 'xeyes', 'xsnow', 'xneko', 'xroach'
+if ($Logo) { Save-Logo 300 'logo-300' $four; Save-Logo 300 'logo-300-xbirds' 'xbirds'; return }
+$chosen = $Programs.Split(',')
+foreach ($program in $chosen) {
     foreach ($scale in 100, 200, 400) {
         Save-Tile $program (44 * $scale / 100) 0.9 "$program-44.scale-$scale"
         Save-Tile $program (150 * $scale / 100) 0.6 "$program-150.scale-$scale"
@@ -112,4 +116,4 @@ foreach ($program in 'xroach', 'xsnow', 'xneko', 'xeyes', 'xantfarm', 'xbirds') 
         foreach ($form in '', '_altform-unplated', '_altform-lightunplated') { Save-Picture (Get-Icon $program $size) "$program-44.targetsize-$size$form" }
     }
 }
-foreach ($scale in 100, 200, 400) { Save-Logo (50 * $scale / 100) "StoreLogo.scale-$scale" }
+foreach ($scale in 100, 200, 400) { Save-Logo (50 * $scale / 100) "StoreLogo.scale-$scale" $(if ($chosen.Count -eq 1) { $chosen } else { $four }) }

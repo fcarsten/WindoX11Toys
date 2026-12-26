@@ -260,5 +260,4 @@ Each step ends with something to look at, and with checks that run without touch
 6. **Finish.** Done. Options, menu, icon, README, privacy policy, TESTING.md, build and package scripts, tests with
    several screens and scalings.
 
-The branch `feature/xbirds` stays separate until the Store has decided on version 1.1.0, because that
-also decides whether the package may contain a sixth program. xbirds would then be version 1.2.0.
+xbirds is part of version 1.2.0. In the Microsoft Store it is a product of its own, because it is not a remake.
