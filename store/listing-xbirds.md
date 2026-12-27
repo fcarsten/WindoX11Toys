@@ -38,6 +38,9 @@ bird is ever caught.
 Or choose the Australian birds: emus, magpies, kookaburras, cockatoos, galahs, lorikeets, fairy-wrens and
 more, with a flock of parrots and a wedge-tailed eagle.
 
+All birds are drawn as modern pixel art, with crisp edges, flat shades and a dark outline. They stay
+sharp at every size.
+
 You decide how many birds come, which kinds, and how large they are. You can also draw birds of your own and
 load them from a folder.
 
@@ -61,6 +64,7 @@ of them.
 - A large flock that wheels through the sky
 - A buzzard that circles, and swoops at a mouse pointer that lies still
 - Australian birds: cockatoos, kookaburras, emus and more
+- Modern pixel art that stays sharp at every size and display scaling
 - Your own birds, from a folder with pictures
 - You choose the kinds, the number and the size
 - Works with several screens and with display scaling
