@@ -119,6 +119,7 @@ namespace WindoX11Toys.XBirds
         /// <summary>Whether this is the female one.</summary>
         readonly bool female;
         readonly Ramp nape;
+        static readonly Ramp slate = new Ramp(0x2A2E3A, 0x4A5464, 0x566274, 0x667284, 0x768294);
 
         public Magpie(bool female = false)
         {
@@ -128,18 +129,20 @@ namespace WindoX11Toys.XBirds
             nape = female ? new Ramp(0x8C909C) : White;
         }
 
-        // A long wedge with a dark tip, that goes on from the flat forehead.
+        // A long wedge with a dark tip, that goes on from the flat forehead. Its upper side bends down at the end, to the lower one.
         public override void Bill(Painter p, double r, double f)
         {
             double at = 0.85 * r, w = BeakHigh / 2, end = at + Beak;
-            int bill = p.Add(BeakColor, new[] { at * f, -w - 0.3, (at + Beak * 0.6) * f, -w * 0.6, end * f, -0.1, end * f, 1.1, (at + Beak * 0.8) * f, 1.5, (at + Beak * 0.4) * f, w, at * f, w }, false, false, false);
+            int bill = p.Add(BeakColor, new[] { at * f, -w - 0.3, (at + Beak * 0.6) * f, -w * 0.55, (end - 1.2) * f, 0.1, end * f, 0.9, (end - 0.3) * f, 1.35, (at + Beak * 0.7) * f, 1.5, (at + Beak * 0.4) * f, w, at * f, w }, false, false, false);
             p.Patch(bill, Black, new[] { (end - 2.4) * f, -9, (end + 2) * f, -9, (end + 2) * f, 9, (end - 2.4) * f, 9.0 }, false);
         }
 
         public override void BillFront(Painter p, double r)
         {
-            int bill = p.Add(BeakColor, new[] { -1.6, 0.05 * r, 1.6, 0.05 * r, 0.6, 0.05 * r + 4.2, -0.6, 0.05 * r + 4.2 }, false, false, false);
-            p.Patch(bill, Black, new[] { -5, 0.05 * r + 3, 5, 0.05 * r + 3, 5, 9, -5, 9.0 }, false);
+            // Broad, with a round top that stays clear of the eyes. Its dark tip is lighter than the breast, or one would not see it.
+            double top = -0.45 * r;
+            int bill = p.Add(BeakColor, new[] { 0.6, top + 0.4, 1.3, top + 1.4, 2.2, top + 2.9, 2, top + 4, 0.9, top + 5.4, -0.9, top + 5.4, -2, top + 4, -2.2, top + 2.9, -1.3, top + 1.4, -0.6, top + 0.4 }, true, false, false);
+            p.Patch(bill, slate, new[] { -1, top + 3.1, 1, top + 3.1, 1, top + 9, -1, top + 9 }, false);
         }
 
         public override void MarkBody(Painter p, int body)
