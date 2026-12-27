@@ -19,6 +19,9 @@ namespace WindoX11Toys.XBirds
         /// <summary>How many of them are female, from 0 to 1. Only matters if one can see it.</summary>
         public double Females = 0.5;
         Dictionary<int, IBirdArt> art = new Dictionary<int, IBirdArt>();      // by size, negative for the females
+        bool artDithered;
+        /// <summary>How all the built-in birds are drawn, see <see cref="Painter.Dither"/>.</summary>
+        public static bool Dithered;
         public double Speed = 330;           // in the air
         public double Beat = 11;             // of the wings, per second
         /// <summary>Flies in bounds: some beats, then a moment with closed wings.</summary>
@@ -95,12 +98,13 @@ namespace WindoX11Toys.XBirds
         public IBirdArt ArtAt(int dot, bool female = false)
         {
             IBirdArt a;
+            if (artDithered != Dithered) { artDithered = Dithered; art.Clear(); }
             female &= Differs;
             int key = female ? -dot : dot;
             if (art.TryGetValue(key, out a)) return a;
             Func<Figure> figure = female ? Female ?? Figure : Figure;
             Sheet sheet = female ? FemaleSheet : Sheet;
-            a = figure == null ? null : new BirdArt(figure(), dot);
+            a = figure == null ? null : new BirdArt(figure(), dot, Dithered);
             if (sheet != null) a = new SheetArt(sheet, dot, a);
             art.Add(key, a);
             return a;

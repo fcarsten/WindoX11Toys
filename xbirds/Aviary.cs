@@ -148,6 +148,7 @@ namespace WindoX11Toys.XBirds
             if (knownIcons != icons.Found) FindPlaces();
             if (!populated) { populated = true; world.Restart(opt.Birds); }
             world.MayLeave = !opt.Stay;
+            Kind.Dithered = opt.Dither;
             world.Afraid = !opt.NoAlarm;
             world.SwoopsAtPointer = !opt.NoSwoop;
             world.SwoopsAtFlock = !opt.NoFlockSwoop;
@@ -240,6 +241,7 @@ namespace WindoX11Toys.XBirds
             menu.Submenu("N&umber of birds", counts.Select((c, i) => Tuple.Create<string, Func<bool>, Action>(countNames[i], () => opt.Birds == c, () => { opt.Birds = c; world.SetCount(c); })).ToArray());
             AddKinds(menu);
             AddThemes(menu);
+            menu.Toggle("Dithered s&hading", () => opt.Dither, on => opt.Dither = on);
             menu.Toggle("Birds can &leave", () => !opt.Stay, on => opt.Stay = !on);
             menu.Toggle("&Afraid of mouse and windows", () => !opt.NoAlarm, on => opt.NoAlarm = !on);
             menu.Separator();

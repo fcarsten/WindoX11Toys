@@ -220,12 +220,13 @@ The birds still seem to stand on windows, since the desktop is visible above the
 | `-theme folder` | other birds, see [GRAPHICS.md](GRAPHICS.md) | the European ones |
 | `-exporttheme folder` | save the European or Australian birds as a theme | |
 | `-size x` | 1 is the usual size | 1 |
+| `-dither` | a pattern of dots between the shades of the built-in birds | off |
 | `-noswoop` | no bird swoops at the mouse pointer | off |
 | `-noflockswoop` | the buzzard does not swoop at the flock | off |
 | `-noalarm` | birds ignore the mouse and the windows | off |
 
 Tray menu: pause; number (few, some, many); each kind on or off; "Birds can leave"; "Buzzard swoops mouse
-pointer"; "Buzzard swoops starlings"; "Afraid of mouse and windows"; "Behind the desktop icons"; "Send in the buzzard" and "Start a
+pointer"; "Buzzard swoops starlings"; "Afraid of mouse and windows"; "Dithered shading"; "Behind the desktop icons"; "Send in the buzzard" and "Start a
 murmuration" to see them without waiting.
 
 ## Risks

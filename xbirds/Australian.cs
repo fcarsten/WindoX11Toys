@@ -122,7 +122,7 @@ namespace WindoX11Toys.XBirds
 
         public Magpie(bool female = false)
         {
-            Long = 13; High = 6.2; Stance = 30; HeadSize = 4.7; HeadLong = 1.14; HeadFlat = 0.88; NeckX = 1.0; NeckY = -0.72; Neck = 1.0; SmallEye = true; Tail = 9.5; TailWidth = 4.5; TailEnd = 5; Leg = 6; Beak = 9; BeakHigh = 3.4; Span = 26; Chord = 11.5;
+            Long = 13; High = 6.2; Stance = 30; HeadSize = 4.7; HeadLong = 1.14; HeadFlat = 0.88; NeckX = 1.0; NeckY = -0.72; Neck = 1.0; Straight = true; SmallEye = true; Tail = 9.5; TailWidth = 4.5; TailEnd = 5; Leg = 6; Beak = 9; BeakHigh = 3.4; Span = 26; Chord = 11.5;
             Body = Black; Belly = Black; Head = Black; Wing = Black; Flight = Black; TailColor = White; BeakColor = new Ramp(0x4A5464, 0x8A98AC, 0xC0CCDA, 0xDCE4EC, 0xF4F8FA); LegColor = 0x4A4854; EyeColor = 0xC8602C;
             this.female = female;
             nape = female ? new Ramp(0x8C909C) : White;

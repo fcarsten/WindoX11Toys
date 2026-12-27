@@ -9,7 +9,7 @@ namespace WindoX11Toys.XBirds
     {
         public int Birds = 15;
         public double Size = 1;
-        public bool Stay, NoSwoop, NoFlockSwoop, NoAlarm;
+        public bool Stay, NoSwoop, NoFlockSwoop, NoAlarm, Dither;
         /// <summary>The kinds of birds that do not come, in alphabetical order.</summary>
         public readonly SortedSet<string> Without = new SortedSet<string>(StringComparer.Ordinal);
         /// <summary>Those that only come if the user chooses them.</summary>
@@ -36,6 +36,7 @@ namespace WindoX11Toys.XBirds
                     "-noswoop\tno bird swoops at the mouse pointer\n" +
                     "-noflockswoop\tthe buzzard does not swoop at the flock of starlings\n" +
                     "-size x\t\tscale of everything (default 1.0)\n" +
+                    "-dither\t\tdraw the built-in birds with a pattern of dots between the shades\n" +
                     "-theme australia\tAustralian birds, or europe for the European ones\n" +
                     "-theme folder\tother birds, from a folder\n" +
                     "-exporttheme folder\tsave the European or Australian birds there, to draw others\n";
@@ -58,6 +59,7 @@ namespace WindoX11Toys.XBirds
                 case "-noalarm": NoAlarm = true; return true;
                 case "-noswoop": NoSwoop = true; return true;
                 case "-noflockswoop": NoFlockSwoop = true; return true;
+                case "-dither": Dither = true; return true;
                 case "-theme":
                     Theme = Folder(name, args, XBirds.Theme.Australia, XBirds.Theme.Europe);
                     if (Theme == XBirds.Theme.Europe) Theme = null;
@@ -94,7 +96,7 @@ namespace WindoX11Toys.XBirds
         {
             var d = new Options();
             var c = CultureInfo.InvariantCulture;
-            return (Birds != d.Birds ? " -birds " + Birds.ToString(c) : "") + (Stay ? " -stay" : "") + (Flock != d.Flock ? " -flock " + Flock.ToString(c) : "") + (Without.Count > 0 ? " -without " + string.Join(",", Without) : "") + (With.Count > 0 ? " -with " + string.Join(",", With) : "") + (NoAlarm ? " -noalarm" : "") + (NoSwoop ? " -noswoop" : "") + (NoFlockSwoop ? " -noflockswoop" : "") + (Size != d.Size ? " -size " + Size.ToString(c) : "") + (Theme != null ? " -theme \"" + Theme + "\"" : "");
+            return (Birds != d.Birds ? " -birds " + Birds.ToString(c) : "") + (Stay ? " -stay" : "") + (Flock != d.Flock ? " -flock " + Flock.ToString(c) : "") + (Without.Count > 0 ? " -without " + string.Join(",", Without) : "") + (With.Count > 0 ? " -with " + string.Join(",", With) : "") + (NoAlarm ? " -noalarm" : "") + (NoSwoop ? " -noswoop" : "") + (NoFlockSwoop ? " -noflockswoop" : "") + (Size != d.Size ? " -size " + Size.ToString(c) : "") + (Dither ? " -dither" : "") + (Theme != null ? " -theme \"" + Theme + "\"" : "");
         }
     }
 }

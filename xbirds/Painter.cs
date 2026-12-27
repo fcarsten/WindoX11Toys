@@ -57,6 +57,9 @@ namespace WindoX11Toys.XBirds
         readonly int[] colors;                  // -1 for none
         /// <summary>How round the parts look.</summary>
         public double Depth = 1;
+        /// <summary>Mixes the shades in a pattern where they meet.</summary>
+        public bool Dither;
+        static readonly int[] pattern = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };      // 4 x 4 dots, evenly spread
         double cos = 1, sin, moveX, moveY;
 
         public Painter(int left, int top, int right, int bottom)
@@ -240,7 +243,7 @@ namespace WindoX11Toys.XBirds
                     int d = y * Width + x;
                     dotPart[d] = part[best];
                     dotRamp[d] = ramp[best];
-                    double t = sum / bestCount;
+                    double t = sum / bestCount + (Dither ? (pattern[y % 4 * 4 + x % 4] - 7.5) * 0.015 : 0);
                     dotTone[d] = t < 0.34 ? Ramp.Shadow : t < 0.70 ? Ramp.Middle : t < 0.88 ? Ramp.Light : Ramp.Highlight;
                 }
             for (int y = 1; y < Height - 1; y++)

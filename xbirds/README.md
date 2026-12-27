@@ -40,6 +40,7 @@ Double-click `bin\xbirds.exe`, or start it with options:
 | `-noswoop` | no bird swoops at the mouse pointer | off |
 | `-noflockswoop` | the buzzard does not swoop at the flock | off |
 | `-size x` | scale of everything, 0.5 to 4 | 1.0 |
+| `-dither` | draw the built-in birds with a pattern of dots where two shades meet | off |
 | `-theme australia` | [Australian birds](#australian-birds), or `europe` for the [European ones](#european-birds) | `europe` |
 | `-theme folder` | birds of your own, see [below](#other-birds) | |
 | `-exporttheme folder` | save the birds in this folder, to draw others; with `-theme australia` the Australian ones | |
@@ -88,6 +89,11 @@ The folder [sheets](sheets) has a large picture of each bird, European and Austr
 - **Magpies swoop** at a mouse pointer that lies still from September to mid-November, when they defend their nests. They always leave
   empty-handed. **Kookaburras** do so all year, and fly off with a sausage. "Send in the magpie" and "Send in the kookaburra" in the
   tray menu show it at any time. Then leave the mouse alone for a few seconds.
+
+## Shading
+
+The birds have flat shades with hard edges. Tick "Dithered shading" in the tray menu to mix the shades in a pattern of dots where they
+meet, as old games did. It is easiest to see on large birds and with a larger `-size`. Birds from picture files stay as they were drawn.
 
 ## Other birds
 

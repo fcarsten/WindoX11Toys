@@ -88,14 +88,17 @@ namespace WindoX11Toys.XBirds
 
         readonly Figure fig;
         readonly int scale;
+        readonly bool dither;
         readonly Dictionary<Pose, Picture> known = new Dictionary<Pose, Picture>();
         readonly List<double[]> neck = new List<double[]>();       // the middle of a long one, up to the head
 
         /// <param name="scale">Pixels per dot.</param>
-        public BirdArt(Figure fig, int scale)
+        /// <param name="dither">Mixes the shades in a pattern where they meet.</param>
+        public BirdArt(Figure fig, int scale, bool dither = false)
         {
             this.fig = fig;
             this.scale = scale;
+            this.dither = dither;
         }
 
         public Picture Get(Pose pose)
@@ -104,7 +107,7 @@ namespace WindoX11Toys.XBirds
             Picture pic;
             if (known.TryGetValue(pose, out pic)) return pic;
             int room = (int)Math.Max(fig.Span * 1.3 + fig.Long * 2 + fig.Tail + 6, fig.Leg + fig.High * (2 - fig.NeckY) + fig.HeadSize * 2.5 + 6);
-            var p = new Painter(-room, -room, room, room);
+            var p = new Painter(-room, -room, room, room) { Dither = dither };
             if (pose.Act >= Act.Soar) DrawRolling(p, pose);
             else if (pose.Act >= Act.Perch && pose.Act <= Act.Flutter) DrawFront(p, pose);
             else DrawSide(p, pose);
