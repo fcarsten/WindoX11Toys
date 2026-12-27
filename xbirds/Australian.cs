@@ -722,6 +722,8 @@ namespace WindoX11Toys.XBirds
     internal sealed class Eagle : Figure
     {
         static readonly Ramp soot = new Ramp(0x1A1214, 0x2A1E1C, 0x40302A, 0x64503F, 0x90785C), dark = new Ramp(0x120E12, 0x1E1719, 0x2E2422, 0x4A3B34, 0x6E5A4A), tawny = new Ramp(0x9A6438), bar = new Ramp(0x8E7458);
+        // The hook. Black would vanish in front of the dark breast, and from the side a light one in front of the desktop.
+        static readonly Ramp hook = new Ramp(0x1E2028, 0x363A44, 0x4A4E5A, 0x5C606C, 0x70747E), hookFront = new Ramp(0x2A2E3A, 0x4A5060, 0x626A7C, 0x747C8E, 0x868EA0);
 
         public Eagle()
         {
@@ -735,13 +737,14 @@ namespace WindoX11Toys.XBirds
         {
             double at = 0.8 * r, y = 0.15 * r;
             int bill = p.Add(BeakColor, new[] { at * f, y - 2.5, (at + 3.4) * f, y - 2.4, (at + 5.6) * f, y - 1.2, (at + 6.6) * f, y + 1.0, (at + 6.2) * f, y + 3.1, (at + 5.2) * f, y + 1.8, (at + 3.4) * f, y + 1.7, at * f, y + 2.0 }, false, false, false);
-            p.Patch(bill, Black, new[] { (at + 4.8) * f, -9, (at + 12) * f, -9, (at + 12) * f, 12, (at + 4.8) * f, 12.0 }, false);
+            p.Patch(bill, hook, new[] { (at + 4.8) * f, -9, (at + 12) * f, -9, (at + 12) * f, 12, (at + 4.8) * f, 12.0 }, false);
         }
 
         public override void BillFront(Painter p, double r)
         {
-            int bill = p.Add(BeakColor, new[] { -1.9, 0, 1.9, 0, 1.7, 2.4, 0.5, 5.2, -0.5, 5.2, -1.7, 2.4 }, false, false, false);
-            p.Patch(bill, Black, new[] { -5, 3, 5, 3, 5, 12, -5, 12.0 }, false);
+            // Narrow between the eyes, then wide, and a narrow hook.
+            int bill = p.Add(BeakColor, new[] { -1, -1.2, 1, -1.2, 1.1, 0.2, 2.1, 0.8, 2, 1.8, 1.1, 2.2, 1, 5, -1, 5, -1.1, 2.2, -2, 1.8, -2.1, 0.8, -1.1, 0.2 }, false, false, false);
+            p.Patch(bill, hookFront, new[] { -5, 3, 5, 3, 5, 12, -5, 12.0 }, false);
         }
 
         public override void MarkBody(Painter p, int body) { p.Patch(body, tawny, new[] { 0.55 * Long, -3 * High, 1.0 * Long, -3 * High, 0.95 * Long, -0.55 * High, 0.45 * Long, -0.5 * High }, false); }

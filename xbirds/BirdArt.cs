@@ -247,7 +247,7 @@ namespace WindoX11Toys.XBirds
             double[] c = Local(p, hx, hy, bx, by, angle);
             if (!(act == Act.Preen || act == Act.Sleep)) { if (fig.NeckBent) BentNeck(p, c[0], c[1], l, h, r, angle); else NeckShape(p, c[0], c[1], l, h, r); }
             // Bent back from the breast to the head.
-            else if (act == Act.Preen && fig.LongNeck == null) p.Extend(fig.Body, new[] { 0.98 * l, -0.05 * h, 0.90 * l, -0.75 * h, c[0] + 0.95 * r, c[1] - 0.45 * r, c[0], c[1] - 0.3 * r, 0.2 * l, -0.5 * h });
+            else if (fig.LongNeck == null) p.Extend(fig.Body, new[] { 0.98 * l, -0.05 * h, 0.90 * l, -0.75 * h, c[0] + 0.95 * r, c[1] - 0.45 * r, c[0], c[1] - 0.3 * r, 0.2 * l, -0.5 * h });
             else p.Patch(body, fig.Body, new double[] { 0, 0, 0, 0, 0, 0 }, false);
             fig.Bowed = act == Act.Peck;
             fig.MarkBody(p, body);
