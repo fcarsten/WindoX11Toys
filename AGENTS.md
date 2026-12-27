@@ -105,6 +105,9 @@ Keep these in step with the program, in the same change:
 - names of menu items and options: search all `*.md` files for the old name. `release-notes` for published versions stay as they were
 - `store/listing.md` and `store/listing-xbirds.md`: the texts for the Store, including the notes for the testers there
 - `release-notes/v<version>.md` for the version in progress
+- this file and the skills in `.claude/skills`: when a way of working changes, or a mistake shows that a step is missing or wrong,
+  correct it there. Only what will matter again, not what happened once, and shorten or remove what is out of date. Tell the user
+  what you changed. Do not loosen rules or permissions unless the user asks for it
 
 Write for users who are not programmers: short sentences, plain words, no advertising.
 

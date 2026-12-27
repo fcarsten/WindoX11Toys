@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "PowerShell(.\\build.ps1 *)",
+      "PowerShell(./build.ps1 *)",
+      "Bash(pwsh -NoProfile -File build.ps1 *)",
+      "Bash(pwsh -NoProfile -File ./build.ps1 *)",
+      "PowerShell(.\\tests\\run.ps1 *)",
+      "PowerShell(./tests/run.ps1 *)",
+      "Bash(pwsh -NoProfile -File tests/run.ps1 *)",
+      "Bash(pwsh -NoProfile -File ./tests/run.ps1 *)",
+      "PowerShell(.\\xbirds\\sheets\\build.ps1 *)",
+      "PowerShell(./xbirds/sheets/build.ps1 *)",
+      "Bash(pwsh -NoProfile -File xbirds/sheets/build.ps1 *)",
+      "Bash(pwsh -NoProfile -File ./xbirds/sheets/build.ps1 *)",
+      "PowerShell(.\\xbirds\\sheets\\make.ps1 *)",
+      "PowerShell(./xbirds/sheets/make.ps1 *)",
+      "Bash(pwsh -NoProfile -File xbirds/sheets/make.ps1 *)",
+      "Bash(pwsh -NoProfile -File ./xbirds/sheets/make.ps1 *)",
+      "PowerShell(.\\xbirds\\sheets\\compare.ps1 *)",
+      "PowerShell(./xbirds/sheets/compare.ps1 *)",
+      "Bash(pwsh -NoProfile -File xbirds/sheets/compare.ps1 *)",
+      "Bash(pwsh -NoProfile -File ./xbirds/sheets/compare.ps1 *)",
+      "PowerShell(.\\xbirds\\sheets\\film.ps1 *)",
+      "PowerShell(./xbirds/sheets/film.ps1 *)",
+      "Bash(pwsh -NoProfile -File xbirds/sheets/film.ps1 *)",
+      "Bash(pwsh -NoProfile -File ./xbirds/sheets/film.ps1 *)",
+      "Bash(git status *)",
+      "PowerShell(git status *)",
+      "Bash(git diff *)",
+      "PowerShell(git diff *)",
+      "Bash(git log *)",
+      "PowerShell(git log *)"
+    ],
+    "ask": [
+      "Bash(git commit *)",
+      "PowerShell(git commit *)",
+      "Bash(git push *)",
+      "PowerShell(git push *)",
+      "Bash(git tag *)",
+      "PowerShell(git tag *)",
+      "Bash(git merge *)",
+      "PowerShell(git merge *)",
+      "PowerShell(*package.ps1*)",
+      "Bash(*package.ps1*)"
+    ]
+  }
+}
