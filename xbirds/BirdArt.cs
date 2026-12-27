@@ -125,11 +125,11 @@ namespace WindoX11Toys.XBirds
             Act act = pose.Act;
             bool air = act >= Act.Fly;
             double l = fig.Long * (air ? 1.06 : 1), h = fig.High * (air ? 0.80 - 0.22 * fig.Sleek : 1), r = fig.HeadSize * (air ? 0.94 : 1);
-            bool open = act == Act.Fly || act == Act.Glide || act == Act.Brake || act == Act.Strike;
+            bool open = act == Act.Fly || act == Act.Glide || act == Act.Brake || act == Act.Strike || act == Act.Walk && fig.Balances;
             double angle = act == Act.Peck ? (pose.Frame == Bending ? 6 : -14 - 12 * pose.Frame) : act == Act.Cling ? 74 : act == Act.Brake ? 48 : act == Act.Strike ? 30 :
                 act == Act.Crouch || act == Act.Sleep ? 6 : air ? pose.Angle : act == Act.Walk ? fig.Stance - 4 : fig.Stance;
             double bend = 0;
-            if ((act == Act.Stand || act == Act.Walk || act == Act.Preen) && !fig.Upright && fig.Cocked == 0) angle = OnGround(angle, l, h, out bend);
+            if ((act == Act.Stand || act == Act.Walk || act == Act.Preen) && fig.Cocked == 0) angle = OnGround(angle, l, h, out bend);
             double leg = act == Act.Crouch || act == Act.Sleep ? fig.Leg * 0.35 : fig.Leg;
             double turn = angle * Math.PI / 180;
             double below = Below(turn, l, h);
@@ -147,6 +147,7 @@ namespace WindoX11Toys.XBirds
                 double up, reach = 1, sweep = 0.30, down = 0;
                 if (act == Act.Fly) { up = flapAngle[pose.Frame]; reach = flapReach[pose.Frame]; sweep = 0.22 + (reach < 0.8 ? 0.35 : 0.1); }
                 else if (act == Act.Glide) { up = 22; down = 0.66; }
+                else if (act == Act.Walk) { up = pose.Frame % 2 == 0 ? 52 : 46; reach = 0.68; sweep = 0.36; }
                 else if (act == Act.Brake) { up = pose.Frame == 0 ? 58 : 34; sweep = -0.05; }
                 else { up = 56; sweep = 0.05; }
                 double rise = Math.Sin(up * Math.PI / 180) * fig.Span * reach, side = Math.Cos(up * Math.PI / 180) * fig.Span * reach;
@@ -287,7 +288,7 @@ namespace WindoX11Toys.XBirds
         double[] HeadAtRest(Painter p)
         {
             double angle = fig.Stance, bend;
-            if (!fig.Upright && fig.Cocked == 0) angle = OnGround(angle, fig.Long, fig.High, out bend);
+            if (fig.Cocked == 0) angle = OnGround(angle, fig.Long, fig.High, out bend);
             p.SetFrame(0, -fig.Leg - Below(angle * Math.PI / 180, fig.Long, fig.High) + 0.6, angle);
             return p.At(fig.NeckX * fig.Long, fig.NeckY * fig.High);
         }

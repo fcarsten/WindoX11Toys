@@ -576,6 +576,9 @@ namespace WindoX11Toys.XBirds
             look = Math.Abs(dx) < 12 * scale ? (up ? Look.Up : Look.Front) : behind ? (up ? Look.BackUp : Look.Back) : up ? Look.Up : down ? Look.Down : Look.Ahead;
         }
 
+        const double Upright = 45;           // degrees, about as in the pictures of braking
+        double rise;                         // of the body, in degrees
+
         void Fly(double dt, double scale, World world)
         {
             if ((Departing || escaping) && world.IsOutside(X, Y, 60 * scale))
@@ -643,7 +646,11 @@ namespace WindoX11Toys.XBirds
             if (Math.Abs(vx) > 12 * scale) FacesLeft = vx < 0;
             double climb = Math.Atan2(-vy, Math.Abs(vx) + 1) * 180 / Math.PI;
             int angle = (int)Math.Round(Math.Max(-30, Math.Min(45, climb * 0.7)) / 15) * 15;
-            Pose = far < near * 0.55 ? new Pose(Act.Brake, (int)(beat * 2) % 2) : closed ? new Pose(Act.Bound, 0, Look.Ahead, angle) :
+            // It raises its body step by step before it brakes, rather than all at once.
+            bool slows = far < near * 0.55;
+            if (!slows) rise = angle;
+            else if (rise < Upright) angle = (int)Math.Round((rise = Math.Min(Upright, rise + dt * 420)) / 15) * 15;
+            Pose = slows && rise >= Upright ? new Pose(Act.Brake, (int)(beat * 2) % 2) : closed ? new Pose(Act.Bound, 0, Look.Ahead, angle) :
                 climb < -14 && far > near ? new Pose(Act.Glide, 0, Look.Ahead, angle) : Pose.Cycle(Act.Fly, beat, angle);
         }
     }

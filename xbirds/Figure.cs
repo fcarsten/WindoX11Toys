@@ -31,8 +31,8 @@ namespace WindoX11Toys.XBirds
         public double Sleek;
         /// <summary>The back goes on to the head in a straight line, without a bend at the neck.</summary>
         public bool Straight;
-        /// <summary>It never stands on the ground, so its tail can hang down lower than its feet.</summary>
-        public bool Upright;
+        /// <summary>A heavy bird that holds its wings half open when it walks.</summary>
+        public bool Balances;
         /// <summary>Of a bird with long legs that bend when it walks: how far it gets with a full cycle, in dots. 0 for simple legs.</summary>
         public double Pace;
         /// <summary>How many pictures there are of a full cycle of walking.</summary>
@@ -583,7 +583,7 @@ namespace WindoX11Toys.XBirds
 
         public Buzzard()
         {
-            Long = 13.5; High = 6; Stance = 48; HeadSize = 5.2; NeckX = 0.98; NeckY = -0.45; Neck = 0.92; Tail = 10; TailWidth = 5; TailEnd = 7; TailBands = 3; Leg = 4.5; Beak = 5; BeakHigh = 3.8; Hook = 2; Sleek = 0.6; Upright = true;
+            Long = 13.5; High = 6; Stance = 28; HeadSize = 5.2; NeckX = 0.98; NeckY = -0.45; Neck = 0.92; Tail = 10; TailWidth = 5; TailEnd = 7; TailBands = 3; Leg = 4.5; Beak = 5; BeakHigh = 3.8; Hook = 2; Sleek = 0.6;
             Span = 34; Chord = 15; Fingers = true; Brow = true;
             Body = cream; Belly = cream; Head = Brown; Wing = Brown; Flight = Dark; TailColor = tail;
             BeakColor = cere; LegColor = 0xE8B030; EyeColor = 0xC88A3C;
