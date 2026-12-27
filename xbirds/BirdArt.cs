@@ -322,7 +322,10 @@ namespace WindoX11Toys.XBirds
             }
             else
             {
+                double beak = fig.Beak;
+                if (look == Look.Up) fig.Beak += fig.BeakUp;
                 fig.Bill(p, r, f);
+                fig.Beak = beak;
                 head = p.Add(fig.Head, Painter.Oval(0, 0, r * 1.02 * fig.HeadLong, r * 0.95 * fig.HeadFlat), true, edge);
                 fig.MarkHead(p, head, r, f);
             }

@@ -57,6 +57,8 @@ namespace WindoX11Toys.XBirds
         public int TailBands = 1;            // from above and below
         /// <summary>How far the head turns to look up, in degrees.</summary>
         public double LookUp = 32;
+        /// <summary>How much longer the beak is drawn when it looks up. A thin one can lose a dot at a slant.</summary>
+        public double BeakUp;
 
         /// <summary>Whether it raises its crest in the picture that is drawn now.</summary>
         public bool Alert;
@@ -261,7 +263,7 @@ namespace WindoX11Toys.XBirds
 
         public Pigeon()
         {
-            Long = 11; High = 7; Stance = 14; HeadSize = 4.2; NeckX = 0.95; NeckY = -1.4; Neck = 0.72; Tail = 9; TailWidth = 4; TailEnd = 5; Leg = 4.2; Beak = 3.8; BeakHigh = 2;
+            Long = 11; High = 7; Stance = 14; HeadSize = 4.2; NeckX = 0.95; NeckY = -1.4; Neck = 0.72; LookUp = 26; BeakUp = 0.4; Tail = 9; TailWidth = 4; TailEnd = 5; Leg = 4.2; Beak = 3.8; BeakHigh = 2;
             Span = 26; Chord = 11;
             Body = grey; Belly = new Ramp(0xB4BAC8); Head = dark; Wing = new Ramp(0xAEB6C6); Flight = dark; TailColor = new Ramp(0x7C869C);
             BeakColor = new Ramp(0xC8B4AC); LegColor = 0xD0545E; EyeColor = 0xF08030;
