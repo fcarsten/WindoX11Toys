@@ -145,7 +145,8 @@ namespace WindoX11Toys.XBirds
         public override void MarkBody(Painter p, int body)
         {
             // The nape is white, or grey if female, and the rump is white.
-            p.Patch(body, nape, new[] { 0.95 * Long, -3.2 * High, 0.5 * Long, -3 * High, 0.2 * Long, -0.55 * High, 0.65 * Long, -0.6 * High, 0.85 * Long, -1.0 * High }, false);
+            p.Patch(body, nape, new[] { 0.95 * Long, -3.2 * High, 0.62 * Long, -3 * High, 0.40 * Long, -1.15 * High, -0.04 * Long, -0.5 * High, 0.65 * Long, -0.6 * High, 0.85 * Long, -1.0 * High }, false);
+            if (Bowed) p.Patch(body, nape, new[] { 0.6 * Long, -3 * High, 2 * Long, -3 * High, 2 * Long, -0.25 * High, 1.0 * Long, -0.3 * High, 0.6 * Long, -0.7 * High }, false);
             p.Patch(body, White, new[] { -1.4 * Long, -2 * High, -0.5 * Long, -2 * High, -0.6 * Long, 2 * High, -1.4 * Long, 2 * High }, false);
         }
 

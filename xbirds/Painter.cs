@@ -271,7 +271,7 @@ namespace WindoX11Toys.XBirds
                 {
                     int d = y * Width + x;
                     if (dotPart[d] == 0) continue;
-                    if (edge[d] && (Array.IndexOf(others, dotPart[d]) < 0 || IsLine(edge, x, y))) dotTone[d] = Math.Max(Ramp.Outline, dotTone[d] - 2);
+                    if (edge[d] && IsLine(edge, x, y)) dotTone[d] = Math.Max(Ramp.Outline, dotTone[d] - 2);
                     // On the lit side a soft line is enough, and only where both have the same colour.
                     else if (Array.IndexOf(others, dotPart[d]) >= 0 && Behind(d, x + 1, y) && dotRamp[d + 1] == dotRamp[d]) dotTone[d] = Ramp.Shadow;
                     colors[d] = ramps[dotRamp[d]].Colors[dotTone[d]];

@@ -78,6 +78,8 @@ namespace WindoX11Toys.XBirds
     /// <summary>Draws a kind of bird in all its poses, when they are needed.</summary>
     internal sealed class BirdArt : IBirdArt
     {
+        /// <summary>The frame of <see cref="Act.Peck"/> between standing and pecking.</summary>
+        public const int Bending = 2;
         public const int Flaps = 6, Steps = 4, Headings = 16;
         /// <summary>Steps of a full roll. The first shows the lower side, the one in the middle the back.</summary>
         public const int Rolls = 12, FromBelow = 0, FromAbove = 6;
@@ -124,7 +126,7 @@ namespace WindoX11Toys.XBirds
             bool air = act >= Act.Fly;
             double l = fig.Long * (air ? 1.06 : 1), h = fig.High * (air ? 0.80 - 0.22 * fig.Sleek : 1), r = fig.HeadSize * (air ? 0.94 : 1);
             bool open = act == Act.Fly || act == Act.Glide || act == Act.Brake || act == Act.Strike;
-            double angle = act == Act.Peck ? -14 - 12 * pose.Frame : act == Act.Cling ? 74 : act == Act.Brake ? 48 : act == Act.Strike ? 30 :
+            double angle = act == Act.Peck ? (pose.Frame == Bending ? 6 : -14 - 12 * pose.Frame) : act == Act.Cling ? 74 : act == Act.Brake ? 48 : act == Act.Strike ? 30 :
                 act == Act.Crouch || act == Act.Sleep ? 6 : air ? pose.Angle : act == Act.Walk ? fig.Stance - 4 : fig.Stance;
             double bend = 0;
             if ((act == Act.Stand || act == Act.Walk || act == Act.Preen) && !fig.Upright && fig.Cocked == 0) angle = OnGround(angle, l, h, out bend);
@@ -186,6 +188,13 @@ namespace WindoX11Toys.XBirds
             double hx = n[0], hy = n[1], tilt = 0, f = 1;
             Look look = pose.Look;
             if (air) { double[] q = p.At((0.98 + fig.NeckOut) * l, -0.32 * h); hx = q[0]; hy = q[1]; tilt = act == Act.Brake || act == Act.Strike ? -10 : angle * 0.7; }
+            else if (act == Act.Peck && pose.Frame == Bending)
+            {
+                double[] q = p.At(l, 0);
+                hx = (hx + q[0] + r * (fig.NeckBent ? 3.3 : 1.1)) / 2;
+                hy = (hy + (fig.NeckBent ? q[1] * 0.55 : Math.Min(q[1] - r * 0.3, -r * 1.9))) / 2;
+                tilt = -15;
+            }
             else if (act == Act.Peck)
             {
                 double[] q = p.At(l, 0);
@@ -239,7 +248,10 @@ namespace WindoX11Toys.XBirds
             // The neck belongs to the body, so that they share their marks.
             double[] c = Local(p, hx, hy, bx, by, angle);
             if (!(act == Act.Preen || act == Act.Sleep)) { if (fig.NeckBent) BentNeck(p, c[0], c[1], l, h, r, angle); else NeckShape(p, c[0], c[1], l, h, r); }
+            // Bent back from the breast to the head.
+            else if (act == Act.Preen && fig.LongNeck == null) p.Extend(fig.Body, new[] { 0.98 * l, -0.05 * h, 0.90 * l, -0.75 * h, c[0] + 0.95 * r, c[1] - 0.45 * r, c[0], c[1] - 0.3 * r, 0.2 * l, -0.5 * h });
             else p.Patch(body, fig.Body, new double[] { 0, 0, 0, 0, 0, 0 }, false);
+            fig.Bowed = act == Act.Peck;
             fig.MarkBody(p, body);
             if (fig.LongNeck != null && (act == Act.Preen || act == Act.Sleep)) NeckLaidBack(p, body, c[0], c[1], l, h, r);
 
@@ -251,7 +263,7 @@ namespace WindoX11Toys.XBirds
             }
 
             fig.Alert = look == Look.Up || look == Look.Front || act == Act.Crouch || act == Act.Brake;
-            int head = AddHead(p, hx, hy, tilt, f, r, look, act == Act.Peck || act == Act.Preen || act == Act.Sleep || f < 0);
+            int head = AddHead(p, hx, hy, tilt, f, r, look, act == Act.Peck && pose.Frame != Bending || act == Act.Preen || act == Act.Sleep || f < 0);
 
             if (near != null)
             {

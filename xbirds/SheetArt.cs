@@ -135,7 +135,11 @@ namespace WindoX11Toys.XBirds
             {
                 case Act.Stand: row = "stand"; at = (int)pose.Look; break;
                 case Act.Walk: row = "walk"; break;
-                case Act.Peck: row = "peck"; at = pose.Frame; break;
+                case Act.Peck:
+                    bool bends = pose.Frame == BirdArt.Bending;
+                    row = bends ? "stand" : "peck";
+                    at = bends ? (int)Look.Down : pose.Frame;
+                    break;
                 case Act.Preen: row = "preen"; break;
                 case Act.Crouch: row = "crouch"; break;
                 case Act.Cling: row = pose.Frame == 1 ? "tap" : "cling"; at = pose.Frame == 1 ? 0 : (int)pose.Look; break;

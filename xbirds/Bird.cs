@@ -371,10 +371,32 @@ namespace WindoX11Toys.XBirds
                     X += Math.Sign(way) * step;
                     Pose = Pose.Cycle(Act.Walk, clock * pace / Kind.Stride);
                     break;
-                case Doing.Peck: Pose = new Pose(Act.Peck, clock * 2.6 % 1 < 0.55 ? 0 : 1); break;
+                case Doing.Peck: Pose = new Pose(Act.Peck, (clock - pecking) * 2.6 % 1 < 0.55 ? 0 : 1); break;
                 case Doing.Preen: Pose = Pose.Cycle(Act.Preen, clock * 2.2); break;
                 default: Pose = new Pose(Act.Stand, 0, look); break;
             }
+            Ease(dt);
+        }
+
+        Doing posture;                       // that it stood in last: Peck, Preen, or Stand for all others
+        double postureAt, easing, pecking;           // the last one: since when
+        Pose between;
+
+        // Bends down to peck, and looks back before it preens, rather than all at once.
+        void Ease(double dt)
+        {
+            Doing now = doing == Doing.Peck || doing == Doing.Preen ? doing : Doing.Stand;
+            if (clock - postureAt > dt * 1.5) easing = 0;        // it was elsewhere, or alarmed
+            else if (now != posture)
+            {
+                easing = 0.1;
+                pecking = clock + easing;
+                between = now == Doing.Peck || posture == Doing.Peck ? new Pose(Act.Peck, BirdArt.Bending) : new Pose(Act.Stand, 0, Look.Back);
+            }
+            else easing -= dt;
+            posture = now;
+            postureAt = clock;
+            if (easing > 0 && doing != Doing.Walk) Pose = between;
         }
 
         void Rest()

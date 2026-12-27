@@ -103,7 +103,7 @@ namespace WindoX11Toys.XBirds
         static IEnumerable<KeyValuePair<string, List<Pose>>> Groups(Kind kind)
         {
             yield return Group("on the ground", new Pose(Act.Stand), new Pose(Act.Stand, 0, Look.Up), new Pose(Act.Stand, 0, Look.Down), new Pose(Act.Stand, 0, Look.Front), new Pose(Act.Stand, 0, Look.Back),
-                new Pose(Act.Stand, 0, Look.BackUp), new Pose(Act.Walk, 0), new Pose(Act.Walk, 60), new Pose(Act.Walk, 120), new Pose(Act.Walk, 180), new Pose(Act.Peck, 0), new Pose(Act.Peck, 1),
+                new Pose(Act.Stand, 0, Look.BackUp), new Pose(Act.Walk, 0), new Pose(Act.Walk, 60), new Pose(Act.Walk, 120), new Pose(Act.Walk, 180), new Pose(Act.Peck, BirdArt.Bending), new Pose(Act.Peck, 0), new Pose(Act.Peck, 1),
                 new Pose(Act.Preen, 0), new Pose(Act.Preen, 120), new Pose(Act.Sleep), new Pose(Act.Crouch));
             int steps = kind.Figure().Steps;
             if (steps > BirdArt.Steps) yield return Group("walking", Enumerable.Range(0, steps).Select(i => new Pose(Act.Walk, i * Pose.FullCycle / steps)).ToArray());

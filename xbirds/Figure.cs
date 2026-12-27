@@ -58,6 +58,8 @@ namespace WindoX11Toys.XBirds
 
         /// <summary>Whether it raises its crest in the picture that is drawn now.</summary>
         public bool Alert;
+        /// <summary>Set before the body is drawn: its head is low, to peck.</summary>
+        public bool Bowed;
 
         /// <summary>On the body, before the wing.</summary>
         public virtual void MarkBody(Painter p, int body) { }
