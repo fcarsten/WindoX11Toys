@@ -78,10 +78,18 @@ of them.
 PNG, at least 1366 x 768 pixels. One is required. Use a plain wallpaper and windows without anything private
 in them.
 
-1. Birds on two windows and on the ground
-2. The Australian birds
-3. The flock: start `bin\xbirds -debug` and choose "Start a murmuration" in the tray menu
-4. The settings window
+They are in `screenshots/xbirds`, in this order. The captions can have at most 200 characters.
+
+| Picture | Caption |
+|---|---|
+| `euro-04.png` | Starlings gather in a large flock, while a buzzard comes in to land on a window. Sparrows, blue tits and a pigeon look on, and a woodpecker climbs up the side. |
+| `auz-05.png` | The Australian birds: an emu walks past with three chicks, galahs, lorikeets and a crimson rosella sit on a window, and fairy-wrens fly by. |
+| `swoop-01.png` | Leave the mouse alone for a while, and a buzzard may swoop down to the pointer to pick up a toy. The other birds take off. |
+| `last-05.png` | Pigeons and sparrows sit on your windows like on a wire. Robins, blackbirds and blue tits peck about on the ground. |
+| `calm-02.png` | A quiet moment: starlings and sparrows rest and preen on the windows, and a woodpecker clings to the side. |
+| `gui-05.png` | You decide which birds come, how many and how large they are, and whether the buzzard may swoop. |
+
+For new pictures of the flock, start `bin\xbirds -debug` and choose "Start a murmuration" in the tray menu.
 
 ## Why it needs runFullTrust
 
