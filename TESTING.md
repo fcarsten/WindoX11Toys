@@ -156,6 +156,8 @@ Add-AppxPackage -Register AppxManifest.xml
       Sign out and in: xsnow starts right away, xroach about 5 minutes later.
 - [ ] Switch xsnow off in Settings, Apps, Startup. The item in its tray menu is no longer ticked. Tick it:
       it says where to switch it on.
+- [ ] Tick "Start app when I sign in" in the settings of xbirds, and change the number of birds there. It is listed as "Desktop Birds" in
+      Settings, Apps, Startup. Sign out and in: the birds come, as many as you chose.
 - [ ] Change something in a tray menu, exit the toy and start it again: the change is still there.
 - [ ] `xsnow -snowflakes 500` in a new command prompt starts xsnow with more snow.
 - [ ] `Get-AppxPackage Carsten.RetroX11DesktopToys | Remove-AppxPackage` removes the five remakes, also from the

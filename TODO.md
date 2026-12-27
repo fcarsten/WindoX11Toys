@@ -30,7 +30,7 @@ The package was installed on a second PC and works in general. Before submitting
   `package-store.ps1`.
 - Version 1.1.0 with five programs is submitted, and its certification is not finished.
 - xbirds is a product of its own, Desktop Birds, and does not have to wait for that. The name is reserved:
-  1. Merge `feature/xbirds` into `main`, because the Store page links to the privacy policy there.
+  1. Merge `feature/xbirds` into `main` and push it, because the Store page links to the privacy policy and to `xbirds` there.
   2. Take screenshots, see [store/listing-xbirds.md](store/listing-xbirds.md).
   3. Build, run `package-store.ps1`, test the package, and submit `dist/DesktopBirds-1.2.0.msix`.
 - Policy 10.2.8 could rule out drawing behind the icons. If so, make `-infront` the default in the package.

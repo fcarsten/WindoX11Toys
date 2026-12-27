@@ -46,4 +46,13 @@ Show the user the sheet, and say which other birds or poses changed as well.
 
 It also needs an entry in `Kind.cs`, and to be in the lists of `xbirds/README.md`, `xbirds/GRAPHICS.md`, `xbirds/DESIGN.md` and
 `store/listing-xbirds.md`. A European bird has to be added to the list in `sheets/Overview.cs`.
-If its icon changes, see "Build" in the main README.
+
+## The robin
+
+It is also the icon of the program and the logo in the Store. After a change to it, or to shared code that changes how it stands, build xbirds,
+run these, and build it again:
+
+```
+powershell -ExecutionPolicy Bypass -File store\make-icons.ps1 -Out . -Ico
+powershell -ExecutionPolicy Bypass -File store\make-icons.ps1 -Out store -Logo
+```
