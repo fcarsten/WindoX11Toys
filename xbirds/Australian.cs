@@ -585,7 +585,7 @@ namespace WindoX11Toys.XBirds
         public Lorikeet()
         {
             Long = 8; High = 5.4; Stance = 36; HeadSize = 4.4; NeckX = 0.86; NeckY = -0.72; Neck = 0.94; Straight = true; Tail = 8.5; TailWidth = 3; TailEnd = 1.5; Leg = 2.4; Beak = 2.2; BeakHigh = 2.8; Hook = 1.2; Span = 18; Chord = 7.5;
-            Body = orange; Belly = blue; Head = blue; Wing = green; Flight = new Ramp(0x2C7C30); TailColor = green; BeakColor = red; LegColor = 0x7A6E68; EyeColor = 0xE84830;
+            Body = orange; Belly = blue; Head = blue; Wing = green; Flight = new Ramp(0x2C7C30); TailColor = green; BeakColor = red; LegColor = 0x7A6E68; EyeColor = 0xE84830; SmallEye = true;
         }
 
         public override void Bill(Painter p, double r, double f) { ParrotBill(p, r, f, 2.6, 3.6); }
