@@ -12,6 +12,8 @@ Where to read more:
 - [tests/README.md](tests/README.md): the automatic tests
 - [TESTING.md](TESTING.md): the checklist for tests by hand
 - [TODO.md](TODO.md): what is open, and tests that need another PC
+- [.claude/skills](.claude/skills): step by step, how to [change a bird](.claude/skills/bird-drawings/SKILL.md) and how to
+  [prepare a release](.claude/skills/release/SKILL.md). They are useful for other agents too
 
 ## Rules that must not be broken
 
