@@ -19,12 +19,17 @@ namespace WindoX11Toys
         public bool BehindIcons;
         public double DelayMinutes;
         public string LogFile;
+        /// <summary>Show what is only for trying things out. Not a setting.</summary>
+        public bool Debug;
 
         /// <summary>Minutes to wait when started at sign-in.</summary>
         public virtual double AutostartDelay { get { return 5; } }
 
         /// <summary>True if the program can draw behind the desktop icons, which is then the default.</summary>
         protected virtual bool CanGoBehindIcons { get { return false; } }
+
+        /// <summary>True if the program has something to show with -debug.</summary>
+        protected virtual bool HasDebug { get { return false; } }
 
         protected ToyOptions() { BehindIcons = CanGoBehindIcons; }
 
@@ -48,6 +53,7 @@ namespace WindoX11Toys
                 "-delay min\twait this many minutes before starting (default 0)\n" +
                 "-ignoresaver\tkeep going while energy saver is on\n" +
                 "-reset\t\tforget the saved settings\n" +
+                (HasDebug ? "-debug\t\tmore in the tray menu, for trying things out\n" : "") +
                 "-log file\t\tlog the windows it sees, for troubleshooting\n" +
                 "-exit\t\tstop the running " + program + "\n" +
                 "-help\t\tshow this text";
@@ -74,6 +80,7 @@ namespace WindoX11Toys
                         catch (Exception) { throw new ArgumentException("-log: cannot use the file name '" + file + "'"); }
                         break;
                     default:
+                        if (HasDebug && name == "-debug") { Debug = true; break; }
                         HasOwn = true;
                         if (CanGoBehindIcons && (name == "-infront" || name == "-behindicons")) { BehindIcons = name == "-behindicons"; break; }
                         if (!ParseOption(name, args)) throw new ArgumentException("Unknown option: " + a);

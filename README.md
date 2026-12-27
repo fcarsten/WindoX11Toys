@@ -58,13 +58,14 @@ please report it to this project.
 ### Behind the desktop icons
 
 xsnow, xantfarm and xbirds draw behind the desktop icons if Windows allows it. To have them in front of
-the icons, untick "Behind the desktop icons" in the tray menu, or use the option `-infront`.
+the icons, untick "Stay behind desktop icons" in the tray menu, or use the option `-infront`. In xbirds it is
+"Birds stay behind desktop icons" under "Settings...".
 
 - After signing in, it can take up to 30 seconds until Windows has set up the desktop. The toy waits
   for that. At other times it gives up after some seconds.
 - It needs Windows 11 24H2 or later, and parts of Windows that are not documented, so an update
   can put an end to it. The toy keeps checking that it works. If it does not, the toy draws in
-  front of the icons and the tray menu says why. To try again, untick and tick the item.
+  front of the icons and says why below that item. To try again, untick and tick the item.
 - On some PCs, Windows has no separate window for the wallpaper until a program asks for it. The toy
   does that if necessary. You should not notice, and it lasts until Windows Explorer restarts.
 - Changing between the two starts the snow afresh. The ant farm and the birds stay.
@@ -74,19 +75,19 @@ the icons, untick "Behind the desktop icons" in the tray menu, or use the option
 
 ### Settings
 
-What you change in the tray menu is saved, and in force again the next time you start the program
+What you change in the tray menu, or in the settings window of xbirds, is saved, and in force again the next time you start the program
 without options. The same goes for the size and place of the eyes.
 
 A start with options is for trying things: it uses only these options, ignores what is saved, and
-does not save changes. `-delay` and `-log` do not count as options here. To keep the options that
-you have started with, tick "Start when I sign in". You can untick it again right away.
+does not save changes. `-delay`, `-log` and `-debug` do not count as options here. To keep the options that
+you have started with, tick "Start app when I sign in". You can untick it again right away.
 
 The settings are in `%LOCALAPPDATA%\WindoX11Toys`, in files like `xsnow-settings.txt`. To go back to
 the defaults, start the program with `-reset`.
 
 ### Starting at sign-in
 
-Tick "Start when I sign in" in the tray menu. The program then starts with Windows for your
+Tick "Start app when I sign in" in the tray menu, or in xbirds under "Settings...". The program then starts with Windows for your
 user account. xroach gets going about 5 minutes later, the others right away. No
 administrator rights are needed, and the entry also appears in Task Manager under Startup
 apps.
@@ -104,8 +105,8 @@ deleting the program.
   `-exit`, or end it in Task Manager. Nothing is left running.
 - They stop while the PC is locked, the display is off or another user is signed in. While
   energy saver (or battery saver) is on they stand still. A notification says so once, and the icon in
-  the notification area shows a pause sign. To keep them going then, click the notification, untick "Rest while energy saver
-  is on" in the tray menu, or use the option `-ignoresaver`.
+  the notification area shows a pause sign. To keep them going then, click the notification, untick "Pause while energy saver
+  is on" in the tray menu (in xbirds under "Settings..."), or use the option `-ignoresaver`.
 - xroach, xsnow, xantfarm and xbirds need to know which window is the desktop. If that ever fails, they
   go below all other windows instead, and the tray menu says so.
 - They show up in screen sharing and screenshots. Exit them first if that matters.
@@ -154,6 +155,7 @@ before that. The texts for the Store pages are in [store/listing.md](store/listi
 The main parts of `common`:
 
 - `ToyApp`: startup, single instance, tray icon and menu, error handling
+- `SettingsDialog`: a window for settings, for programs with too many for the menu
 - `ToyOptions`: command line parsing and the options every program has
 - `ToyWindow`: click-through windows, either small ones or a layer covering a screen
 - `Desktop`: finds the screens, the desktop and the application windows, and keeps our

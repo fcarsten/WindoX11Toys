@@ -101,16 +101,26 @@ namespace WindoX11Toys
 
         public override string Problem { get { return Desk.Problem; } }
 
+        /// <summary>Whether to draw behind the desktop icons, if possible.</summary>
+        protected bool Behind
+        {
+            get { return behind.On; }
+            set
+            {
+                opt.BehindIcons = behind.On = value;
+                RebuildScreens();
+                Wake();
+            }
+        }
+
+        /// <summary>Why it does not draw behind the icons, or null.</summary>
+        protected string BehindNote { get { return behind.Note; } }
+
         /// <summary>Adds the item for drawing behind the icons to the tray menu.</summary>
         protected void AddBehindIcons(ToyMenu menu)
         {
-            menu.Toggle("&Behind the desktop icons", () => behind.On, on =>
-            {
-                opt.BehindIcons = behind.On = on;
-                RebuildScreens();
-                Wake();
-            });
-            menu.Note(() => behind.Note);
+            menu.Toggle("Stay &behind desktop icons", () => Behind, on => Behind = on);
+            menu.Note(() => BehindNote);
         }
 
         /// <summary>Makes the layer for a screen, with something already drawn on it.</summary>

@@ -149,7 +149,7 @@ namespace WindoX11Toys.XBirds
             if (!populated) { populated = true; world.Restart(opt.Birds); }
             world.MayLeave = !opt.Stay;
             Kind.Dithered = opt.Dither;
-            world.Afraid = !opt.NoAlarm;
+            Kind.Scale = opt.Size;
             world.SwoopsAtPointer = !opt.NoSwoop;
             world.SwoopsAtFlock = !opt.NoFlockSwoop;
             LookAtPointer();
@@ -237,66 +237,74 @@ namespace WindoX11Toys.XBirds
         public override void BuildMenu(ToyMenu menu)
         {
             menu.Toggle("&Pause", () => Paused, on => Paused = on);
-            menu.Command("&New birds", () => populated = false);
-            menu.Submenu("N&umber of birds", counts.Select((c, i) => Tuple.Create<string, Func<bool>, Action>(countNames[i], () => opt.Birds == c, () => { opt.Birds = c; world.SetCount(c); })).ToArray());
-            AddKinds(menu);
+            menu.Command("&Replace all birds", () => populated = false);
+            menu.Submenu("&Number of birds", counts.Select((c, i) => Tuple.Create<string, Func<bool>, Action>(countNames[i], () => opt.Birds == c, () => SetCount(c))).ToArray());
             AddThemes(menu);
-            menu.Toggle("Dithered s&hading", () => opt.Dither, on => opt.Dither = on);
-            menu.Toggle("Birds can &leave", () => !opt.Stay, on => opt.Stay = !on);
-            menu.Toggle("&Afraid of mouse and windows", () => !opt.NoAlarm, on => opt.NoAlarm = !on);
+            if (!opt.Debug) return;
             menu.Separator();
             menu.Command("Start a &murmuration", () => world.Flock.Perform());
-            menu.Command("Sen&d in the buzzard", () => world.SendHawk());
-            menu.Toggle("Buzzard swoops mouse p&ointer", () => !opt.NoSwoop, on => opt.NoSwoop = !on);
-            menu.Toggle("Buzzard swoops s&tarlings", () => !opt.NoFlockSwoop, on => opt.NoFlockSwoop = !on);
-            NameHunter(menu.Strip);
-            menu.Separator();
-            AddBehindIcons(menu);
+            AddHunters(menu.Strip);
+            menu.Note(() => BehindNote);
         }
 
-        // The last three entries say which birds the theme has for this. Others that swoop get an entry of their own.
-        void NameHunter(ToolStrip strip)
+        // Those of the theme, which may have changed since the menu was last open. They go below the last entry.
+        void AddHunters(ContextMenuStrip strip)
         {
-            int last = strip.Items.Count - 1;
-            ToolStripItem send = strip.Items[last - 2], pointer = strip.Items[last - 1], flock = strip.Items[last];
-            var others = new List<ToolStripItem>();
-            ((ContextMenuStrip)strip).Opening += delegate
+            ToolStripItem above = strip.Items[strip.Items.Count - 1];
+            var hunters = new List<ToolStripItem>();
+            strip.Opening += delegate
             {
-                foreach (ToolStripItem i in others) i.Dispose();
-                others.Clear();
-                foreach (Kind k in theme.Kinds.Where(k => k.Swoops))
+                foreach (ToolStripItem i in hunters) i.Dispose();
+                hunters.Clear();
+                foreach (Kind k in theme.Kinds.Where(k => k.Soars).Take(1).Concat(theme.Kinds.Where(k => k.Swoops)))
                 {
                     Kind kind = k;
-                    var item = new ToolStripMenuItem("Send in the " + kind.Name, null, delegate { world.SendRaider(kind); });
-                    others.Add(item);
-                    strip.Items.Insert(strip.Items.IndexOf(send) + others.Count, item);
+                    hunters.Add(new ToolStripMenuItem("Send in the " + kind.Name, null, delegate { if (kind.Soars) world.SendHawk(); else world.SendRaider(kind); }));
+                    strip.Items.Insert(strip.Items.IndexOf(above) + hunters.Count, hunters[hunters.Count - 1]);
                 }
-                Kind hunter = theme.Kinds.FirstOrDefault(k => k.Soars), prey = world.Kinds.FirstOrDefault(k => k.Flocks) ?? theme.Kinds.FirstOrDefault(k => k.Flocks);
-                string name = hunter == null ? "buzzard" : hunter.Name, start = char.ToUpperInvariant(name[0]) + name.Substring(1) + " swoops ";
-                send.Text = "Sen&d in the " + name;
-                pointer.Text = others.Count > 0 ? "Birds swoop mouse p&ointer" : start + "mouse p&ointer";
-                flock.Text = start + (prey == null ? "s&tarlings" : prey.Name.Insert(1, "&") + "s");
             };
         }
 
-        // Those of the theme, which may have changed since the menu was last open.
-        void AddKinds(ToyMenu menu)
+        public override Action<SettingsDialog> Settings { get { return AddSettings; } }
+
+        void AddSettings(SettingsDialog dialog)
         {
-            var parent = new ToolStripMenuItem("&Kinds of birds");
-            menu.Strip.Items.Add(parent);
-            menu.Strip.Opening += delegate
+            dialog.Group("Birds", false);
+            dialog.Number("Average number of birds", "", 1, 200, 1, () => opt.Birds, SetCount);
+            dialog.Number("Birds in the large flock", "", 0, 200, 5, () => opt.Flock, n =>
             {
-                while (parent.DropDownItems.Count > 0) parent.DropDownItems[0].Dispose();
-                foreach (Kind k in theme.Kinds)
-                {
-                    Kind kind = k;
-                    parent.DropDownItems.Add(new ToolStripMenuItem(kind.Name, null, delegate
-                    {
-                        opt.Switch(kind);
-                        world.SetKinds(WantedKinds());
-                    }) { Checked = opt.Wants(kind) });
-                }
-            };
+                opt.Flock = n;
+                if (n == 0) world.Flock.Disband();
+            });
+            dialog.Number("Size", "%", 50, 400, 50, () => (int)Math.Round(opt.Size * 100), n => { opt.Size = n / 100.0; RebuildScreens(); });
+            dialog.Choices("Kinds of birds", () => theme.Kinds.Select(k => k.Name), Kind.TitleOf, n => theme.Kinds.Any(k => k.Name == n && opt.Wants(k)), n =>
+            {
+                opt.Switch(theme.Kinds.First(k => k.Name == n));
+                world.SetKinds(WantedKinds());
+            });
+            dialog.Group("Behaviour", true);
+            dialog.Toggle(() => "Birds can leave", () => !opt.Stay, on => opt.Stay = !on);
+            dialog.Toggle(() => (theme.Kinds.Any(k => k.Swoops) ? "Birds swoop" : Hunter + " swoops") + " mouse pointer", () => !opt.NoSwoop, on => opt.NoSwoop = !on);
+            dialog.Toggle(() => "Birds of prey swoop flocks", () => !opt.NoFlockSwoop, on => opt.NoFlockSwoop = !on);
+            dialog.Group("Display", true);
+            dialog.Toggle(() => "Dithered shading", () => opt.Dither, on => opt.Dither = on);
+            dialog.Toggle(() => "Birds stay behind desktop icons", () => Behind, on => Behind = on, () => BehindNote);
+        }
+
+        void SetCount(int birds)
+        {
+            opt.Birds = birds;
+            world.SetCount(birds);
+        }
+
+        string Hunter
+        {
+            get
+            {
+                Kind k = theme.Kinds.FirstOrDefault(q => q.Soars);
+                string name = k == null ? "buzzard" : k.Name;
+                return char.ToUpperInvariant(name[0]) + name.Substring(1);
+            }
         }
 
         List<Kind> WantedKinds() { return theme.Kinds.Where(opt.Wants).ToList(); }

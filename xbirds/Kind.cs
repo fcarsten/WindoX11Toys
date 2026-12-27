@@ -20,8 +20,11 @@ namespace WindoX11Toys.XBirds
         public double Females = 0.5;
         Dictionary<int, IBirdArt> art = new Dictionary<int, IBirdArt>();      // by size, negative for the females
         bool artDithered;
+        double artScale;
         /// <summary>How all the built-in birds are drawn, see <see cref="Painter.Dither"/>.</summary>
         public static bool Dithered;
+        /// <summary>The size that the user wants. Pictures for another one are forgotten.</summary>
+        public static double Scale;
         public double Speed = 330;           // in the air
         public double Beat = 11;             // of the wings, per second
         /// <summary>Flies in bounds: some beats, then a moment with closed wings.</summary>
@@ -94,11 +97,19 @@ namespace WindoX11Toys.XBirds
             return mix;
         }
 
+        /// <summary>The name of a kind for people to read, like Blue Tit for blue-tit.</summary>
+        public static string TitleOf(string name)
+        {
+            // Those that keep a hyphen.
+            foreach (string s in new[] { "Fairy-wren", "Gang-gang", "Red-rumped Parrot" }) if (name == s.ToLowerInvariant().Replace(' ', '-')) return s;
+            return string.Join(" ", name.Split(new[] { '-', ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(w => char.ToUpperInvariant(w[0]) + w.Substring(1)));
+        }
+
         /// <summary>Its pictures, with this many pixels per dot.</summary>
         public IBirdArt ArtAt(int dot, bool female = false)
         {
             IBirdArt a;
-            if (artDithered != Dithered) { artDithered = Dithered; art.Clear(); }
+            if (artDithered != Dithered || artScale != Scale) { artDithered = Dithered; artScale = Scale; art.Clear(); }
             female &= Differs;
             int key = female ? -dot : dot;
             if (art.TryGetValue(key, out a)) return a;

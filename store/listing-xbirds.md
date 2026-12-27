@@ -80,7 +80,8 @@ in them.
 
 1. Birds on two windows and on the ground
 2. The Australian birds
-3. The flock: choose "Start a murmuration" in the tray menu
+3. The flock: start `bin\xbirds -debug` and choose "Start a murmuration" in the tray menu
+4. The settings window
 
 ## Why it needs runFullTrust
 
@@ -92,17 +93,17 @@ rights and does not use the internet.
 ## Notes for certification
 
 Desktop Birds has no main window. Look at the desktop, and for the icon in the notification area, a robin, possibly
-behind the ^ arrow. Its menu has the settings and Exit. There and in messages the program goes by its short name, xbirds.
+behind the ^ arrow. Its menu has "Settings..." and Exit. There and in messages the program goes by its short name, xbirds.
 
 - The birds are on the desktop, below all windows. If all screens are covered by maximized windows, there is
   nothing to see.
 - The exception is a bird that swoops at the mouse pointer now and then, when there was no input for 20 seconds
-  and no program is in full screen. To see it, choose "Send in the buzzard" in the menu and leave the mouse alone.
+  and no program is in full screen. To see it, leave mouse and keyboard alone. It can take several minutes.
   It is only a picture: clicks go through it, and it does not move the pointer.
-- "Start when I sign in" in the menu is off at first. It uses the startup task of the package.
+- "Start app when I sign in" in the settings is off at first. It uses the startup task of the package.
 - To draw behind the desktop icons, the program places a child window in the desktop window, which is not documented.
   If Explorer has no separate window for the wallpaper yet, it first asks it to make one, with a message that is
   not documented either (0x052C). That window stays until Explorer restarts. Nothing else stays, no settings are
-  changed, and the program checks that it works and otherwise draws in front of the icons. "Behind the desktop
-  icons" in the menu switches it off. If this conflicts with policy 10.2.8, please tell us, and we will leave it
+  changed, and the program checks that it works and otherwise draws in front of the icons. "Birds stay behind
+  desktop icons" in the settings switches it off. If this conflicts with policy 10.2.8, please tell us, and we will leave it
   out.

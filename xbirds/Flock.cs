@@ -482,7 +482,7 @@ namespace WindoX11Toys.XBirds
 
                 // Only a fright makes it jump aside.
                 double px = m.X - world.Pointer.X, py = shown - world.Pointer.Y, pd = Math.Max(1, Math.Sqrt(px * px + py * py));
-                if (world.Afraid && pd < 170 * scale) { double push = 2200 * scale * (1 - pd / (170 * scale)) / pd; ax[i] += px * push; ay[i] += py * push; }
+                if (pd < 170 * scale) { double push = 2200 * scale * (1 - pd / (170 * scale)) / pd; ax[i] += px * push; ay[i] += py * push; }
                 if (hd < feared) { double push = (attack ? 13000 : 3000) * scale * (1 - hd / feared) / hd; ax[i] += hx * push; ay[i] += hy * push; }
             }
             for (int i = 0; i < all.Length; i++)

@@ -9,7 +9,7 @@ namespace WindoX11Toys.XBirds
     {
         public int Birds = 15;
         public double Size = 1;
-        public bool Stay, NoSwoop, NoFlockSwoop, NoAlarm, Dither;
+        public bool Stay, NoSwoop, NoFlockSwoop, Dither;
         /// <summary>The kinds of birds that do not come, in alphabetical order.</summary>
         public readonly SortedSet<string> Without = new SortedSet<string>(StringComparer.Ordinal);
         /// <summary>Those that only come if the user chooses them.</summary>
@@ -22,6 +22,7 @@ namespace WindoX11Toys.XBirds
 
         public override double AutostartDelay { get { return 0; } }
         protected override bool CanGoBehindIcons { get { return true; } }
+        protected override bool HasDebug { get { return true; } }
 
         protected override string OwnUsage
         {
@@ -32,7 +33,6 @@ namespace WindoX11Toys.XBirds
                     "-flock n\tbirds in the flock of starlings (default 40, max 200, 0 for none)\n" +
                     "-without list\tkinds of birds that do not come, like partridge,buzzard\n" +
                     "-with list\tkinds that come only if chosen: budgerigar, an Australian bird\n" +
-                    "-noalarm\t\tthe mouse pointer and windows that open or close frighten no bird\n" +
                     "-noswoop\tno bird swoops at the mouse pointer\n" +
                     "-noflockswoop\tthe buzzard does not swoop at the flock of starlings\n" +
                     "-size x\t\tscale of everything (default 1.0)\n" +
@@ -56,7 +56,7 @@ namespace WindoX11Toys.XBirds
                 case "-with":
                     With.UnionWith(Names(args));
                     return true;
-                case "-noalarm": NoAlarm = true; return true;
+                case "-noalarm": return true;        // no longer does anything, but may be in saved settings
                 case "-noswoop": NoSwoop = true; return true;
                 case "-noflockswoop": NoFlockSwoop = true; return true;
                 case "-dither": Dither = true; return true;
@@ -96,7 +96,7 @@ namespace WindoX11Toys.XBirds
         {
             var d = new Options();
             var c = CultureInfo.InvariantCulture;
-            return (Birds != d.Birds ? " -birds " + Birds.ToString(c) : "") + (Stay ? " -stay" : "") + (Flock != d.Flock ? " -flock " + Flock.ToString(c) : "") + (Without.Count > 0 ? " -without " + string.Join(",", Without) : "") + (With.Count > 0 ? " -with " + string.Join(",", With) : "") + (NoAlarm ? " -noalarm" : "") + (NoSwoop ? " -noswoop" : "") + (NoFlockSwoop ? " -noflockswoop" : "") + (Size != d.Size ? " -size " + Size.ToString(c) : "") + (Dither ? " -dither" : "") + (Theme != null ? " -theme \"" + Theme + "\"" : "");
+            return (Birds != d.Birds ? " -birds " + Birds.ToString(c) : "") + (Stay ? " -stay" : "") + (Flock != d.Flock ? " -flock " + Flock.ToString(c) : "") + (Without.Count > 0 ? " -without " + string.Join(",", Without) : "") + (With.Count > 0 ? " -with " + string.Join(",", With) : "") + (NoSwoop ? " -noswoop" : "") + (NoFlockSwoop ? " -noflockswoop" : "") + (Size != d.Size ? " -size " + Size.ToString(c) : "") + (Dither ? " -dither" : "") + (Theme != null ? " -theme \"" + Theme + "\"" : "");
         }
     }
 }

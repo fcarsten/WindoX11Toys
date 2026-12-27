@@ -36,11 +36,11 @@ message, and the tray icons are there.
 
 - [ ] Every toy shows up within about 5 seconds, except right after signing in.
 - [ ] Windows 11 24H2 or later: snow, ant farm and birds are **behind** the desktop icons.
-- [ ] Older Windows: they are **in front** of the icons, and the tray menus of xsnow, xantfarm and xbirds
-      say "In front of the icons: this needs Windows 11 24H2 or later".
+- [ ] Older Windows: they are **in front** of the icons, and the tray menus of xsnow and xantfarm
+      and the settings of xbirds say "In front of the icons: this needs Windows 11 24H2 or later".
 - [ ] Desktop icons can be selected, dragged and opened. Drawing a selection frame and
       right-clicking the desktop work.
-- [ ] Untick "Behind the desktop icons" in xsnow, xantfarm and xbirds: they go in front of the icons. Tick
+- [ ] Untick "Stay behind desktop icons" in xsnow and xantfarm, and "Birds stay behind desktop icons" in the settings of xbirds: they go in front of the icons. Tick
       it: they go back.
 - [ ] Clicks go through the eyes. With Shift held, they can be dragged, and resized with the
       mouse wheel.
@@ -61,12 +61,16 @@ message, and the tray icons are there.
 
 - [ ] Birds arrive within some seconds, and sit on windows and icons, on the ground and on the sides of windows. Move the
       pointer to one: it looks at it, and flies off when you are close. Close a window with birds on it: they fly up.
-- [ ] Choose "Send in the buzzard" in the tray menu of xbirds and leave the mouse alone: within about 20 seconds the buzzard swoops
+- [ ] Exit xbirds and start it with `-debug` for the next three. Choose "Send in the buzzard" in its tray menu and leave the mouse alone: within about 20 seconds the buzzard swoops
       at the pointer, in front of the windows, and flies away with a striped ball. Do it again and move the mouse when it hovers: it pulls
       up. Clicks go through it.
 - [ ] Choose "Bird theme", "Australian birds", and then "Send in the kookaburra": it swoops in the same way, and flies off with a
       sausage in its beak. "Send in the magpie" does the same without one.
 - [ ] Choose "Start a murmuration" in the tray menu of xbirds: a flock of starlings comes and wheels about.
+- [ ] Open "Settings..." in the tray menu of xbirds: a window comes up in front, also if it was open already. Untick a kind of bird: those
+      leave. Change the number and the size: the birds follow. Without `-debug` the menu has no "Send in the buzzard".
+- [ ] With two screens of different scaling, move the settings window from one to the other: texts and boxes change size with it, and
+      nothing is cut off.
 - [ ] Under "Bird theme", choose the European birds, save them as a theme in an empty folder, and then choose that folder: the birds look as before.
       Delete `robin.png` there and choose "Reload": a message says so, and the other birds still come.
 - [ ] Change something in every tray menu, and move the eyes. Exit the toys and start them again
@@ -94,7 +98,7 @@ After each step, check that all is fine and that snow and farm are still behind 
 - [ ] Sleep for a few minutes. Hibernate as well, if the PC offers it.
 - [ ] Open something that asks for administrator rights. Leave the question open for 10 seconds,
       then answer No.
-- [ ] Tick "Start when I sign in" in every toy, then sign out and in: nothing holds up signing out,
+- [ ] Tick "Start app when I sign in" in every toy, then sign out and in: nothing holds up signing out,
       and the toys start. xroach waits about 5 minutes.
 - [ ] Restart the PC: the same. Then untick the item in every toy.
 
@@ -118,7 +122,7 @@ After each step, check that all is fine and that snow and farm are still behind 
       is in front already when that starts, it goes away at once.
 - [ ] Energy saver: the toys stand still, their icons show a pause sign, and the tray menus say
       "Resting while energy saver is on". Each toy shows a notification, but only the first time.
-      Start one while energy saver is on: the same. Click its notification: it moves. Untick "Rest while energy saver is on": they move again.
+      Start one while energy saver is on: the same. Click its notification: it moves. Untick "Pause while energy saver is on": they move again.
 - [ ] HDR switched on: snow and farm stay behind the icons for at least two minutes.
 - [ ] A live wallpaper program, started before the toys and then after them: snow and farm go in
       front of the icons within about 20 seconds, and the tray menu says why. No flicker.
@@ -148,7 +152,7 @@ Add-AppxPackage -Register AppxManifest.xml
 
 - [ ] The five remakes are in the Start menu, in a folder "Retro X11 Desktop Toys", and xbirds is there on its
       own as "Desktop Birds". All have sharp icons and run as in the first part. Searching for `xneko` finds it.
-- [ ] Tick "Start when I sign in" in xsnow and xroach. Both are listed as on in Settings, Apps, Startup.
+- [ ] Tick "Start app when I sign in" in xsnow and xroach. Both are listed as on in Settings, Apps, Startup.
       Sign out and in: xsnow starts right away, xroach about 5 minutes later.
 - [ ] Switch xsnow off in Settings, Apps, Startup. The item in its tray menu is no longer ticked. Tick it:
       it says where to switch it on.

@@ -223,11 +223,14 @@ The birds still seem to stand on windows, since the desktop is visible above the
 | `-dither` | a pattern of dots between the shades of the built-in birds | off |
 | `-noswoop` | no bird swoops at the mouse pointer | off |
 | `-noflockswoop` | the buzzard does not swoop at the flock | off |
-| `-noalarm` | birds ignore the mouse and the windows | off |
+| `-debug` | more in the tray menu, for trying things out | off |
 
-Tray menu: pause; number (few, some, many); each kind on or off; "Birds can leave"; "Buzzard swoops mouse
-pointer"; "Buzzard swoops starlings"; "Afraid of mouse and windows"; "Dithered shading"; "Behind the desktop icons"; "Send in the buzzard" and "Start a
-murmuration" to see them without waiting.
+Tray menu: pause; "Replace all birds"; number (few, some, many, very many); theme; "Settings..."; exit. With `-debug` also
+"Send in the buzzard" and "Start a murmuration", to see them without waiting, and why it does not draw behind the icons.
+
+Settings window (`common/SettingsDialog.cs`): number, size of the flock, size, each kind on or off; "Birds can leave";
+"Buzzard swoops mouse pointer"; "Birds of prey swoop flocks"; "Dithered shading"; "Birds stay behind desktop icons"; energy saver and
+sign-in. The menu does things, the window is for what one sets once.
 
 ## Risks
 
@@ -235,8 +238,8 @@ murmuration" to see them without waiting.
 |---|---|
 | The drawings are the largest part and decide whether people like it | drawings first, on one sheet, approved before the behaviour is built |
 | Birds scattered over a large screen mean redrawing much of it | only the changed places are drawn and sent, as small rectangles (`common/Patches.cs`), to a picture on the graphics card, which copies the area around them to the window (`common/Compositor.cs`). Sending one rectangle around all birds took up to 640 MB, because the graphics driver keeps copies. Now, on two screens of 2560 x 1440: about 150 MB and 2% of one processor core, and xsnow 170 MB and 4%. Count processor cycles to measure this: the usual processor time is several times too high for a program that wakes with the timer |
-| Constant alarm while someone works | birds get used to it; `-noalarm` |
-| The swoop annoys | needs 20 idle seconds, rare, `-noswoop`, one click in the menu |
+| Constant alarm while someone works | birds get used to it |
+| The swoop annoys | needs 20 idle seconds, rare, `-noswoop`, one click in the settings |
 | Several rules together lead to an empty or a crowded desktop | simulate a day in the test and check the numbers |
 
 `PRIVACY.md` must mention that xbirds looks at where the pointer is and how long ago the last input was, not
@@ -260,10 +263,10 @@ Each step ends with something to look at, and with checks that run without touch
    a window. `Ledge` is now in `common`, and finds the same for xneko as before.
 3. **Alarm and return, coming and going**, `-stay`. Done, except for the alarm by the buzzard, which belongs to
    step 5. In simulated days with 1 to 60 birds the number stayed within the limits.
-4. **Woodpecker and flock**, with murmuration. Done, with `-flock n` and "Start a murmuration" in the menu. The
+4. **Woodpecker and flock**, with murmuration. Done, with `-flock n` and "Start a murmuration" in the menu, now only with `-debug`. The
    buzzard splitting the flock belongs to step 5.
 5. **Buzzard**, with circling, gliding, perching, swooping at the flock and at the pointer. Done, with `-noswoop`,
-   `-noflockswoop`, and "Send in the buzzard", "Buzzard swoops mouse pointer" and "Buzzard swoops starlings" in the menu.
+   `-noflockswoop`, and "Buzzard swoops mouse pointer" and "Birds of prey swoop flocks" in the settings. "Send in the buzzard" is in the menu with `-debug`.
    Added after it: themes, which add, replace and remove species, see [GRAPHICS.md](GRAPHICS.md).
 6. **Finish.** Done. Options, menu, icon, README, privacy policy, TESTING.md, build and package scripts, tests with
    several screens and scalings.
