@@ -117,6 +117,9 @@ namespace WindoX11Toys.XBirds
         public double ScaleAt(double x, double y) { return scales[Nearest(x, y)]; }
         public double GroundAt(double x, double y) { return ground[Nearest(x, y)]; }
 
+        /// <summary>Whether any of its young can still be seen.</summary>
+        public bool IsFollowed(Bird leader) { return Birds.Any(b => b.Leader == leader && !IsOutside(b.X, b.Y, 20 * ScaleAt(b.X, b.Y))); }
+
         /// <summary>The nearest place to x on the same floor as another place.</summary>
         public double KeepOnFloor(double x, double fromX, double fromY)
         {

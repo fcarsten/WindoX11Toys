@@ -36,6 +36,7 @@ namespace WindoX11Toys.XBirds.Tests
             World world = desk.World;
             var restless = new Dictionary<Bird, double>();
             var seenKinds = new HashSet<string>();
+            var noHold = new Dictionary<Bird, double>();
             // Birds may take a way below or above a screen that is smaller than its neighbours, and
             // some leave the flock while they are still on their way to it from far outside.
             Rectangle near = Rectangle.Inflate(desk.Bounds, 1500, 700);
@@ -62,7 +63,11 @@ namespace WindoX11Toys.XBirds.Tests
                     seenKinds.Add(b.Kind.Name);
                     Check.That(!IsBroken(b), b.Kind.Name + " is nowhere");
                     Check.That(b.Kind.Soars || b.OfFlock || near.Contains((int)b.X, (int)b.Y), b.Kind.Name + " is lost far outside, at " + (int)b.X + "," + (int)b.Y);
-                    Check.That(!b.Settled || b.Side == 0 || desk.HasSide(b), b.Kind.Name + " clings to a window that is not there");
+                    // While it climbs, another window may have moved in front of its way. It notices when it next looks at them.
+                    double lost;
+                    noHold.TryGetValue(b, out lost);
+                    noHold[b] = !b.Settled || b.Side == 0 || desk.HasSide(b) ? 0 : lost + 10 * Step;
+                    Check.That(noHold[b] < 50 * Step + 1, b.Kind.Name + " clings to a window that is not there");
                     bool flies = (b.InAir && !b.Kind.Soars && !b.Flocking) || (world.IsOutside(b.X, b.Y, 30) && !b.OfFlock);
                     double since;
                     if (!flies) restless.Remove(b);
@@ -71,6 +76,7 @@ namespace WindoX11Toys.XBirds.Tests
                 }
                 Check.That(world.Birds.Count(b => b.Kind.Soars) <= 1, "more than one bird of prey");
                 foreach (Bird gone in restless.Keys.Where(b => !world.Birds.Contains(b)).ToList()) restless.Remove(gone);
+                foreach (Bird gone in noHold.Keys.Where(b => !world.Birds.Contains(b)).ToList()) noHold.Remove(gone);
             }
             Check.That(fullAfter >= 0 && fullAfter < 120, "the birds should all be there within two minutes, not after " + fullAfter + " s");
             // Without coming and going there are more for a while, because groups are not split.

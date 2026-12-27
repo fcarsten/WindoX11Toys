@@ -359,7 +359,15 @@ namespace WindoX11Toys.XBirds
                 case Doing.Walk:
                     double way = goalX - X, pace = Kind.Pace * (Leader != null ? Leader.rush : rush), step = pace * scale * dt;
                     FacesLeft = way < 0;
-                    if (Math.Abs(way) <= step) { X = goalX; Gone = Departing && Leader == null; Rest(); break; }
+                    if (Math.Abs(way) <= step)
+                    {
+                        X = goalX;
+                        // Its young vanish together with it, so it walks on until they are out of sight, too.
+                        if (Departing && Leader == null && world.IsFollowed(this)) { goalX += (FacesLeft ? -60 : 60) * scale; break; }
+                        Gone = Departing && Leader == null;
+                        Rest();
+                        break;
+                    }
                     // Pigeons and hopping birds do not move evenly.
                     if (Kind.Hops)
                     {

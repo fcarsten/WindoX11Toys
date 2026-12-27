@@ -70,7 +70,7 @@ message, and the tray icons are there.
 - [ ] Open "Settings..." in the tray menu of xbirds: a window comes up in front, also if it was open already. Untick a kind of bird: those
       leave. Change the number and the size: the birds follow. Without `-debug` the menu has no "Send in the buzzard".
 - [ ] With two screens of different scaling, move the settings window from one to the other: texts and boxes change size with it, and
-      nothing is cut off.
+      nothing is cut off. On a small screen with a high scaling, the window can be scrolled up to "Close".
 - [ ] Under "Bird theme", choose the European birds, save them as a theme in an empty folder, and then choose that folder: the birds look as before.
       Delete `robin.png` there and choose "Reload": a message says so, and the other birds still come.
 - [ ] Change something in every tray menu, and move the eyes. Exit the toys and start them again

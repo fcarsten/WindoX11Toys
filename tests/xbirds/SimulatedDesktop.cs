@@ -69,11 +69,8 @@ namespace WindoX11Toys.XBirds.Tests
             World.SetPlaces(all, Ledge.Open(all, covers, 35, 40), sides, covers);
         }
 
-        /// <summary>
-        /// Whether there is a side of a window under a bird that clings. While it climbs, another window may
-        /// just have moved in front of the place where it is.
-        /// </summary>
-        public bool HasSide(Bird b) { return sides.Any(s => s.Window == b.Window && s.Of == b.Side && Math.Abs(s.X - b.X) < 3 && b.Y >= s.Top - 5 && b.Y <= s.Bottom + 5); }
+        /// <summary>Whether there is a side of a window under a bird that clings.</summary>
+        public bool HasSide(Bird b) { return sides.Any(s => s.Window == b.Window && s.Of == b.Side && Math.Abs(s.X - b.X) < 3 && b.Y >= s.Top - 1 && b.Y <= s.Bottom + 1); }
 
         public void Run(double seconds, double step = 1 / 30.0) { for (double t = 0; t < seconds; t += step) World.Update(step); }
 

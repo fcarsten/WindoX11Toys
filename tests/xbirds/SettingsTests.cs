@@ -100,12 +100,12 @@ namespace WindoX11Toys.XBirds.Tests
 
         static void Call(object of, string method, params object[] values) { of.GetType().GetMethod(method, Hidden).Invoke(of, values); }
 
-        static void ShowOffScreen(SettingsDialog d, int dpi)
+        static void ShowOffScreen(SettingsDialog d, int dpi, Size most = new Size())
         {
             d.ShowInTaskbar = false;
             d.Location = new Point(-9000, -9000);
             IntPtr made = d.Handle;
-            d.Build(dpi);
+            d.Build(dpi, most);
             d.Show();
             Application.DoEvents();
         }
@@ -114,8 +114,9 @@ namespace WindoX11Toys.XBirds.Tests
         {
             foreach (Control parent in new Control[] { d }.Concat(All(d)).Where(p => !(p is NumericUpDown)))
             {
-                // What is in a panel can be scrolled.
-                if (!(parent is Panel)) foreach (Control c in parent.Controls) Check.That(parent.ClientRectangle.Contains(c.Bounds), what + ": '" + c.Text + "' is cut off");
+                // What is in a panel can be scrolled, and on a small screen the whole window.
+                Rectangle room = parent == d ? d.DisplayRectangle : parent.ClientRectangle;
+                if (!(parent is Panel)) foreach (Control c in parent.Controls) Check.That(room.Contains(c.Bounds), what + ": '" + c.Text + "' is cut off");
                 foreach (Control a in parent.Controls)
                     foreach (Control b in parent.Controls)
                         if (parent.Controls.IndexOf(a) < parent.Controls.IndexOf(b)) Check.That(!a.Bounds.IntersectsWith(b.Bounds), what + ": '" + a.Text + "' and '" + b.Text + "' overlap");
@@ -140,6 +141,31 @@ namespace WindoX11Toys.XBirds.Tests
                     }
                 }
             UseWindow();
+            SmallScreens();
+        }
+
+        // Windows makes no window larger than the screen, so everything has to be in reach by scrolling.
+        static void SmallScreens()
+        {
+            Options options;
+            foreach (int dpi in new[] { 96, 144, 192 })
+                foreach (Size most in new[] { new Size(1000, 700), new Size(700, 500), new Size(400, 300) })
+                    using (Aviary birds = NewAviary("-theme australia", out options))
+                    using (var d = new SettingsDialog("test", SystemIcons.Application))
+                    {
+                        string what = "at " + dpi + " dpi in " + most.Width + " x " + most.Height;
+                        birds.Settings(d);
+                        ShowOffScreen(d, dpi, most);
+                        Check.That(d.Width <= most.Width && d.Height <= most.Height, what + ": the window is too large, " + d.Size);
+                        CheckLayout(d, what);
+                        Button close = d.Controls.OfType<Button>().Single();
+                        d.ScrollControlIntoView(close);
+                        Check.That(d.ClientRectangle.Contains(close.Bounds), what + ": 'Close' cannot be reached, " + close.Bounds + " in " + d.ClientRectangle);
+                        // The same after building it again while it is scrolled.
+                        d.Build(dpi, most);
+                        CheckLayout(d, what + ", again");
+                        Check.That(d.Controls.Cast<Control>().Max(c => c.Bottom) - d.Controls.Cast<Control>().Min(c => c.Top) < d.DisplayRectangle.Height, what + ": something is in the wrong place");
+                    }
         }
 
         static void UseWindow()
@@ -182,10 +208,10 @@ namespace WindoX11Toys.XBirds.Tests
                 Check.That(All(d).Any(c => c.Text == "Sparrow") && !All(d).Any(c => c.Text == "Emu"), "the kinds follow the theme");
 
                 // As if it was moved to another screen.
-                Size was = d.ClientSize;
+                Size was = d.DisplayRectangle.Size;
                 var place = new Native.RECT { Left = -9000, Top = -9000, Right = -8000, Bottom = -8000 };
                 SendMessage(d.Handle, WM_DPICHANGED, (IntPtr)(192 | 192 << 16), ref place);
-                Check.That(d.ClientSize.Width > was.Width * 1.2, "it grows with the scaling");
+                Check.That(d.DisplayRectangle.Width > was.Width * 1.2, "it grows with the scaling");
                 CheckLayout(d, "after a change of the scaling");
 
                 // Typed, but the cursor is still in it.

@@ -215,13 +215,13 @@ namespace WindoX11Toys.XBirds
             }
         }
 
-        // It breaks up. A few look for a place to sit, those first that have been there before.
+        // It breaks up. A few look for a place to sit, those first that can be seen, and that have been there before.
         void Part()
         {
             phase = Phase.Part;
             int few = world.RoomAfterFlock(rnd.Next(3, 8));
             rows = world.RowsFor(few, middleX, middleY);
-            foreach (Member m in members.Where(m => m.Flies).OrderByDescending(m => m.Bird.Group >= 0).ThenBy(m => m.Bird.Y < middleY).Take(few)) m.Wait = Between(0.1, 3.5);
+            foreach (Member m in members.Where(m => m.Flies).OrderBy(m => world.IsOutside(m.Bird.X, m.Bird.Y, 0)).ThenByDescending(m => m.Bird.Group >= 0).ThenBy(m => m.Bird.Y < middleY).Take(few)) m.Wait = Between(0.1, 3.5);
         }
 
         // Where the sky is free. Returns false if windows cover nearly everything.
@@ -424,6 +424,8 @@ namespace WindoX11Toys.XBirds
                 double across = z * dirX - x * dirZ, along = x * dirX + z * dirZ, climb = 0;
                 // Too far away, it turns to the goal by itself.
                 double tx = goalX - m.X, tz = goalZ - m.Z, qx = tx / Math.Max(1, wideX), qz = tz / Math.Max(1, wideZ), q = Math.Sqrt(qx * qx + qz * qz);
+                // So far that the others must not lead it any further away.
+                bool lost = phase != Phase.Leave && q > 2.4;
                 if (phase == Phase.Leave || q > 1.35)
                     across += Math.Max(-1, Math.Min(1, 1.2 * Angle(Math.Atan2(tz, tx) - heading))) * (phase == Phase.Leave ? 700 : Math.Min(900, 900 * (q - 1.35))) * scale;
                 bank[i] = Math.Max(-0.85, Math.Min(0.85, Math.Atan(across / (Gravity * scale))));
@@ -439,7 +441,8 @@ namespace WindoX11Toys.XBirds
                     hd = Math.Max(1, Math.Sqrt(hx * hx + hy * hy));
                     if (attack && m.Fold <= 0 && hd < 2 * feared) { m.Fold = FoldTime; m.Turn = null; }
                 }
-                if (m.Fold <= 0 && g > large && phase != Phase.Leave)
+                if (lost && m.Fold <= 0) m.Turn = copied[i] = null;
+                else if (m.Fold <= 0 && g > large && phase != Phase.Leave)
                 {
                     // Not to where the group is, but to where it will be.
                     double wx = mvx + 1.3 * gx, wz = mvz + 1.3 * gz;

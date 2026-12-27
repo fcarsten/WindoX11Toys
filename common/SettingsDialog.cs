@@ -147,8 +147,12 @@ namespace WindoX11Toys
             timer.Start();
         }
 
-        public void Build(int newDpi)
+        /// <param name="most">The room for it, or empty for that on its screen. If it needs more, it can be scrolled.</param>
+        public void Build(int newDpi, Size most = new Size())
         {
+            Point scrolled = AutoScrollPosition;
+            AutoScrollPosition = Point.Empty;
+            AutoScroll = false;
             string focused = ActiveControl == null ? null : ActiveControl.Name;
             SuspendLayout();
             while (Controls.Count > 0) Controls[0].Dispose();
@@ -199,9 +203,24 @@ namespace WindoX11Toys
             // Not with ClientSize alone: it takes the borders for those of another scaling.
             var wanted = new Size(left, close.Bottom + gap);
             ClientSize = wanted;
-            Size += wanted - ClientSize;
+            FitInto(most.IsEmpty ? Screen.FromControl(this).WorkingArea.Size : most, wanted, Size - ClientSize);
+            // It is given as a negative place, but set as a positive one.
+            if (AutoScroll) AutoScrollPosition = new Point(-scrolled.X, -scrolled.Y);
             Control[] same = string.IsNullOrEmpty(focused) ? new Control[0] : Controls.Find(focused, true);
             if (same.Length > 0) ActiveControl = same[0];
+        }
+
+        // A small screen with a high scaling may not have room for everything.
+        void FitInto(Size most, Size wanted, Size border)
+        {
+            Size room = most - border, view = wanted;
+            bool high = wanted.Height > room.Height, wide = wanted.Width + (high ? SystemInformation.VerticalScrollBarWidth : 0) > room.Width;
+            if (wide && wanted.Height + SystemInformation.HorizontalScrollBarHeight > room.Height) high = true;
+            if (high) view.Width += SystemInformation.VerticalScrollBarWidth;
+            if (wide) view.Height += SystemInformation.HorizontalScrollBarHeight;
+            Size = new Size(Math.Min(view.Width, room.Width), Math.Min(view.Height, room.Height)) + border;
+            AutoScrollMinSize = high || wide ? wanted : Size.Empty;
+            AutoScroll = high || wide;
         }
 
         // Below each other, after the longest text.

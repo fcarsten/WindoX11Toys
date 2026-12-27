@@ -25,7 +25,9 @@ windows, screens and the desktop also has to be tried by hand for xbirds.
 
 ## When a test fails
 
-The same seed always gives the same birds, so a failure can be repeated: `.\tests\run.ps1 swoop-scaling -Seed 8`.
+On the same PC, the same seed always gives the same birds, so a failure can be repeated: `.\tests\run.ps1 swoop-scaling -Seed 8`.
+Other processors calculate a little differently, and after some simulated minutes the birds do something else there. So a test can fail on GitHub
+and not on your PC. The message usually helps to find it with another seed. The screen on GitHub is also small, 1024 x 768 pixels.
 After changes to how birds behave, also run some other seeds. They find what happens only rarely.
 A failure can also come from a test that expects too much. Find out which it is before changing either.
 
