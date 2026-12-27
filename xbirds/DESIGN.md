@@ -38,7 +38,9 @@ thirteen others in between. One of these, the budgerigar, only comes if the user
 in `Australian.cs`, and its numbers are in `Kind.cs`. See [australia.png](australia.png).
 
 To check the drawings, `sheets\make.ps1` draws a large, labelled sheet with all poses of every bird into [sheets](sheets), or of
-some with `sheets\make.ps1 eagle,buzzard`. Run it again after changing a drawing.
+some with `sheets\make.ps1 eagle,buzzard`. Run it again after changing a drawing, and with `-Overview` for the two
+pictures with all birds, `sheet.png` and `australia.png`. `sheets\compare.ps1` shows the poses that look different from an earlier
+version, and `sheets\film.ps1 eagle` draws movements picture by picture and lists where they jump most.
 
 Its magpies (1 September to 15 November) and kookaburras swoop at the pointer as well, under the same rules as the buzzard. Such a
 bird gets a `Hunter` for a single swoop, flies off the screen, and is an ordinary bird again when it comes back.

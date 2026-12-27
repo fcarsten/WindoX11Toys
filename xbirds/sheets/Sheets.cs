@@ -10,7 +10,6 @@ namespace WindoX11Toys.XBirds
 {
     /// <summary>
     /// Draws one large picture per kind of bird with all of its poses, to check the drawings.
-    /// It is not part of the program; make.ps1 builds and runs it.
     /// </summary>
     internal static class Sheets
     {
@@ -18,20 +17,7 @@ namespace WindoX11Toys.XBirds
 
         sealed class Item { public Bitmap Image; public string Name; public int FeetY; }
 
-        static int Main(string[] args)
-        {
-            string folder = args[0];
-            List<Kind> kinds = Kind.European.Concat(Kind.Australian).ToList();
-            foreach (Kind k in kinds.ToArray()) if (k.Young != null) kinds.Add(k.Young);
-            foreach (Kind k in kinds.Distinct())
-            {
-                if (args.Length > 1 && !args.Skip(1).Contains(k.Name)) continue;
-                Draw(k, Path.Combine(folder, k.Name + ".png"));
-            }
-            return 0;
-        }
-
-        static void Draw(Kind kind, string file)
+        public static void Draw(Kind kind, string file)
         {
             // Small birds are drawn larger, so that all sheets show about the same detail.
             int widest = kind.ArtAt(1).Get(new Pose(kind.Flies ? Act.Glide : Act.Stand)).Sprite.Width;
@@ -89,18 +75,11 @@ namespace WindoX11Toys.XBirds
         static Item Make(IBirdArt art, Pose pose)
         {
             Picture pic = art.Get(pose);
-            Sprite s = pic.Sprite;
-            var image = new Bitmap(s.Width, s.Height, PixelFormat.Format32bppPArgb);
-            for (int y = 0; y < s.Height; y++)
-                for (int x = 0; x < s.Width; x++) image.SetPixel(x, y, Color.FromArgb((int)s.Pixels[y * s.Width + x]));
-            string name = pose.Act.ToString().ToLowerInvariant();
-            if (pose.Frame != 0) name += " " + pose.Frame;
-            if (pose.Look != Look.Ahead) name += ", " + pose.Look.ToString().ToLowerInvariant();
-            if (pose.Angle != 0) name += ", " + pose.Angle + "°";
-            return new Item { Image = image, Name = name, FeetY = pic.FeetY };
+            return new Item { Image = Tools.ToBitmap(pic.Sprite), Name = Tools.NameOf(pose), FeetY = pic.FeetY };
         }
 
-        static IEnumerable<KeyValuePair<string, List<Pose>>> Groups(Kind kind)
+        /// <summary>All poses of a kind, in rows with a title.</summary>
+        public static IEnumerable<KeyValuePair<string, List<Pose>>> Groups(Kind kind)
         {
             yield return Group("on the ground", new Pose(Act.Stand), new Pose(Act.Stand, 0, Look.Up), new Pose(Act.Stand, 0, Look.Down), new Pose(Act.Stand, 0, Look.Front), new Pose(Act.Stand, 0, Look.Back),
                 new Pose(Act.Stand, 0, Look.BackUp), new Pose(Act.Walk, 0), new Pose(Act.Walk, 60), new Pose(Act.Walk, 120), new Pose(Act.Walk, 180), new Pose(Act.Peck, BirdArt.Bending), new Pose(Act.Peck, 0), new Pose(Act.Peck, 1),

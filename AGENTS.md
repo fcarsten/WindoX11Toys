@@ -9,6 +9,7 @@ Where to read more:
 - [README.md](README.md): behaviour, settings, building, releases, and what each file in `common` does
 - `README.md` in the folder of each program: its options
 - [xbirds/DESIGN.md](xbirds/DESIGN.md) and [xbirds/GRAPHICS.md](xbirds/GRAPHICS.md): how xbirds works, and the format of themes
+- [tests/README.md](tests/README.md): the automatic tests
 - [TESTING.md](TESTING.md): the checklist for tests by hand
 - [TODO.md](TODO.md): what is open, and tests that need another PC
 
@@ -22,7 +23,7 @@ Where to read more:
   `TESTING.md` instead.
 - **Ask before you download** and run anything from the internet, tools and packages included.
 - **Do not disturb the user.** Do not move the mouse, type, or take screenshots of the desktop in tests. Open test
-  windows off the screen.
+  windows off the screen. If disturbing the user is necessary, ask the user for permission first and afterwards let the user know once you are done.
 - **Do not commit, push, tag or publish** unless you are asked to. A pushed `v*` tag publishes a release.
 - **Privacy.** The programs send nothing anywhere, see [PRIVACY.md](PRIVACY.md). If a change makes something in there wrong, say so
   first. The repository is public, so keep private details, local paths and names of users out of it.
@@ -75,20 +76,25 @@ Where to read more:
 
 - The program draws all pictures itself. There are no image files to edit, except in themes that users load.
 - Changes to a bird can have side effects in other poses and on other birds. Draw the sheets with
-  `.\xbirds\sheets\make.ps1 eagle,buzzard` (no names for all birds) and **look at them**, also at the small sizes. Compare with the version before.
-- Then look at movements too: neighbouring poses should not jump.
+  `.\xbirds\sheets\make.ps1 eagle,buzzard` (no names for all birds) and **look at them**, also at the small sizes.
+- `.\xbirds\sheets\compare.ps1` draws all poses that look different from the last commit, before and after. Check that only those
+  have changed that should have.
+- Then look at movements too: neighbouring poses should not jump. `.\xbirds\sheets\film.ps1 eagle` lists the largest changes and
+  draws some movements picture by picture.
+- At the end run `make.ps1` for the birds that have changed, and `make.ps1 -Overview`.
 - After a change to an icon, run `store\make-icons.ps1` as described in the README.
 
 ## Checking your work
 
-There are no automated tests in the repository yet. Do at least this:
+Only xbirds has automatic tests, in [tests](tests/README.md). Do at least this:
 
 1. Build every program that is affected, without warnings.
-2. Test the logic in a small console program of its own, compiled together with `common/*.cs` and the folder of the toy (choose its
-   `Main` with `/main:`). Put it into a temporary folder, not into the repository. `World` in xbirds gets time, random numbers, windows and
-   the pointer from outside, so that hours can be simulated in seconds with the same result every time.
-3. For windows and drawings, draw them into a picture and look at it, at 100%, 150% and 200%.
-4. Say what you have tested and what not. Add what needs a person, a second screen or another PC to `TESTING.md`.
+2. After changes to `xbirds` or `common` run `.\tests\run.ps1`, and after changes to behaviour also with some other seeds
+   (`-Seed 1` and so on). Add tests for what is new. If one fails, find out whether the program or the test is wrong.
+3. Test the logic of the other toys in a small console program of its own, compiled together with `common/*.cs` and the folder of the toy (choose its
+   `Main` with `/main:`). Put it into a temporary folder, not into the repository.
+4. For windows and drawings, draw them into a picture and look at it, at 100%, 150% and 200%.
+5. Say what you have tested and what not. Add what needs a person, a second screen or another PC to `TESTING.md`.
 
 ## Documents
 

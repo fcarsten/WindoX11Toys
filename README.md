@@ -151,6 +151,7 @@ before that. The texts for the Store pages are in [store/listing.md](store/listi
 | `common` | shared code, compiled into each program |
 | `xroach`, `xsnow`, `xneko`, `xeyes`, `xantfarm`, `xbirds` | one folder per program |
 | `prototypes/behindicons` | tests drawing behind the desktop icons |
+| `tests` | automatic tests, so far only for xbirds, see its [README](tests/README.md) |
 
 The main parts of `common`:
 

@@ -226,7 +226,7 @@ namespace WindoX11Toys.XBirds
             if (!InFront) return;
             // Over the upper edge, if that is shorter. It should not be in the way for long.
             double top = world.FloorAt(bird.X, bird.Y).Top - 160 * scale, x = bird.X + way * 1.1 * (bird.Y - top);
-            if (Math.Abs(x - bird.X) > Math.Abs(goalX - bird.X) || !world.IsOutside(x, top, 115 * scale)) return;
+            if (Math.Abs(x - bird.X) > Math.Abs(goalX - bird.X) || !world.IsOutside(x, top, 115 * world.ScaleAt(x, top))) return;
             goalX = x;
             goalY = top;
         }
@@ -291,10 +291,11 @@ namespace WindoX11Toys.XBirds
             viaOutside = true;
             Spot open;
             if (world.FindOpen(bird.X, bird.Y, 120 * scale, out open)) { goalX = open.X; goalY = open.Y; return; }
-            double up = bird.Y - f.Top + 150 * scale;
+            // The other screen may have larger birds, which need more room to be out of sight.
+            double large = Math.Max(scale, world.ScaleAt(aimX, aimY)), up = bird.Y - f.Top + 150 * large;
             goalX = bird.X + (bird.X < aimX ? 1 : -1) * 1.3 * up;
-            goalY = f.Top - 150 * scale;
-            if (world.IsOutside(goalX, goalY, 115 * scale)) return;
+            goalY = f.Top - 150 * large;
+            if (world.IsOutside(goalX, goalY, 115 * world.ScaleAt(goalX, goalY))) return;
             Spot to = world.WayOut(bird.X, bird.Y, vx < 0 ? -1 : 1);
             goalX = to.X;
             goalY = to.Y;
