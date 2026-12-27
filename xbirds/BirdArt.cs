@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace WindoX11Toys.XBirds
 {
@@ -124,7 +125,7 @@ namespace WindoX11Toys.XBirds
         {
             Act act = pose.Act;
             bool air = act >= Act.Fly;
-            double l = fig.Long * (air ? 1.06 : 1), h = fig.High * (air ? 0.80 - 0.22 * fig.Sleek : 1), r = fig.HeadSize * (air ? 0.94 : 1);
+            double l = fig.Long * (air ? 1.06 : 1), h = air ? fig.High * (0.80 - 0.22 * fig.Sleek) : GroundHigh, r = fig.HeadSize * (air ? 0.94 : 1);
             bool open = act == Act.Fly || act == Act.Glide || act == Act.Brake || act == Act.Strike || act == Act.Walk && fig.Balances;
             double angle = act == Act.Peck ? (pose.Frame == Bending ? 6 : -14 - 12 * pose.Frame) : act == Act.Cling ? 74 : act == Act.Brake ? 48 : act == Act.Strike ? 30 :
                 act == Act.Crouch || act == Act.Sleep ? 6 : air ? pose.Angle : act == Act.Walk ? fig.Stance - 4 : fig.Stance;
@@ -238,14 +239,10 @@ namespace WindoX11Toys.XBirds
                 p.SetFrame(bx, by, angle);
             }
 
-            if (fig.Trousers && !air && act != Act.Cling && leg > 2)
-            {
-                double hip = -0.1 * fig.Long;
-                p.SetFrame(0, 0, 0);
-                p.Add(fig.Wing, new[] { hip - 3.4, -leg - 3, hip + 5.4, -leg - 3, hip + 4.2, -leg * 0.55, hip + 2.6, -1.4, hip - 0.4, -1.4, hip - 1.8, -leg * 0.6 });
-                p.SetFrame(bx, by, angle);
-            }
-            int body = p.Add(fig.Body, BodyShape(l, h * fat, fig.Shoulders * (air ? 1 - fig.Sleek : 1)));
+            if (fig.Trousers && act != Act.Cling && leg > 2 && (!air || act == Act.Brake || act == Act.Strike))
+                for (int i = 0; i < 2; i++) Trouser(p, air ? LegInAir(p, act, bx, by, angle, h, i) : LegOnGround(pose, leg, i), air, i == 0);
+            p.SetFrame(bx, by, angle);
+            int body = p.Add(fig.Body, BodyShape(l, h * fat, fig.Shoulders * (1 - (air ? fig.Sleek : fig.Lean))));
             // The neck belongs to the body, so that they share their marks.
             double[] c = Local(p, hx, hy, bx, by, angle);
             if (!(act == Act.Preen || act == Act.Sleep)) { if (fig.NeckBent) BentNeck(p, c[0], c[1], l, h, r, angle); else NeckShape(p, c[0], c[1], l, h, r); }
@@ -282,15 +279,17 @@ namespace WindoX11Toys.XBirds
             DrawLegs(p, pose, bx, by, angle, leg, h);
         }
 
+        double GroundHigh { get { return fig.High * (1 - 0.18 * fig.Lean); } }
+
         // From the middle of the body down to its lower side.
         static double Below(double turn, double l, double h) { return Math.Sqrt(Math.Pow(h * Math.Cos(turn), 2) + Math.Pow(l * 0.55 * Math.Sin(turn), 2)); }
 
         double[] HeadAtRest(Painter p)
         {
             double angle = fig.Stance, bend;
-            if (fig.Cocked == 0) angle = OnGround(angle, fig.Long, fig.High, out bend);
-            p.SetFrame(0, -fig.Leg - Below(angle * Math.PI / 180, fig.Long, fig.High) + 0.6, angle);
-            return p.At(fig.NeckX * fig.Long, fig.NeckY * fig.High);
+            if (fig.Cocked == 0) angle = OnGround(angle, fig.Long, GroundHigh, out bend);
+            p.SetFrame(0, -fig.Leg - Below(angle * Math.PI / 180, fig.Long, GroundHigh) + 0.6, angle);
+            return p.At(fig.NeckX * fig.Long, fig.NeckY * GroundHigh);
         }
 
         // Leans forward, and bends the tail up a little, until that does not reach into the ground.
@@ -553,14 +552,12 @@ namespace WindoX11Toys.XBirds
             }
             if (act == Act.Strike || act == Act.Brake)
             {
-                p.SetFrame(bx, by, angle);
-                double[] a = p.At(0.1 * fig.Long, 0.75 * h);
-                p.SetFrame(0, 0, 0);
-                double reach = act == Act.Strike ? fig.Leg * 1.6 : fig.Leg * 1.1;
                 for (int i = 0; i < 2; i++)
                 {
-                    double x = a[0] + i * 3, fx = x + reach * 0.7, fy = a[1] + reach;
-                    p.Line(x, a[1], fx, fy, i == 0 ? dark : fig.LegColor, 0);
+                    double[] at = LegInAir(p, act, bx, by, angle, h, i);
+                    double fx = at[2], fy = at[3];
+                    p.SetFrame(0, 0, 0);
+                    p.Line(at[0], at[1], fx, fy, i == 0 ? dark : fig.LegColor, 0);
                     p.Line(fx - 1, fy + 1, fx - 1, fy, i == 0 ? dark : fig.LegColor);
                     p.Line(fx + 1, fy, fx + 2, fy + 1, i == 0 ? dark : fig.LegColor);
                 }
@@ -576,21 +573,48 @@ namespace WindoX11Toys.XBirds
             }
             if (act < Act.Fly && fig.Pace > 0) { LongLegs(p, act, (double)pose.Frame / fig.Steps, leg); return; }
             if (act >= Act.Fly || leg < 1.2) { if (act < Act.Fly) p.Line(-1, -0.5, 3, -0.5, fig.LegColor, 0); return; }
-            double hip = -0.1 * fig.Long, stride = fig.Leg * 0.8 + 1;
             for (int i = 0; i < 2; i++)
             {
                 int color = i == 0 ? dark : fig.LegColor;
-                double x = hip + (i == 0 ? 1.6 : -0.8), foot = x + 0.8, lift = 0;
-                if (act == Act.Walk)
-                {
-                    int step = (pose.Frame + 2 * i) % Steps;
-                    foot = x + (step == 0 ? stride : step == 1 ? 0.3 : step == 2 ? -stride : 0);
-                    lift = step == 3 ? 1.6 : 0;
-                }
-                p.Line(x, -leg - 2, foot, -1 - lift, color, 0);
-                if (fig.LegWide) p.Line(x + 1, -leg - 2, foot + 1, -1 - lift, color, 0);
-                p.Line(foot - 1, -0.5 - lift, foot + 2, -0.5 - lift, color);
+                double[] at = LegOnGround(pose, leg, i);
+                double x = at[0], foot = at[2], end = at[3];
+                p.Line(x, at[1], foot, end, color, 0);
+                if (fig.LegWide) p.Line(x + 1, at[1], foot + 1, end, color, 0);
+                p.Line(foot - 1, end + 0.5, foot + 2, end + 0.5, color);
             }
+        }
+
+        // From the hip to the foot. The first leg is the far one.
+        double[] LegOnGround(Pose pose, double leg, int i)
+        {
+            double x = -0.1 * fig.Long + (i == 0 ? 1.6 : -0.8), foot = x + 0.8, lift = 0;
+            if (pose.Act == Act.Walk)
+            {
+                double stride = fig.Leg * 0.8 + 1;
+                int step = (pose.Frame + 2 * i) % Steps;
+                foot = x + (step == 0 ? stride : step == 1 ? 0.3 : step == 2 ? -stride : 0);
+                lift = step == 3 ? 1.6 : 0;
+            }
+            return new[] { x, -leg - 2, foot, -1 - lift };
+        }
+
+        // The same with the legs stretched out, to land or to grab.
+        double[] LegInAir(Painter p, Act act, double bx, double by, double angle, double h, int i)
+        {
+            p.SetFrame(bx, by, angle);
+            double[] a = p.At(0.1 * fig.Long, 0.75 * h);
+            double reach = act == Act.Strike ? fig.Leg * 1.6 : fig.Leg * 1.1, x = a[0] + i * 3;
+            return new[] { x, a[1], x + reach * 0.7, a[1] + reach };
+        }
+
+        // The feathers around a leg, wide at the hip and narrow at the foot.
+        void Trouser(Painter p, double[] leg, bool air, bool far)
+        {
+            double dx = leg[2] - leg[0], dy = leg[3] - leg[1], d = Math.Sqrt(dx * dx + dy * dy), nx = dy / d, ny = -dx / d;
+            double end = air ? 0.8 : 1 - 0.4 / d, start = air ? -0.3 : -0.2;
+            Func<double, double, double[]> at = (t, w) => new[] { leg[0] + dx * t + nx * w, leg[1] + dy * t + ny * w };
+            p.SetFrame(0, 0, 0);
+            p.Add(fig.Wing, new[] { at(start, -3), at(start, 3.2), at(0.45, 2.3), at(end, 1.2), at(end, -1.1), at(0.45, -2) }.SelectMany(q => q).ToArray(), true, !far, true, far ? -0.16 : 0);
         }
 
         // What looks like a knee that bends backwards is the ankle. The knee is hidden in the feathers.

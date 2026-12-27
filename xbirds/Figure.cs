@@ -29,6 +29,8 @@ namespace WindoX11Toys.XBirds
         public double Shoulders;
         /// <summary>From 0 to 1: how much slimmer than others it is in the air, without its deep chest.</summary>
         public double Sleek;
+        /// <summary>From 0 to 1: how much slimmer than from the front it is when it stands on the ground.</summary>
+        public double Lean;
         /// <summary>The back goes on to the head in a straight line, without a bend at the neck.</summary>
         public bool Straight;
         /// <summary>A heavy bird that holds its wings half open when it walks.</summary>
