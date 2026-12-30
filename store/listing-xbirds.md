@@ -114,5 +114,4 @@ behind the ^ arrow. Its menu has "Settings..." and Exit. There and in messages t
   If Explorer has no separate window for the wallpaper yet, it first asks it to make one, with a message that is
   not documented either (0x052C). That window stays until Explorer restarts. Nothing else stays, no settings are
   changed, and the program checks that it works and otherwise draws in front of the icons. "Birds stay behind
-  desktop icons" in the settings switches it off. If this conflicts with policy 10.2.8, please tell us, and we will leave it
-  out.
+  desktop icons" in the settings switches it off. 

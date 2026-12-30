@@ -94,7 +94,7 @@ They run with normal user rights, never ask for administrator rights and do not 
 
 The package contains five independent programs: xroach, xsnow, xneko, xeyes and xantfarm. Each has its own
 entry in the Start menu, in the folder "Retro X11 Desktop Toys". They have no main window. Look at the desktop, and for the icon in the notification
-area, possibly behind the ^ arrow. Its menu has "Settings..." and Exit.
+area, possibly behind the ^ arrow in the taskbar. Its menu has "Settings..." and Exit.
 
 - xsnow and xantfarm draw on the desktop, below all windows. If all screens are covered by maximized
   windows, there is nothing to see. Snow needs some minutes to pile up.
