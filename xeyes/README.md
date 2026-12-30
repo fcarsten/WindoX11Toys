@@ -25,8 +25,8 @@ them. Without that key, clicks go through to whatever is behind the eyes.
 from the left and top of the main screen, `-X-Y` from the right and bottom. The size is for
 100% display scaling.
 
-The tray menu can pause the eyes, resize them, and switch staying on top
-on or off. They come back at the size and place they had last.
+The tray menu can pause the eyes, and make them bigger or smaller. "Settings..." there opens a window with
+their exact size, their colours, and whether they stay on top. They come back at the size and place they had last.
 
 Starting at sign-in, stopping and building work the same for all the toys and are described
 in the [main README](../README.md).

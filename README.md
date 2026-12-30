@@ -19,7 +19,7 @@ original. They contain no original code or artwork. See [the originals](#the-ori
 Download the ZIP file of the [latest release](https://github.com/fcarsten/WindoX11Toys/releases/latest)
 and extract it. Double-click a program in `bin`. Nothing needs to be installed, but Windows will
 probably [warn you](#if-windows-warns-you-or-blocks-a-program) the first time. Each one has an
-icon in the notification area, possibly behind the ^ arrow, with a menu for its settings. The programs
+icon in the notification area, possibly behind the ^ arrow. Its menu has "Settings..." and Exit. The programs
 remember what you choose there. Start one with `-help` to see its command line options. They can all run at the same time.
 
 - xroach, xsnow, xantfarm and xbirds draw on the desktop and below every application window.
@@ -58,8 +58,8 @@ please report it to this project.
 ### Behind the desktop icons
 
 xsnow, xantfarm and xbirds draw behind the desktop icons if Windows allows it. To have them in front of
-the icons, untick "Stay behind desktop icons" in the tray menu, or use the option `-infront`. In xbirds it is
-"Birds stay behind desktop icons" under "Settings...".
+the icons, untick "Snow stays behind desktop icons" under "Settings..." in the tray menu, or use the option `-infront`.
+In the other two it is "Farm stays" and "Birds stay behind desktop icons".
 
 - After signing in, it can take up to 30 seconds until Windows has set up the desktop. The toy waits
   for that. At other times it gives up after some seconds.
@@ -75,7 +75,7 @@ the icons, untick "Stay behind desktop icons" in the tray menu, or use the optio
 
 ### Settings
 
-What you change in the tray menu, or in the settings window of xbirds, is saved, and in force again the next time you start the program
+Choose "Settings..." in the tray menu. What you change in that window is in force at once. It is saved, like what you choose in the menu itself, and in force again the next time you start the program
 without options. The same goes for the size and place of the eyes.
 
 A start with options is for trying things: it uses only these options, ignores what is saved, and
@@ -87,12 +87,12 @@ the defaults, start the program with `-reset`.
 
 ### Starting at sign-in
 
-Tick "Start app when I sign in" in the tray menu, or in xbirds under "Settings...". The program then starts with Windows for your
+Tick "Start app when I sign in" under "Settings..." in the tray menu. The program then starts with Windows for your
 user account. xroach gets going about 5 minutes later, the others right away. No
 administrator rights are needed, and the entry also appears in Task Manager under Startup
 apps.
 
-It then uses your saved settings. If you move the program, tick the item again. Untick it before
+It then uses your saved settings. If you move the program, tick it again. Untick it before
 deleting the program.
 
 ### Staying out of the way
@@ -106,7 +106,7 @@ deleting the program.
 - They stop while the PC is locked, the display is off or another user is signed in. While
   energy saver (or battery saver) is on they stand still. A notification says so once, and the icon in
   the notification area shows a pause sign. To keep them going then, click the notification, untick "Pause while energy saver
-  is on" in the tray menu (in xbirds under "Settings..."), or use the option `-ignoresaver`.
+  is on" under "Settings..." in the tray menu, or use the option `-ignoresaver`.
 - xroach, xsnow, xantfarm and xbirds need to know which window is the desktop. If that ever fails, they
   go below all other windows instead, and the tray menu says so.
 - They show up in screen sharing and screenshots. Exit them first if that matters.
@@ -156,7 +156,7 @@ before that. The texts for the Store pages are in [store/listing.md](store/listi
 The main parts of `common`:
 
 - `ToyApp`: startup, single instance, tray icon and menu, error handling
-- `SettingsDialog`: a window for settings, for programs with too many for the menu
+- `SettingsDialog`: the window for the settings
 - `ToyOptions`: command line parsing and the options every program has
 - `ToyWindow`: click-through windows, either small ones or a layer covering a screen
 - `Desktop`: finds the screens, the desktop and the application windows, and keeps our

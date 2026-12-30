@@ -23,6 +23,7 @@ namespace WindoX11Toys.XBirds.Tests
             tests.Add("menu-entries", MenuEntries);
             tests.Add("settings-window", SettingsWindow);
             tests.Add("settings-window-many", ManyKinds);
+            tests.Add("settings-window-counts", CountsAsWindow);
         }
 
         public static Options Parse(string line)
@@ -135,7 +136,7 @@ namespace WindoX11Toys.XBirds.Tests
                     using (Aviary birds = NewAviary("-theme " + theme, out options))
                     using (var d = new SettingsDialog("test", SystemIcons.Application))
                     {
-                        birds.Settings(d);
+                        birds.AddSettings(d);
                         ShowOffScreen(d, dpi);
                         CheckLayout(d, theme + " at " + dpi + " dpi");
                     }
@@ -154,7 +155,7 @@ namespace WindoX11Toys.XBirds.Tests
                     using (var d = new SettingsDialog("test", SystemIcons.Application))
                     {
                         string what = "at " + dpi + " dpi in " + most.Width + " x " + most.Height;
-                        birds.Settings(d);
+                        birds.AddSettings(d);
                         ShowOffScreen(d, dpi, most);
                         Check.That(d.Width <= most.Width && d.Height <= most.Height, what + ": the window is too large, " + d.Size);
                         CheckLayout(d, what);
@@ -174,7 +175,7 @@ namespace WindoX11Toys.XBirds.Tests
             using (Aviary birds = NewAviary("-theme australia", out o))
             using (var d = new SettingsDialog("test", SystemIcons.Application))
             {
-                birds.Settings(d);
+                birds.AddSettings(d);
                 ShowOffScreen(d, 144);
                 Click(d, "Emu");
                 Check.That(o.Without.Contains("emu"), "Emu is off");
@@ -220,6 +221,33 @@ namespace WindoX11Toys.XBirds.Tests
                 typeof(UpDownBase).GetProperty("UserEdit", Hidden).SetValue(number, true, null);
                 d.Close();
                 Check.Same(44, o.Birds, "a number that was typed just before closing");
+            }
+        }
+
+        // Birds can sit on it, although it belongs to the program itself.
+        static void CountsAsWindow()
+        {
+            using (var desk = new Desktop())
+            using (var other = new Form { FormBorderStyle = FormBorderStyle.FixedSingle, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, Location = new Point(-9000, -9000) })
+            using (var d = new SettingsDialog("test", SystemIcons.Application))
+            {
+                var none = new HashSet<IntPtr>();
+                d.Group("Birds", false);
+                d.Toggle(() => "Something", () => true, v => { });
+                ShowOffScreen(d, 96);
+                other.Show();
+                desk.Scan(none, 0);
+                Check.That(desk.Apps.Any(w => w.Handle == d.Handle), "the settings window counts");
+                Check.That(!desk.Apps.Any(w => w.Handle == other.Handle), "other windows of the program do not");
+                Check.That(!desk.Watch.Changed, "nothing new after a look");
+                d.Left += 50;
+                Check.That(desk.Watch.Changed && desk.Watch.Moved, "it tells when it moves");
+                desk.Scan(none, 100);
+                IntPtr was = d.Handle;
+                d.Close();
+                Check.That(desk.Watch.Changed, "it tells when it closes");
+                desk.Scan(none, 200);
+                Check.That(!desk.Apps.Any(w => w.Handle == was), "it is gone");
             }
         }
 

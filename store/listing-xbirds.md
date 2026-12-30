@@ -75,19 +75,20 @@ of them.
 
 ## Screenshots
 
-PNG, at least 1366 x 768 pixels. One is required. Use a plain wallpaper and windows without anything private
-in them.
+PNG, at least 1366 x 768 pixels. One is required.
+
+**Show only our own programs**, never windows of others such as Calculator or Paint: the Store has rejected pictures of
+the other product for that, under policy 10.1.1.3. Use a plain wallpaper, no desktop icons and no taskbar, and the settings
+window of xbirds for the birds to sit on.
 
 They are in `screenshots/xbirds`, in this order. The captions can have at most 200 characters.
 
 | Picture | Caption |
 |---|---|
-| `euro-04.png` | Starlings gather in a large flock, while a buzzard comes in to land on a window. Sparrows, blue tits and a pigeon look on, and a woodpecker climbs up the side. |
-| `auz-05.png` | The Australian birds: an emu walks past with three chicks, galahs, lorikeets and a crimson rosella sit on a window, and fairy-wrens fly by. |
-| `swoop-01.png` | Leave the mouse alone for a while, and a buzzard may swoop down to the pointer to pick up a toy. The other birds take off. |
-| `last-05.png` | Pigeons and sparrows sit on your windows like on a wire. Robins, blackbirds and blue tits peck about on the ground. |
-| `calm-02.png` | A quiet moment: starlings and sparrows rest and preen on the windows, and a woodpecker clings to the side. |
-| `gui-05.png` | You decide which birds come, how many and how large they are, and whether the buzzard may swoop. |
+| `flock.png` | Starlings gather in a large flock. Pigeons and blue tits sit on a window, here the settings window of Desktop Birds, with blackbirds, sparrows and more pigeons below. |
+| `australia.png` | The Australian birds: an emu with three chicks, fairy-wrens and lorikeets on the ground, and galahs and more lorikeets on the settings window. |
+| `swoop.png` | Leave the mouse alone for a while, and a buzzard may swoop down to the pointer to pick up a toy. The other birds take off. |
+| `everyday.png` | Robins, a pigeon, blue tits and sparrows sit on the settings window like on a wire, and a woodpecker clings to its side. Below are more sparrows and a partridge with her chicks. |
 
 For new pictures of the flock, start `bin\xbirds -debug` and choose "Start a murmuration" in the tray menu.
 

@@ -24,9 +24,9 @@ Double-click `bin\xroach.exe`, or start it with options:
 | `-log file` | log once a second which windows count as cover | off |
 | `-exit` | stop the running xroach | |
 
-The roach icon in the notification area has a menu to pause, turn squishing on or
-off, switch classic movement on or off, release more roaches, clean up remains,
-start xroach when you sign in, and exit.
+The roach icon in the notification area has a menu to pause, release 5 more roaches, clean up remains
+and exit. "Settings..." opens a window with the number of roaches, their speed, size and colours,
+squishing, the gradual start and the classic movement. What you change there is in force at once.
 
 ## Movement
 
@@ -43,7 +43,7 @@ random turns in 15 degree steps, also at screen edges and when they meet.
 
 With `-gradual`, xroach starts with 3 roaches and adds the rest one at a time, evenly
 spread over 15 minutes, until there are as many as `-roaches` says. Give a number to
-change the time, for example `-gradual 5`.
+change the time, for example `-gradual 5`. In the settings it is called "Start with a few, others come later".
 
 Squished roaches do not count, so they are replaced at the same pace. With the default
 10 roaches that is one about every 2 minutes. Roaches that are due while there is no

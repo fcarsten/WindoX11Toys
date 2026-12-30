@@ -200,31 +200,21 @@ namespace WindoX11Toys.XAntFarm
         public override void BuildMenu(ToyMenu menu)
         {
             menu.Toggle("&Pause", () => Paused, on => Paused = on);
-            menu.Submenu("&Ants", new[] { 5, 10, 20, 50, 100 }.Select(n =>
-                Choice(n + " per screen", () => opt.Ants == n, () => opt.Ants = n)).ToArray());
-            menu.Submenu("&Speed", Speed("&Slow", 8), Speed("&Normal", 15), Speed("&Fast", 30), Speed("&Very fast", 60));
-            menu.Submenu("S&oil", Soil("&Shallow", 20), Soil("&Medium", 35), Soil("&Deep", 60));
-            menu.Submenu("S&tyle", Style("&Modern", false), Style("&Classic", true));
-            menu.Toggle("&Keep the farm for next time", () => opt.Checkpoint != null, Keep);
             menu.Command("Start a &new farm...", StartAgain);
-            AddBehindIcons(menu);
         }
 
-        static Tuple<string, Func<bool>, Action> Choice(string text, Func<bool> get, Action set) { return Tuple.Create(text, get, set); }
-
-        Tuple<string, Func<bool>, Action> Speed(string text, double cycles)
+        public override void AddSettings(SettingsDialog dialog)
         {
-            return Choice(text, () => opt.Cycles == cycles, () => opt.Cycles = cycles);
-        }
-
-        Tuple<string, Func<bool>, Action> Soil(string text, int percent)
-        {
-            return Choice(text, () => opt.Soil == percent, () => { opt.Soil = percent; RebuildScreens(); });
-        }
-
-        Tuple<string, Func<bool>, Action> Style(string text, bool classic)
-        {
-            return Choice(text, () => opt.Classic == classic, () => { opt.Classic = classic; RebuildScreens(); });
+            dialog.Group("Ants", false);
+            dialog.Number("Ants per screen", "", 0, 500, 5, () => opt.Ants, n => opt.Ants = n);
+            dialog.Percent("Speed", 10, 800, 10, new Options().Cycles, () => opt.Cycles, x => opt.Cycles = x);
+            dialog.Group("Farm", false);
+            dialog.Pick("Style", new[] { "Modern", "Classic" }, () => opt.Classic ? 1 : 0, n => { opt.Classic = n == 1; RebuildScreens(); });
+            dialog.Number("Height of soil", "% of the screen", 10, 90, 5, () => opt.Soil, n => { opt.Soil = n; RebuildScreens(); });
+            dialog.Percent("Size", 50, 400, 50, 1, () => opt.Size, x => { opt.Size = x; RebuildScreens(); });
+            dialog.Toggle(() => "Keep the farm for next time", () => opt.Checkpoint != null, Keep);
+            dialog.Group("Display", true);
+            AddBehindIcons(dialog, "Farm stays");
         }
 
         void Keep(bool on)

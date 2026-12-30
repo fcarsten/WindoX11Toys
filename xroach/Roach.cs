@@ -106,6 +106,13 @@ namespace WindoX11Toys.XRoach
             pose.Twitch = !Dying || Math.Sin(dead * dead * 2 + dead * 9) < dead * 0.8 - 0.6 ? 0 : 1 + (int)(dead * 14) % 2;
         }
 
+        /// <summary>Makes the next <see cref="Draw"/> use new sprites, even if nothing has moved.</summary>
+        public void Use(SpriteSet sprites)
+        {
+            Sprites = sprites;
+            drawnAt = Rectangle.Empty;
+        }
+
         public void Draw()
         {
             Rectangle b = Bounds;

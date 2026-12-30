@@ -11,6 +11,7 @@ namespace WindoX11Toys.XRoach
         public Color RoachColor = Color.FromArgb(0x45, 0x20, 0x0C);
         public Color GutsColor = Color.FromArgb(0xC8, 0xD0, 0x40);
         public bool Squish, Classic;
+        public const double UsualMinutes = 15;
         public double GradualMinutes;   // 0 means all roaches spawn at once
 
         protected override string OwnUsage
@@ -39,7 +40,7 @@ namespace WindoX11Toys.XRoach
                 case "-rgc": GutsColor = args.Color(); return true;
                 case "-squish": Squish = true; return true;
                 case "-classic": Classic = true; return true;
-                case "-gradual": GradualMinutes = args.NumberFollows() ? args.Number(0.1, 1440, false) : 15; return true;
+                case "-gradual": GradualMinutes = args.NumberFollows() ? args.Number(0.1, 1440, false) : UsualMinutes; return true;
             }
             return false;
         }

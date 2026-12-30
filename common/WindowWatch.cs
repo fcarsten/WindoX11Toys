@@ -50,6 +50,17 @@ namespace WindoX11Toys
         /// <summary>Raised for each change.</summary>
         public event Action Stirred;
 
+        static event Action OwnChanged;
+
+        /// <summary>To be called when our settings window changes, because Windows does not report that to us.</summary>
+        public static void TellOwn() { if (OwnChanged != null) OwnChanged(); }
+
+        void OnOwn()
+        {
+            Changed = Moved = true;
+            if (Stirred != null) Stirred();
+        }
+
         readonly Native.WinEventProc callback;      // must stay alive as long as the hooks
         readonly List<IntPtr> hooks = new List<IntPtr>();
         readonly IntPtr root = Native.GetDesktopWindow();
@@ -57,12 +68,13 @@ namespace WindoX11Toys
         public WindowWatch()
         {
             callback = OnEvent;
+            OwnChanged += OnOwn;
             Listening = Listen(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND) &
                 Listen(EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND) &
                 Listen(EVENT_OBJECT_DESTROY, EVENT_OBJECT_REORDER) &
                 Listen(EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE) &
                 Listen(EVENT_OBJECT_CLOAKED, EVENT_OBJECT_UNCLOAKED);
-            if (!Listening) Dispose();
+            if (!Listening) Unhook();
             else Listen(PreviewStart, PreviewEnd);      // works without as well
         }
 
@@ -98,6 +110,12 @@ namespace WindoX11Toys
         }
 
         public void Dispose()
+        {
+            OwnChanged -= OnOwn;
+            Unhook();
+        }
+
+        void Unhook()
         {
             foreach (IntPtr h in hooks) Native.UnhookWinEvent(h);
             hooks.Clear();

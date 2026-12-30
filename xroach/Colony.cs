@@ -23,7 +23,7 @@ namespace WindoX11Toys.XRoach
         readonly Options opt;
         readonly Random rnd = new Random();
         readonly Desktop desk = new Desktop();
-        readonly SpriteCache sprites;
+        SpriteCache sprites;
         readonly List<Roach> roaches = new List<Roach>();
         readonly List<Roach> remains = new List<Roach>();
         readonly HashSet<IntPtr> handles = new HashSet<IntPtr>();
@@ -69,6 +69,40 @@ namespace WindoX11Toys.XRoach
                 opt.Squish = value;
                 foreach (Roach r in roaches) { r.MakeClickable(value); r.Draw(); }
             }
+        }
+
+        /// <summary>After a change of size or colours.</summary>
+        void PaintAgain()
+        {
+            SpriteCache old = sprites;
+            sprites = new SpriteCache(opt);
+            foreach (Roach r in roaches.Concat(remains))
+            {
+                r.Use(sprites.Get(SizeFor(Native.DpiAt((int)r.X, (int)r.Y))));
+                r.Draw();
+            }
+            old.Dispose();
+        }
+
+        void SetCount(int count)
+        {
+            opt.Roaches = count;
+            if (delayLeft > 0) return;       // they come later
+            int more = count - roaches.Count - waiting;
+            if (more > 0 && !Gradual) Add(more);
+            for (; more < 0 && waiting > 0; more++) waiting--;
+            // Those that nobody sees go first.
+            foreach (Roach r in roaches.OrderByDescending(r => r.Hidden).Take(-more).ToList())
+            {
+                roaches.Remove(r);
+                Remove(r);
+            }
+        }
+
+        void SetGradual(bool on)
+        {
+            opt.GradualMinutes = on ? Options.UsualMinutes : 0;
+            SetCount(opt.Roaches);           // the rest come at once now
         }
 
         void Add(int count)
@@ -322,10 +356,22 @@ namespace WindoX11Toys.XRoach
         public override void BuildMenu(ToyMenu menu)
         {
             menu.Toggle("&Pause", () => paused, on => paused = on);
-            menu.Toggle("&Squish on click", () => Squish, on => Squish = on);
-            menu.Toggle("Classic &movement", () => Classic, on => Classic = on);
             menu.Command("&Release 5 more", () => Add(5));
             menu.Command("&Clean up remains", CleanUp);
+        }
+
+        public override void AddSettings(SettingsDialog dialog)
+        {
+            dialog.Group("Roaches", false);
+            dialog.Number("Number of roaches", "", 0, MaxRoaches, 5, () => opt.Roaches, SetCount);
+            dialog.Percent("Speed", 5, 1000, 10, new Options().Speed, () => opt.Speed, x => opt.Speed = x);
+            dialog.Percent("Size", 25, 800, 25, 1, () => opt.Size, x => { opt.Size = x; PaintAgain(); });
+            dialog.Colour("Colour of roaches", () => opt.RoachColor, c => { opt.RoachColor = c ?? new Options().RoachColor; PaintAgain(); });
+            dialog.Colour("Colour of guts", () => opt.GutsColor, c => { opt.GutsColor = c ?? new Options().GutsColor; PaintAgain(); });
+            dialog.Group("Behaviour", true);
+            dialog.Toggle(() => "Squish roaches by clicking them", () => Squish, on => Squish = on);
+            dialog.Toggle(() => "Start with a few, others come later", () => Gradual, SetGradual);
+            dialog.Toggle(() => "Move as in the original xroach", () => Classic, on => Classic = on);
         }
 
         public override Bitmap IconImage() { return SpriteSet.RoachImage(32, sprites.Art, -45); }

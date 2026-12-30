@@ -256,20 +256,18 @@ namespace WindoX11Toys.XNeko
         public override void BuildMenu(ToyMenu menu)
         {
             menu.Toggle("&Pause", () => Paused, on => Paused = on);
-            menu.Toggle("Stay on the &ground", () => opt.Ground, on => opt.Ground = on);
-            menu.Toggle("&Tabby cat", () => opt.Tora, on => { opt.Tora = on; redraw = true; });
-            menu.Submenu("&Size", Size("&Original", 1), Size("&Normal", 1.5), Size("&Large", 2.5), Size("&Huge", 4));
-            menu.Submenu("Sp&eed", Speed("&Original", 13), Speed("&Normal", 32), Speed("&Fast", 64));
         }
 
-        Tuple<string, Func<bool>, Action> Size(string text, double size)
+        public override void AddSettings(SettingsDialog dialog)
         {
-            return Tuple.Create<string, Func<bool>, Action>(text, () => opt.Size == size, () => opt.Size = size);
-        }
-
-        Tuple<string, Func<bool>, Action> Speed(string text, double speed)
-        {
-            return Tuple.Create<string, Func<bool>, Action>(text, () => opt.Speed == speed, () => opt.Speed = speed);
+            dialog.Group("Cat", false);
+            dialog.Percent("Size", 50, 800, 50, 1, () => opt.Size, x => opt.Size = x);
+            dialog.Percent("Speed", 5, 1000, 10, new Options().Speed, () => opt.Speed, x => opt.Speed = x);
+            dialog.Colour("Colour of fur", () => opt.FurColor, c => { opt.Fur = c; redraw = true; });
+            dialog.Colour("Colour of lines", () => opt.LineColor, c => { opt.Line = c; redraw = true; });
+            dialog.Toggle(() => "Tabby cat", () => opt.Tora, on => { opt.Tora = on; redraw = true; });
+            dialog.Group("Behaviour", true);
+            dialog.Toggle(() => "Stay on the ground", () => opt.Ground, on => opt.Ground = on);
         }
 
         public override Bitmap IconImage()

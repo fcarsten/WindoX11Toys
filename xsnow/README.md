@@ -34,8 +34,10 @@ Double-click `bin\xsnow.exe`, or start it with options:
 | `-log file` | log once a second which windows it sees | off |
 | `-exit` | stop the running xsnow | |
 
-The tray menu can pause the snow, change how heavily it falls, switch wind, trees, Santa, the
-snow on icons and the effect of the mouse on or off, and clear the snow that has settled.
+The tray menu can pause the snow, change how heavily it falls, and clear the snow that has settled.
+"Settings..." opens a window with the exact number of flakes, their speed, size and colour, the trees, Santa, the wind,
+the snow on icons and the effect of the mouse. What you change there is in force at once. With another size or
+colour the snow starts afresh.
 
 Starting at sign-in, stopping and building work the same for all the toys and are described
 in the [main README](../README.md).
@@ -50,7 +52,7 @@ where they land, and add to the snow on lower windows and on the ground.
 Clumps fall in front of the windows. For that, xsnow puts a transparent layer above everything
 while they fall. Clicks go through it. It stays away from a screen that a game, a video or a
 presentation has to itself. To have no snow in front of your windows, untick "Snow falls in front
-of windows" in the tray menu.
+of windows" in the settings.
 
 When you point at a preview in the taskbar, Windows hides all other windows for a moment. Their
 snow then hides too, and so does that of the previewed window. xsnow recognizes this by a signal
@@ -67,7 +69,7 @@ Each icon gets a small cap of snow. When you move the icon, half of the snow sta
 drops. When you delete it, or move it to another screen, all of it drops. xsnow asks Explorer every
 two seconds where the icons are, and more often while you use the desktop. It does not know their shapes, so on a narrow
 picture the cap can stick out at the sides. Icons in the top row have room for only a thin one.
-To have none, untick "Snow on desktop icons" in the tray menu.
+To have none, untick "Snow on desktop icons" in the settings.
 
 ## How it compares with the original
 

@@ -18,8 +18,8 @@ namespace WindoX11Toys
         /// <summary>Shown instead of the status if something is wrong, otherwise null.</summary>
         public virtual string Problem { get { return null; } }
         public abstract void BuildMenu(ToyMenu menu);
-        /// <summary>Puts the settings into their window, or null if they are all in the menu.</summary>
-        public virtual Action<SettingsDialog> Settings { get { return null; } }
+        /// <summary>Puts the settings into their window. Those that all toys have come after them.</summary>
+        public abstract void AddSettings(SettingsDialog dialog);
         /// <summary>A 32 pixel image for the tray icon.</summary>
         public abstract Bitmap IconImage();
         public abstract void Dispose();
@@ -188,21 +188,16 @@ namespace WindoX11Toys
                 toy.BuildMenu(menu);
                 menu.Separator();
                 SettingsDialog dialog = null;
-                if (toy.Settings != null) menu.Command("&Settings...", delegate
+                menu.Command("&Settings...", delegate
                 {
                     if (dialog != null && !dialog.IsDisposed) { dialog.Activate(); return; }
                     dialog = new SettingsDialog(name + " settings", icon);
-                    toy.Settings(dialog);
+                    toy.AddSettings(dialog);
                     dialog.Group("General", true);
                     dialog.Toggle(() => "Pause while energy saver is on", () => !Rest.IgnoreSaver, on => Rest.IgnoreSaver = !on);
                     dialog.Toggle(() => "Start app when I sign in", AutostartEnabled, on => SetAutostart(on, opt, settings), null, true);
                     dialog.Open(Cursor.Position);
                 });
-                else
-                {
-                    menu.Toggle("Pause w&hile energy saver is on", () => !Rest.IgnoreSaver, on => Rest.IgnoreSaver = !on);
-                    menu.Toggle("Start app when I sign &in", AutostartEnabled, on => SetAutostart(on, opt, settings));
-                }
                 menu.Note(() => settings.Keeping ? null : "Started with options, so changes are not saved");
                 menu.Command("E&xit", Application.ExitThread);
                 tray.Text = name;

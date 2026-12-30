@@ -13,7 +13,7 @@ What to enter in Partner Center for Retro X11 Desktop Toys. Desktop Birds (xbird
 | Developed by | Carsten Friedrich |
 | Licence terms | xsnow: GNU GPL, version 3 or later. All others: MIT License. Source code: https://github.com/fcarsten/WindoX11Toys |
 | Keywords (at most 7, with 21 words) | desktop toys, desktop pet, snow on desktop, cat follows mouse, ant farm, roaches, retro X11 |
-| What's new in this version | xsnow and xantfarm use much less memory and processor time. |
+| What's new in this version | Every toy has a settings window. xsnow and xantfarm use much less memory and processor time. |
 | System requirements | not specified |
 | Store logo, 1:1 | `store/logo-300.png`, made by `store/make-icons.ps1 -Out store -Logo` |
 
@@ -42,7 +42,7 @@ xantfarm: Ants dig tunnels in the lower part of your desktop, in modern or in cl
 
 They stay out of your way: clicks go through to what is below, they rest while energy saver is on, and
 the cat and the eyes hide from full-screen games and videos. Each has an icon in the notification
-area, possibly behind the ^ arrow, with a menu for its settings and to exit.
+area, possibly behind the ^ arrow. Its menu opens a window with the settings, and has Exit.
 
 No ads, no accounts, no internet connection. The source code is public:
 https://github.com/fcarsten/WindoX11Toys
@@ -57,6 +57,7 @@ in front of them.
 - Roaches that hide under your windows and run when you move one
 - A pair of eyes that watches the mouse pointer
 - An ant farm on your desktop, in modern or classic pixel art
+- A settings window for each: colours, sizes, numbers and more
 - Five separate programs: run one, or all at the same time
 - Works with several screens and with display scaling
 - Clicks go through to what is below
@@ -66,14 +67,21 @@ in front of them.
 
 ## Screenshots
 
-PNG, at least 1366 x 768 pixels. One is required, one per toy is better. Use a plain wallpaper and
-windows without anything private in them.
+PNG, at least 1366 x 768 pixels. One is required, one per toy is better.
 
-1. xsnow with snow on two or three windows and on the icons
-2. xneko on top of a window
-3. xantfarm, modern, after an hour of digging
-4. xroach, just after closing a window
-5. xeyes
+**Show only our own programs.** The first submission was rejected under policy 10.1.1.3, because the pictures had Calculator and
+Paint in them. So use a plain wallpaper, no desktop icons and no taskbar, and as windows only the settings windows of the
+toys. The toy has to be large and in the middle of things, and the caption has to name it.
+
+They are in `screenshots`, in this order. The captions can have at most 200 characters.
+
+| Picture | Caption |
+|---|---|
+| `xsnow.png` | xsnow: snow falls on your desktop and settles on the ground, the trees and your windows, here on its own settings window. Santa flies past now and then. |
+| `xneko.png` | xneko: a cat follows the mouse pointer and climbs onto your windows to reach it, here onto its own settings window. Choose its size, speed and colours. |
+| `xantfarm.png` | xantfarm: ants dig tunnels and pile up the sand in the lower part of your desktop, behind your windows. Its settings window has the number of ants, the style and more. |
+| `xroach.png` | xroach: roaches live under your windows. Move one, here the settings window of xroach, and they run for cover. |
+| `xeyes.png` | xeyes: a pair of eyes watches the mouse pointer wherever it goes. Choose their size and colours in the settings window. |
 
 ## Why it needs runFullTrust
 
@@ -86,15 +94,15 @@ They run with normal user rights, never ask for administrator rights and do not 
 
 The package contains five independent programs: xroach, xsnow, xneko, xeyes and xantfarm. Each has its own
 entry in the Start menu, in the folder "Retro X11 Desktop Toys". They have no main window. Look at the desktop, and for the icon in the notification
-area, possibly behind the ^ arrow. Its menu has the settings and Exit.
+area, possibly behind the ^ arrow. Its menu has "Settings..." and Exit.
 
 - xsnow and xantfarm draw on the desktop, below all windows. If all screens are covered by maximized
   windows, there is nothing to see. Snow needs some minutes to pile up.
 - xroach also stays below the windows. Minimize them to see the roaches run.
-- "Start app when I sign in" in the menu is off at first. It uses the startup task of the package.
+- "Start app when I sign in" in the settings is off at first. It uses the startup task of the package.
 - To draw behind the desktop icons, xsnow and xantfarm place a child window in the desktop window, which is
   not documented. If Explorer has no separate window for the wallpaper yet, they first ask it to make one,
   with a message that is not documented either (0x052C). That window stays until Explorer restarts. Nothing
   else stays, no settings are changed, and the program checks that it works and
-  otherwise draws in front of the icons. "Stay behind desktop icons" in the menu switches it off. If this
+  otherwise draws in front of the icons. "Snow stays behind desktop icons" and "Farm stays behind desktop icons" in the settings switch it off. If this
   conflicts with policy 10.2.8, please tell us, and we will leave it out.

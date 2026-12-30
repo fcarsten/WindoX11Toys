@@ -79,18 +79,72 @@ namespace WindoX11Toys
         {
             Add(box =>
             {
-                var l = new Label { Text = text, AutoSize = true };
-                var n = new NumericUpDown { Minimum = min, Maximum = max, Increment = step, Width = Scaled(58), TextAlign = HorizontalAlignment.Right, AccessibleName = text, Tag = l };
-                var u = new Label { Text = unit, AutoSize = true, Tag = n };
-                box.Controls.AddRange(new Control[] { l, n, u });
-                n.Top = y;
-                l.Location = new Point(Scaled(12), y + (n.Height - l.Height) / 2);
-                u.Top = l.Top;
-                y = n.Bottom + Scaled(6);
+                var n = new NumericUpDown { Minimum = min, Maximum = max, Increment = step, Width = Scaled(58), TextAlign = HorizontalAlignment.Right };
+                AddField(box, text, n, new Label { Text = unit, AutoSize = true });
                 numbers.Add(n);
                 refresh.Add(delegate { if (!n.ContainsFocus) n.Value = Math.Max(min, Math.Min(max, get())); });
                 n.ValueChanged += delegate { if (!filling) set((int)n.Value); };
             });
+        }
+
+        /// <summary>A factor, shown in percent.</summary>
+        /// <param name="whole">The value that is shown as 100%.</param>
+        public void Percent(string text, int min, int max, int step, double whole, Func<double> get, Action<double> set)
+        {
+            Number(text, "%", min, max, step, () => (int)Math.Round(get() / whole * 100), n => set(n * whole / 100));
+        }
+
+        /// <summary>One of several things, in a list that drops down.</summary>
+        /// <param name="get">The number of the one that is chosen.</param>
+        public void Pick(string text, string[] names, Func<int> get, Action<int> set)
+        {
+            Add(box =>
+            {
+                var c = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.System };
+                c.Items.AddRange(names);
+                c.Width = names.Max(n => TextRenderer.MeasureText(n, Font).Width) + Scaled(30);
+                AddField(box, text, c, null);
+                refresh.Add(delegate { if (!c.DroppedDown) c.SelectedIndex = get(); });
+                c.SelectionChangeCommitted += delegate { set(c.SelectedIndex); };
+            });
+        }
+
+        /// <summary>A colour, with a button to go back to the usual one.</summary>
+        /// <param name="set">Takes null for the usual colour.</param>
+        public void Colour(string text, Func<Color> get, Action<Color?> set)
+        {
+            Add(box =>
+            {
+                var b = new Button { FlatStyle = FlatStyle.Flat, UseVisualStyleBackColor = false, Size = new Size(Scaled(58), Font.Height + Scaled(8)) };
+                var usual = new Button { Text = "Reset", FlatStyle = FlatStyle.System, AccessibleName = text + ", reset" };
+                usual.Size = new Size(TextRenderer.MeasureText(usual.Text, Font).Width + Scaled(14), b.Height);
+                AddField(box, text, b, usual);
+                Action show = delegate { b.BackColor = b.FlatAppearance.MouseOverBackColor = b.FlatAppearance.MouseDownBackColor = Color.FromArgb(255, get()); };
+                refresh.Add(show);
+                usual.Click += delegate { set(null); show(); };
+                b.Click += delegate
+                {
+                    using (var d = new ColorDialog { Color = get(), FullOpen = true })
+                        if (d.ShowDialog(this) == DialogResult.OK) set(d.Color);
+                    if (!b.IsDisposed) show();
+                };
+            });
+        }
+
+        /// <summary>Puts a text, the control and what comes after it, if anything, into one line.</summary>
+        void AddField(GroupBox box, string text, Control field, Control after)
+        {
+            var l = new Label { Text = text, AutoSize = true };
+            field.AccessibleName = text;
+            field.Tag = l;
+            box.Controls.AddRange(new[] { l, field });
+            field.Top = y;
+            l.Location = new Point(Scaled(12), y + (field.Height - l.Height) / 2);
+            y = field.Bottom + Scaled(6);
+            if (after == null) return;
+            after.Tag = field;
+            box.Controls.Add(after);
+            after.Top = field.Top + (field.Height - after.Height) / 2;
         }
 
         /// <summary>Several things that can be ticked, in three columns. Many of them can be scrolled.</summary>
@@ -175,7 +229,7 @@ namespace WindoX11Toys
                 boxes.Add(box);
                 y = Font.Height + Scaled(8);
                 foreach (var item in s.Items) item(box);
-                AlignNumbers(box);
+                AlignFields(box);
                 box.Size = new Size(box.Controls.Cast<Control>().Max(c => c.Right) + Scaled(12), y + Scaled(6));
             }
             int gap = Scaled(10), left = gap, bottom = 0;
@@ -224,13 +278,13 @@ namespace WindoX11Toys
         }
 
         // Below each other, after the longest text.
-        void AlignNumbers(GroupBox box)
+        void AlignFields(GroupBox box)
         {
-            List<NumericUpDown> all = box.Controls.OfType<NumericUpDown>().ToList();
+            List<Control> all = box.Controls.Cast<Control>().Where(c => c.Tag is Label).ToList();
             if (all.Count == 0) return;
-            int x = all.Max(n => ((Control)n.Tag).Right) + Scaled(8);
-            foreach (NumericUpDown n in all) n.Left = x;
-            foreach (Label u in box.Controls.OfType<Label>().Where(l => l.Tag is NumericUpDown)) u.Left = x + all[0].Width + Scaled(3);
+            int x = all.Max(c => ((Control)c.Tag).Right) + Scaled(8);
+            foreach (Control c in all) c.Left = x;
+            foreach (Control after in box.Controls.Cast<Control>().Where(c => c.Tag != null && !(c.Tag is Label))) after.Left = ((Control)after.Tag).Right + Scaled(3);
         }
 
         // So that the same one has the focus after building it again.
@@ -256,7 +310,32 @@ namespace WindoX11Toys
         // The menu can change things as well.
         void Follow() { if (AllTexts() != shownTexts) Build(dpi); else Fill(false); }
 
-        protected override void OnActivated(EventArgs e) { base.OnActivated(e); Fill(true); }
+        protected override void OnActivated(EventArgs e)
+        {
+            base.OnActivated(e);
+            Fill(true);
+            WindowWatch.TellOwn();
+        }
+
+        // For the toys it is a window like any other.
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            Desktop.SettingsWindow = Handle;
+        }
+
+        protected override void OnHandleDestroyed(EventArgs e)
+        {
+            if (Desktop.SettingsWindow == Handle) Desktop.SettingsWindow = IntPtr.Zero;
+            base.OnHandleDestroyed(e);
+            WindowWatch.TellOwn();
+        }
+
+        protected override void OnVisibleChanged(EventArgs e) { base.OnVisibleChanged(e); WindowWatch.TellOwn(); }
+
+        protected override void OnMove(EventArgs e) { base.OnMove(e); WindowWatch.TellOwn(); }
+
+        protected override void OnSizeChanged(EventArgs e) { base.OnSizeChanged(e); WindowWatch.TellOwn(); }
 
         protected override bool ProcessCmdKey(ref Message m, Keys key)
         {

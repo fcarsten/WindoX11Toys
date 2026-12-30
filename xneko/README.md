@@ -22,8 +22,8 @@ Double-click `bin\xneko.exe`, or start it with options:
 | `-delay min` | minutes to wait before it appears | 0 |
 | `-exit` | stop the running xneko | |
 
-The tray menu can pause the cat, let it leave the ground, make it a tabby, and change its size and
-speed.
+The tray menu can pause the cat. "Settings..." there opens a window with its size, speed and colours, where you
+can also make it a tabby and let it leave the ground. What you change is in force at once.
 
 Starting at sign-in, stopping and building work the same for all the toys and are described
 in the [main README](../README.md).
@@ -32,7 +32,7 @@ in the [main README](../README.md).
 
 The cat needs something under its feet: the bottom of the screen, the taskbar, or the top of a
 window or desktop icon. It walks there and jumps from one to the next to get close to the pointer.
-To let it run anywhere like the original, untick "Stay on the ground" in the tray menu, or use
+To let it run anywhere like the original, untick "Stay on the ground" in the settings, or use
 `-classic`.
 
 - If it can reach the pointer, it goes just close enough to touch it with a paw, once, and then

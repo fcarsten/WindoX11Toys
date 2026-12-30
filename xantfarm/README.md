@@ -32,8 +32,8 @@ Double-click `bin\xantfarm.exe`, or start it with options:
 | `-log file` | log once a second which windows it sees | off |
 | `-exit` | stop the running xantfarm | |
 
-The tray menu can pause the farm, change the number of ants, their speed, the depth of the soil
-and the style, and start a new farm.
+The tray menu can pause the farm and start a new one. "Settings..." there opens a window with the number of
+ants, their speed, the height of the soil, the size and the style. What you change is in force at once.
 
 Starting at sign-in, stopping and building work the same for all the toys and are described
 in the [main README](../README.md).
@@ -53,8 +53,8 @@ You can change between them at any time, and the farm stays as it is.
 ## Keeping the farm
 
 Normally every start begins with untouched soil. Tick "Keep the farm for next time" in the
-tray menu to go on with the same farm, also after a restart of the PC. It is saved every five
-minutes and on exit, in `%LOCALAPPDATA%\WindoX11Toys\xantfarm.txt`. Unticking the item deletes
+settings to go on with the same farm, also after a restart of the PC. It is saved every five
+minutes and on exit, in `%LOCALAPPDATA%\WindoX11Toys\xantfarm.txt`. Unticking it deletes
 that file.
 
 `-checkpoint` does the same with a file of your choice. The file is plain text and can be

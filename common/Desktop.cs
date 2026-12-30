@@ -57,6 +57,9 @@ namespace WindoX11Toys
             }
         }
 
+        /// <summary>Our settings window. It counts like those of other programs, so that roaches hide under it as well.</summary>
+        public static IntPtr SettingsWindow;
+
         static readonly uint ownPid = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
         IntPtr desktop, shell;
         uint shellPid;
@@ -221,7 +224,7 @@ namespace WindoX11Toys
                 cls == "Windows.UI.Core.CoreWindow") return false;
             uint pid;
             Native.GetWindowThreadProcessId(h, out pid);
-            return pid != ownPid;
+            return pid != ownPid || h == SettingsWindow;
         }
 
         public static bool TryGetBounds(IntPtr h, out Rectangle bounds)

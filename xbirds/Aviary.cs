@@ -265,9 +265,7 @@ namespace WindoX11Toys.XBirds
             };
         }
 
-        public override Action<SettingsDialog> Settings { get { return AddSettings; } }
-
-        void AddSettings(SettingsDialog dialog)
+        public override void AddSettings(SettingsDialog dialog)
         {
             dialog.Group("Birds", false);
             dialog.Number("Average number of birds", "", 1, 200, 1, () => opt.Birds, SetCount);
@@ -276,7 +274,7 @@ namespace WindoX11Toys.XBirds
                 opt.Flock = n;
                 if (n == 0) world.Flock.Disband();
             });
-            dialog.Number("Size", "%", 50, 400, 50, () => (int)Math.Round(opt.Size * 100), n => { opt.Size = n / 100.0; RebuildScreens(); });
+            dialog.Percent("Size", 50, 400, 50, 1, () => opt.Size, x => { opt.Size = x; RebuildScreens(); });
             dialog.Choices("Kinds of birds", () => theme.Kinds.Select(k => k.Name), Kind.TitleOf, n => theme.Kinds.Any(k => k.Name == n && opt.Wants(k)), n =>
             {
                 opt.Switch(theme.Kinds.First(k => k.Name == n));
@@ -288,7 +286,7 @@ namespace WindoX11Toys.XBirds
             dialog.Toggle(() => "Birds of prey swoop flocks", () => !opt.NoFlockSwoop, on => opt.NoFlockSwoop = !on);
             dialog.Group("Display", true);
             dialog.Toggle(() => "Dithered shading", () => opt.Dither, on => opt.Dither = on);
-            dialog.Toggle(() => "Birds stay behind desktop icons", () => Behind, on => Behind = on, () => BehindNote);
+            AddBehindIcons(dialog, "Birds stay");
         }
 
         void SetCount(int birds)

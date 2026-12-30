@@ -116,11 +116,11 @@ namespace WindoX11Toys
         /// <summary>Why it does not draw behind the icons, or null.</summary>
         protected string BehindNote { get { return behind.Note; } }
 
-        /// <summary>Adds the item for drawing behind the icons to the tray menu.</summary>
-        protected void AddBehindIcons(ToyMenu menu)
+        /// <summary>Adds the setting for drawing behind the icons.</summary>
+        /// <param name="what">What stays there.</param>
+        protected void AddBehindIcons(SettingsDialog dialog, string what)
         {
-            menu.Toggle("Stay &behind desktop icons", () => Behind, on => Behind = on);
-            menu.Note(() => BehindNote);
+            dialog.Toggle(() => what + " behind desktop icons", () => Behind, on => Behind = on, () => BehindNote);
         }
 
         /// <summary>Makes the layer for a screen, with something already drawn on it.</summary>

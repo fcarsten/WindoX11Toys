@@ -103,8 +103,13 @@ namespace WindoX11Toys.XEyes
         {
             double limit = Options.MaxSize / (double)Math.Max(opt.Width, opt.Height), least = Options.MinSize / (double)Math.Min(opt.Width, opt.Height);
             factor = Math.Max(least, Math.Min(limit, factor));
-            opt.Width = Math.Max(Options.MinSize, (int)Math.Round(opt.Width * factor));
-            opt.Height = Math.Max(Options.MinSize, (int)Math.Round(opt.Height * factor));
+            Resize((int)Math.Round(opt.Width * factor), (int)Math.Round(opt.Height * factor));
+        }
+
+        void Resize(int width, int height)
+        {
+            opt.Width = Math.Max(Options.MinSize, width);
+            opt.Height = Math.Max(Options.MinSize, height);
             if (window == null) return;
             Rectangle a = window.Area;
             Size size = SizeAt(ScaleAt(new Point(a.X + a.Width / 2, a.Y + a.Height / 2)));
@@ -195,10 +200,21 @@ namespace WindoX11Toys.XEyes
         public override void BuildMenu(ToyMenu menu)
         {
             menu.Toggle("&Pause", () => Paused, on => Paused = on);
-            menu.Toggle("&Always on top", () => opt.OnTop, on => { opt.OnTop = on; if (window != null) window.SetTopmost(on); });
             menu.Command("&Bigger", () => Resize(1.3));
             menu.Command("&Smaller", () => Resize(1 / 1.3));
             menu.Note(() => "Hold Shift to drag them, or to resize them with the wheel");
+        }
+
+        public override void AddSettings(SettingsDialog dialog)
+        {
+            dialog.Group("Eyes", false);
+            dialog.Number("Width", "pixels", Options.MinSize, Options.MaxSize, 10, () => opt.Width, n => Resize(n, opt.Height));
+            dialog.Number("Height", "pixels", Options.MinSize, Options.MaxSize, 10, () => opt.Height, n => Resize(opt.Width, n));
+            dialog.Colour("Colour of pupils", () => opt.PupilColor, c => { opt.PupilColor = c ?? new Options().PupilColor; redraw = true; });
+            dialog.Colour("Colour of whites", () => opt.WhiteColor, c => { opt.WhiteColor = c ?? new Options().WhiteColor; redraw = true; });
+            dialog.Colour("Colour of outline", () => opt.OutlineColor, c => { opt.OutlineColor = c ?? new Options().OutlineColor; redraw = true; });
+            dialog.Group("Display", true);
+            dialog.Toggle(() => "Always on top", () => opt.OnTop, on => { opt.OnTop = on; if (window != null) window.SetTopmost(on); });
         }
 
         public override Bitmap IconImage()

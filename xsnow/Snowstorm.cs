@@ -204,19 +204,35 @@ namespace WindoX11Toys.XSnow
         {
             menu.Toggle("&Pause", () => Paused, on => Paused = on);
             menu.Submenu("&Snowfall", Amount("&Light", 50), Amount("&Normal", 150), Amount("&Heavy", 400), Amount("&Blizzard", 1000));
-            menu.Toggle("Snow on desktop &icons", () => opt.SnowOnIcons, on => { opt.SnowOnIcons = on; TellIcons(); });
-            menu.Toggle("Snow falls in &front of windows", () => opt.FallInFront, on => opt.FallInFront = on);
-            menu.Toggle("&Wind", () => opt.Wind, on => opt.Wind = on);
-            menu.Toggle("&Mouse stirs the snow", () => opt.Stir, on => opt.Stir = on);
-            menu.Toggle("&Trees", () => opt.ShowTrees, on => { opt.ShowTrees = on; EachScene(s => s.PlantTrees()); });
-            menu.Toggle("S&anta", () => opt.Santa, on =>
+            menu.Command("&Clear the snow", () => { EachScene(s => { s.ClearSnow(); s.PlantTrees(); }); TellIcons(); });
+        }
+
+        public override void AddSettings(SettingsDialog dialog)
+        {
+            dialog.Group("Snow", false);
+            dialog.Number("Snowflakes per screen", "", 0, 2000, 50, () => opt.Snowflakes, n => opt.Snowflakes = n);
+            dialog.Percent("Speed", 10, 500, 10, 100, () => opt.SpeedFactor, x => opt.SpeedFactor = x);
+            dialog.Percent("Size", 50, 400, 50, 1, () => opt.Size, x => { opt.Size = x; RebuildScreens(); });
+            dialog.Colour("Colour", () => opt.SnowColor, c => { opt.SnowColor = c ?? new Options().SnowColor; RebuildScreens(); });
+            dialog.Toggle(() => "Snow on desktop icons", () => opt.SnowOnIcons, on => { opt.SnowOnIcons = on; TellIcons(); });
+            dialog.Toggle(() => "Snow falls in front of windows", () => opt.FallInFront, on => opt.FallInFront = on);
+            dialog.Group("Scenery", true);
+            dialog.Number("Trees per screen", "", 0, 50, 1, () => opt.ShowTrees ? opt.Trees : 0, n =>
+            {
+                opt.ShowTrees = true;
+                opt.Trees = n;
+                EachScene(s => s.PlantTrees());
+            });
+            dialog.Toggle(() => "Santa flies by", () => opt.Santa, on =>
             {
                 opt.Santa = on;
                 santaIn = 1;
                 if (!on) sky.DismissSanta();
             });
-            menu.Command("&Clear the snow", () => { EachScene(s => { s.ClearSnow(); s.PlantTrees(); }); TellIcons(); });
-            AddBehindIcons(menu);
+            dialog.Toggle(() => "Gusts of wind", () => opt.Wind, on => opt.Wind = on);
+            dialog.Toggle(() => "Mouse stirs the snow", () => opt.Stir, on => opt.Stir = on);
+            dialog.Group("Display", true);
+            AddBehindIcons(dialog, "Snow stays");
         }
 
         Tuple<string, Func<bool>, Action> Amount(string text, int flakes)
