@@ -36,6 +36,9 @@ such downloads whether or not anything is wrong with them. Go on only if you got
 from this project's own page and trust it. If in doubt, read the source code and
 [build them yourself](#build).
 
+The steps are also on a [page of their own](https://fcarsten.github.io/WindoX11Toys/unsigned.html?app=WindoX11Toys), in English, French, German,
+Spanish and Japanese.
+
 **"Windows protected your PC"** comes from Microsoft Defender SmartScreen:
 
 1. Click "More info".
@@ -151,6 +154,7 @@ before that. The texts for the Store pages are in [store/listing.md](store/listi
 | `common` | shared code, compiled into each program |
 | `xroach`, `xsnow`, `xneko`, `xeyes`, `xantfarm`, `xbirds` | one folder per program |
 | `prototypes/behindicons` | tests drawing behind the desktop icons |
+| `docs` | the web page on how to start the unsigned programs, published with GitHub Pages |
 | `tests` | automatic tests, so far only for xbirds, see its [README](tests/README.md) |
 
 The main parts of `common`:

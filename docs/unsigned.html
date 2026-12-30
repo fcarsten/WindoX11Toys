@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Running an unsigned app on Windows 11</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --text: #1f2328;
+      --muted: #59636e;
+      --border: #d0d7de;
+      --accent: #0969da;
+      --warn-bg: #fff8c5;
+      --warn-border: #d4a72c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --card: #161b22;
+        --text: #e6edf3;
+        --muted: #8b949e;
+        --border: #30363d;
+        --accent: #58a6ff;
+        --warn-bg: #2d2305;
+        --warn-border: #9e6a03;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    h1 { font-size: 1.35rem; margin: 0; }
+    h2 { font-size: 1.05rem; margin: 24px 0 8px; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    ol { margin: 0; padding-left: 22px; }
+    li { margin-bottom: 8px; }
+    select {
+      font: inherit;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+    }
+    .note {
+      margin-top: 20px;
+      padding: 12px 14px;
+      border-radius: 6px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      font-size: 0.94rem;
+    }
+    .note h2 { font-size: 1rem; margin: 0 0 4px; }
+    .note p { margin: 0; color: var(--text); }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <!-- The English text is here, so that the page also works without JavaScript. The translations are in the script. -->
+  <main>
+    <header>
+      <h1 id="title">Running an unsigned app on Windows 11</h1>
+      <select id="lang" aria-label="Language" hidden>
+        <option value="en">English</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+        <option value="es">Español</option>
+        <option value="ja">日本語</option>
+      </select>
+    </header>
+
+    <p id="intro">These programs are not digitally signed, so Windows cannot tell who made them and warns you. Only continue if you downloaded the ZIP file from the official page and trust it:</p>
+    <p><a id="source" href="https://github.com/fcarsten/WindoX11Toys/releases/latest">WindoX11Toys on GitHub</a></p>
+
+    <h2 id="m1Title">Option 1: Unblock the ZIP file before you extract it</h2>
+    <p id="m1Intro">You do this only once for all the programs.</p>
+    <ol id="m1Steps">
+      <li>Right-click the downloaded ZIP file and choose Properties.</li>
+      <li>On the General tab, tick “Unblock” at the bottom right, and click OK.</li>
+      <li>Extract the ZIP file, and start a program in the “bin” folder.</li>
+    </ol>
+
+    <h2 id="m2Title">Option 2: Allow a program when Windows warns you</h2>
+    <p id="m2Intro">Use this if you have already extracted the ZIP file. The warning can appear once for each program.</p>
+    <ol id="m2Steps">
+      <li>Start a program in the “bin” folder.</li>
+      <li>In the blue window, click “More info” below the message.</li>
+      <li>Check that the name of the app is the one you started, and click “Run anyway”.</li>
+    </ol>
+
+    <div class="note">
+      <h2 id="sacTitle">No “Run anyway” button?</h2>
+      <p id="sacNote">Smart App Control in Windows 11 may be blocking the program. It has no exceptions for single programs. You can only turn it off for the whole PC, under Windows Security > App &amp; browser control. That also removes its protection against harmful programs, so we do not recommend it just for a desktop toy.</p>
+    </div>
+  </main>
+
+  <script>
+    const LISTS = ["m1Steps", "m2Steps"];
+    const TEXTS = ["title", "intro", "source", "m1Title", "m1Intro", "m2Title", "m2Intro", "sacTitle", "sacNote"];
+
+    const COPY = {
+      en: readPage(),
+      fr: {
+        title: "Exécuter une application non signée sous Windows 11",
+        intro: "Ces programmes ne sont pas signés numériquement. Windows ne peut donc pas savoir qui les a créés et affiche un avertissement. Continuez uniquement si vous avez téléchargé le fichier ZIP depuis la page officielle et si vous lui faites confiance :",
+        source: "WindoX11Toys sur GitHub",
+        m1Title: "Option 1 : Débloquer le fichier ZIP avant de l’extraire",
+        m1Intro: "Une seule fois suffit pour tous les programmes.",
+        m1Steps: [
+          "Faites un clic droit sur le fichier ZIP téléchargé et choisissez « Propriétés ».",
+          "Dans l’onglet « Général », cochez « Débloquer » en bas à droite, puis cliquez sur OK.",
+          "Extrayez le fichier ZIP et lancez un programme du dossier « bin »."
+        ],
+        m2Title: "Option 2 : Autoriser un programme quand Windows affiche l’avertissement",
+        m2Intro: "Utilisez cette option si vous avez déjà extrait le fichier ZIP. L’avertissement peut apparaître une fois pour chaque programme.",
+        m2Steps: [
+          "Lancez un programme du dossier « bin ».",
+          "Dans la fenêtre bleue, cliquez sur « Informations complémentaires » sous le message.",
+          "Vérifiez que le nom de l’application est bien celui du programme lancé, puis cliquez sur « Exécuter quand même »."
+        ],
+        sacTitle: "Pas de bouton « Exécuter quand même » ?",
+        sacNote: "Le Contrôle intelligent des applications (Smart App Control) de Windows 11 bloque peut-être le programme. Il ne permet pas d’exception pour un seul programme. Vous pouvez seulement le désactiver pour tout le PC, sous Sécurité Windows > Contrôle des applications et du navigateur. Cela supprime aussi sa protection contre les programmes dangereux. Nous ne le recommandons donc pas pour un simple gadget de bureau."
+      },
+      de: {
+        title: "Unsignierte App unter Windows 11 starten",
+        intro: "Diese Programme sind nicht digital signiert. Windows kann deshalb nicht erkennen, von wem sie stammen, und warnt davor. Fahren Sie nur fort, wenn Sie die ZIP-Datei von der offiziellen Seite heruntergeladen haben und ihr vertrauen:",
+        source: "WindoX11Toys auf GitHub",
+        m1Title: "Option 1: Die ZIP-Datei vor dem Entpacken zulassen",
+        m1Intro: "Das ist nur einmal für alle Programme nötig.",
+        m1Steps: [
+          "Klicken Sie mit der rechten Maustaste auf die heruntergeladene ZIP-Datei und wählen Sie „Eigenschaften“.",
+          "Setzen Sie auf der Registerkarte „Allgemein“ unten rechts das Häkchen bei „Zulassen“ und klicken Sie auf OK.",
+          "Entpacken Sie die ZIP-Datei und starten Sie ein Programm im Ordner „bin“."
+        ],
+        m2Title: "Option 2: Ein Programm zulassen, wenn Windows warnt",
+        m2Intro: "Das hilft, wenn Sie die ZIP-Datei schon entpackt haben. Die Warnung kann für jedes Programm einmal erscheinen.",
+        m2Steps: [
+          "Starten Sie ein Programm im Ordner „bin“.",
+          "Klicken Sie im blauen Fenster unter der Meldung auf „Weitere Informationen“.",
+          "Prüfen Sie, ob dort der Name des gestarteten Programms steht, und klicken Sie auf „Trotzdem ausführen“."
+        ],
+        sacTitle: "Keine Schaltfläche „Trotzdem ausführen“?",
+        sacNote: "Vielleicht blockiert die intelligente App-Steuerung (Smart App Control) von Windows 11 das Programm. Sie kennt keine Ausnahmen für einzelne Programme. Man kann sie nur für den ganzen PC ausschalten, unter Windows-Sicherheit > App- & Browsersteuerung. Damit entfällt auch ihr Schutz vor schädlichen Programmen. Nur für eine Desktop-Spielerei empfehlen wir das nicht."
+      },
+      es: {
+        title: "Ejecutar una aplicación sin firmar en Windows 11",
+        intro: "Estos programas no están firmados digitalmente, así que Windows no puede saber quién los ha creado y muestra un aviso. Continúa solo si has descargado el archivo ZIP desde la página oficial y confías en ella:",
+        source: "WindoX11Toys en GitHub",
+        m1Title: "Opción 1: Desbloquear el archivo ZIP antes de extraerlo",
+        m1Intro: "Basta con hacerlo una vez para todos los programas.",
+        m1Steps: [
+          "Haz clic derecho en el archivo ZIP descargado y elige «Propiedades».",
+          "En la pestaña «General», marca «Desbloquear» abajo a la derecha y pulsa Aceptar.",
+          "Extrae el archivo ZIP y abre un programa de la carpeta «bin»."
+        ],
+        m2Title: "Opción 2: Permitir un programa cuando Windows muestra el aviso",
+        m2Intro: "Usa esta opción si ya has extraído el archivo ZIP. El aviso puede aparecer una vez por cada programa.",
+        m2Steps: [
+          "Abre un programa de la carpeta «bin».",
+          "En la ventana azul, pulsa «Más información» debajo del mensaje.",
+          "Comprueba que el nombre de la aplicación es el del programa que has abierto y pulsa «Ejecutar de todas formas»."
+        ],
+        sacTitle: "¿No aparece «Ejecutar de todas formas»?",
+        sacNote: "Es posible que el Control inteligente de aplicaciones (Smart App Control) de Windows 11 esté bloqueando el programa. No permite excepciones para programas concretos. Solo se puede desactivar para todo el PC, en Seguridad de Windows > Control de aplicaciones y navegador. Eso también elimina su protección contra programas dañinos, así que no lo recomendamos solo por un juguete de escritorio."
+      },
+      ja: {
+        title: "Windows 11 で未署名のアプリを実行する",
+        intro: "これらのプログラムにはデジタル署名がないため、Windows は作成者を確認できず、警告を表示します。公式ページから ZIP ファイルをダウンロードし、配布元を信頼できる場合のみ続行してください。",
+        source: "GitHub の WindoX11Toys",
+        m1Title: "方法 1: 展開する前に ZIP ファイルを許可する",
+        m1Intro: "この操作は、すべてのプログラムに対して 1 回だけで済みます。",
+        m1Steps: [
+          "ダウンロードした ZIP ファイルを右クリックし、「プロパティ」を選択します。",
+          "「全般」タブの右下にある「許可する」をオンにして、「OK」をクリックします。",
+          "ZIP ファイルを展開し、「bin」フォルダーのプログラムを起動します。"
+        ],
+        m2Title: "方法 2: 警告が表示されたときにプログラムを許可する",
+        m2Intro: "ZIP ファイルをすでに展開した場合は、こちらの方法を使います。警告はプログラムごとに 1 回表示されることがあります。",
+        m2Steps: [
+          "「bin」フォルダーのプログラムを起動します。",
+          "青い画面で、メッセージの下にある「詳細情報」をクリックします。",
+          "アプリ名が起動したプログラムと同じことを確認し、「実行」をクリックします。"
+        ],
+        sacTitle: "「実行」ボタンが表示されない場合",
+        sacNote: "Windows 11 のスマート アプリ コントロールがプログラムをブロックしている可能性があります。プログラムごとの例外は設定できません。「Windows セキュリティ」>「アプリとブラウザーの制御」で PC 全体に対してオフにすることしかできません。オフにすると有害なプログラムに対する保護も失われるため、デスクトップ用のおもちゃのためだけにオフにすることはお勧めしません。"
+      }
+    };
+
+    // Optional parameters: ?lang=en, fr, de, es or ja, and app=Name for the heading.
+    const params = new URLSearchParams(location.search);
+    const appName = (params.get("app") || "").trim().slice(0, 60);
+    const select = document.getElementById("lang");
+
+    function readPage() {
+      const t = {};
+      for (const id of TEXTS) t[id] = document.getElementById(id).textContent;
+      for (const id of LISTS) t[id] = Array.from(document.getElementById(id).children, li => li.textContent);
+      return t;
+    }
+
+    function pickInitialLang() {
+      const fromUrl = (params.get("lang") || "").toLowerCase().slice(0, 2);
+      if (COPY[fromUrl]) return fromUrl;
+      const fromBrowser = (navigator.language || "en").toLowerCase().slice(0, 2);
+      return COPY[fromBrowser] ? fromBrowser : "en";
+    }
+
+    function fillList(id, items) {
+      const el = document.getElementById(id);
+      el.replaceChildren(...items.map(text => {
+        const li = document.createElement("li");
+        li.textContent = text;
+        return li;
+      }));
+    }
+
+    function render(lang) {
+      const t = COPY[lang];
+      document.documentElement.lang = lang;
+      for (const id of TEXTS) document.getElementById(id).textContent = t[id];
+      for (const id of LISTS) fillList(id, t[id]);
+      const heading = appName ? `${t.title} — ${appName}` : t.title;
+      document.title = heading;
+      document.getElementById("title").textContent = heading;
+    }
+
+    select.value = pickInitialLang();
+    select.hidden = false;
+    render(select.value);
+    select.addEventListener("change", () => {
+      render(select.value);
+      params.set("lang", select.value);
+      history.replaceState(null, "", `?${params.toString()}`);
+    });
+  </script>
+</body>
+</html>
