@@ -35,5 +35,5 @@ Say what was tested and what was not, and give the user:
 - the commands to push, and then to tag: `git tag v<version>` and `git push origin v<version>`. The build on GitHub should have
   succeeded before the tag is pushed.
 - which `.msix` file in `dist` belongs to which product in Partner Center. Only products that have changed need an update, and
-  the version has to be higher than the last one there.
+  the version has to be higher than the last one uploaded there, even if that submission was cancelled or rejected.
 - the parts of `TESTING.md` that are worth trying by hand, on a second PC

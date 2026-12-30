@@ -104,5 +104,4 @@ area, possibly behind the ^ arrow. Its menu has "Settings..." and Exit.
   not documented. If Explorer has no separate window for the wallpaper yet, they first ask it to make one,
   with a message that is not documented either (0x052C). That window stays until Explorer restarts. Nothing
   else stays, no settings are changed, and the program checks that it works and
-  otherwise draws in front of the icons. "Snow stays behind desktop icons" and "Farm stays behind desktop icons" in the settings switch it off. If this
-  conflicts with policy 10.2.8, please tell us, and we will leave it out.
+  otherwise draws in front of the icons. "Snow stays behind desktop icons" and "Farm stays behind desktop icons" in the settings switch it off. 

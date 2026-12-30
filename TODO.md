@@ -29,8 +29,8 @@ The package was installed on a second PC and works in general. Before submitting
 - Make sure that the reserved name is exactly "Retro X11 Desktop Toys", as in
   `package-store.ps1`.
 - Version 1.1.0 with five programs was rejected in December 2026, only for its screenshots (policy 10.1.1.3): they showed windows of
-  other programs. The new ones in `screenshots` show the settings windows, which are new in 1.2.0, so submit them together
-  with the package of 1.2.0.
+  other programs. The new ones in `screenshots` show the settings windows, which are new in 1.2.1, so submit them together
+  with the package of 1.2.1.
 - xbirds is a product of its own, Desktop Birds. The name is reserved:
-  Build, run `package-store.ps1`, test the package, and submit `dist/DesktopBirds-1.2.0.msix`.
+  Build, run `package-store.ps1`, test the package, and submit `dist/DesktopBirds-1.2.1.msix`.
 - Policy 10.2.8 could rule out drawing behind the icons. If so, make `-infront` the default in the package.
